@@ -1,4 +1,4 @@
-import { pool } from "./index";
+import { pool } from "@/lib/db";
 import { PATTERNS } from "@/data/patterns";
 import { DSA_QUESTIONS } from "@/data/questions";
 import { INTERVIEW_QUESTIONS } from "@/data/interview-questions";
@@ -115,10 +115,15 @@ export async function seedQuestions() {
   }
 }
 
-// Allow direct CLI execution via ts-node / node
+// Run with: npm run db:seed  (idempotent: questions are upserted by id)
 if (require.main === module) {
-  seedQuestions().then(() => {
-    console.log("Seeding complete.");
-    process.exit(0);
-  });
+  seedQuestions()
+    .then(async () => {
+      console.log("Seeding complete.");
+      await pool.end();
+    })
+    .catch(async () => {
+      await pool.end();
+      process.exit(1);
+    });
 }

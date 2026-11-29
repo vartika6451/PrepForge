@@ -103,32 +103,35 @@ npm run start
 
 ---
 
-## 🗄️ Database Configuration & Prisma (Optional)
+## Database & Environment Setup
 
-PrepForge comes pre-configured with a rich, typed seed data repository (`src/data/`) that powers the complete application out of the box without requiring database credentials.
+Public content pages (DSA patterns, roadmaps, interview questions, projects) render from the typed data in `src/data/` and work without a database. **Accounts, tasks, progress, bookmarks, the dashboard and the calendar require PostgreSQL** through the `pg` client in `src/lib/db`.
 
-To connect your own PostgreSQL database for persistent records:
+1. Copy the environment template and fill in values (see comments in the file):
+   ```bash
+   cp .env.example .env.local
+   ```
+   `DATABASE_URL` and `AUTH_SECRET` (32+ characters, e.g. `openssl rand -base64 48`) are required. The app refuses to sign sessions without `AUTH_SECRET`.
+2. Apply the versioned migrations in `db/migrations/` (idempotent, tracked in `schema_migrations`):
+   ```bash
+   npm run db:migrate
+   ```
+3. Load the question catalogue into the `questions` table (required for progress, bookmarks and revisions):
+   ```bash
+   npm run db:seed
+   ```
 
-1. Copy `.env.example` to `.env`:
-   ```bash
-   cp .env.example .env
-   ```
-2. Update `DATABASE_URL` with your PostgreSQL credentials:
-   ```env
-   DATABASE_URL="postgresql://postgres:password@localhost:5432/prepforge?schema=public"
-   ```
-3. Generate the Prisma client & push schema migrations:
-   ```bash
-   npx prisma db push
-   ```
-4. Seed the database with the curated dataset:
-   ```bash
-   npx ts-node --compiler-options '{"module":"CommonJS"}' prisma/seed.ts
-   ```
-5. Launch the Prisma Studio database GUI:
-   ```bash
-   npx prisma studio
-   ```
+`prisma/schema.prisma` describes the content catalogue but is **not used at runtime**; see `ARCHITECTURE.md`.
+
+### Checks
+```bash
+npm run test:unit   # security unit tests (Node built-in test runner)
+npm run typecheck
+npm run lint
+npm run build
+```
+
+See `SECURITY_AUDIT.md`, `AUDIT_REPORT.md` and `IMPROVEMENT_ROADMAP.md` for the current state of the project.
 
 ---
 
