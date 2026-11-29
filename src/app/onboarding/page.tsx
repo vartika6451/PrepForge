@@ -208,68 +208,68 @@ export default function OnboardingPage() {
       <div className="w-full max-w-2xl">
         {/* Wizard Header & Stepper */}
         <div className="mb-8">
-          <div className="flex items-center justify-between text-xs font-mono text-slate-400 mb-2">
+          <div className="flex items-center justify-between text-xs font-mono text-body mb-2">
             <span>STEP {step} OF 4</span>
             <span>{Math.round((step / 4) * 100)}% COMPLETED</span>
           </div>
           {/* Progress bar */}
-          <div className="w-full h-1.5 rounded-full bg-slate-800 overflow-hidden">
+          <div className="w-full h-1.5 rounded-full bg-border-subtle overflow-hidden">
             <div
-              className="h-full bg-gradient-to-r from-orange-500 to-amber-500 transition-all duration-300 ease-out"
+              className="h-full bg-accent transition-all duration-300 ease-out"
               style={{ width: `${(step / 4) * 100}%` }}
             />
           </div>
         </div>
 
         {error && (
-          <div className="mb-6 p-4 rounded-xl bg-red-950/40 border border-red-800/60 text-xs text-red-300">
+          <div className="mb-6 p-4 rounded-xl bg-surface-secondary border border-status-danger/40 text-xs text-status-danger">
             {error}
           </div>
         )}
 
         {/* Card */}
-        <div className="rounded-2xl border border-slate-800 bg-[#0f172a]/90 backdrop-blur-xl p-6 sm:p-10 shadow-2xl">
+        <div className="rounded-2xl border border-border bg-surface/90 p-6 sm:p-10 shadow-2xl">
           {/* STEP 1: Profile & Target Role */}
           {step === 1 && (
             <div className="space-y-6">
               <div>
-                <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-orange-500/10 border border-orange-500/20 text-orange-400 text-xs font-medium mb-2">
+                <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-accent-muted border border-accent text-accent-hover text-xs font-medium mb-2">
                   <Briefcase className="w-3.5 h-3.5" />
                   <span>Target Role & Profile</span>
                 </div>
-                <h2 className="text-xl sm:text-2xl font-bold text-white tracking-tight">
+                <h2 className="text-xl sm:text-2xl font-bold text-heading tracking-tight">
                   What role are you forging your skills for?
                 </h2>
-                <p className="text-xs sm:text-sm text-slate-400 mt-1">
+                <p className="text-xs sm:text-sm text-body mt-1">
                   We use your target role to prioritize core algorithms, system concepts, and development masterclasses.
                 </p>
               </div>
 
               <div className="space-y-4">
                 <div>
-                  <label className="block text-xs font-medium text-slate-300 mb-1.5">
+                  <label htmlFor="onb-name" className="block text-xs font-medium text-body mb-1.5">
                     Your Full Name
                   </label>
-                  <input
+                  <input id="onb-name"
                     type="text"
                     value={fullName}
                     onChange={e => setFullName(e.target.value)}
                     placeholder="Alex Mercer"
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-700 bg-slate-950/60 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-orange-500"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-border bg-surface-secondary text-sm text-heading placeholder-body focus:outline-none focus:border-accent"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-medium text-slate-300 mb-1.5">
+                  <label htmlFor="onb-education" className="block text-xs font-medium text-body mb-1.5">
                     Current Education Level / Status
                   </label>
-                  <select
+                  <select id="onb-education"
                     value={educationLevel}
                     onChange={e => setEducationLevel(e.target.value)}
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-700 bg-slate-950/60 text-sm text-white focus:outline-none focus:border-orange-500"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-border bg-surface-secondary text-sm text-heading focus:outline-none focus:border-accent"
                   >
                     {EDUCATION_LEVELS.map(lvl => (
-                      <option key={lvl} value={lvl} className="bg-slate-900 text-white">
+                      <option key={lvl} value={lvl} className="bg-surface-secondary text-heading">
                         {lvl}
                       </option>
                     ))}
@@ -277,7 +277,7 @@ export default function OnboardingPage() {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-medium text-slate-300 mb-2">
+                  <label className="block text-xs font-medium text-body mb-2">
                     Target Engineering Role
                   </label>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -288,12 +288,12 @@ export default function OnboardingPage() {
                         onClick={() => setTargetRole(role)}
                         className={`p-3 rounded-xl border text-left text-xs font-medium transition flex items-center justify-between ${
                           targetRole === role
-                            ? "bg-orange-500/15 border-orange-500 text-white shadow-sm shadow-orange-500/10"
-                            : "bg-slate-900/60 border-slate-800 text-slate-300 hover:border-slate-700 hover:text-white"
+                            ? "bg-accent-muted border-accent text-heading shadow-sm"
+                            : "bg-surface-secondary border-border text-body hover:border-accent hover:text-heading"
                         }`}
                       >
                         <span>{role}</span>
-                        {targetRole === role && <Check className="w-4 h-4 text-orange-400" />}
+                        {targetRole === role && <Check className="w-4 h-4 text-accent-hover" />}
                       </button>
                     ))}
                   </div>
@@ -306,21 +306,21 @@ export default function OnboardingPage() {
           {step === 2 && (
             <div className="space-y-6">
               <div>
-                <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-blue-500/10 border border-blue-500/20 text-blue-400 text-xs font-medium mb-2">
+                <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-surface-secondary border border-status-info/30 text-status-info text-xs font-medium mb-2">
                   <Building2 className="w-3.5 h-3.5" />
                   <span>Target Companies & Timeline</span>
                 </div>
-                <h2 className="text-xl sm:text-2xl font-bold text-white tracking-tight">
+                <h2 className="text-xl sm:text-2xl font-bold text-heading tracking-tight">
                   Where do you want to interview and when?
                 </h2>
-                <p className="text-xs sm:text-sm text-slate-400 mt-1">
+                <p className="text-xs sm:text-sm text-body mt-1">
                   We calibrate your study milestones according to your interview timeline and experience level.
                 </p>
               </div>
 
               <div className="space-y-4">
                 <div>
-                  <label className="block text-xs font-medium text-slate-300 mb-2">
+                  <label className="block text-xs font-medium text-body mb-2">
                     Target Companies (Select multiple or add your own)
                   </label>
                   <div className="flex flex-wrap gap-1.5 max-h-40 overflow-y-auto p-1">
@@ -333,8 +333,8 @@ export default function OnboardingPage() {
                           onClick={() => toggleCompany(company)}
                           className={`px-3 py-1.5 rounded-lg text-xs font-medium transition ${
                             isSelected
-                              ? "bg-orange-500 text-white border border-orange-400"
-                              : "bg-slate-900 border border-slate-800 text-slate-300 hover:border-slate-700"
+                              ? "bg-accent text-white border border-accent-hover"
+                              : "bg-surface-secondary border border-border text-body hover:border-accent"
                           }`}
                         >
                           {company}
@@ -344,7 +344,7 @@ export default function OnboardingPage() {
                   </div>
 
                   <div className="flex items-center gap-2 mt-2">
-                    <input
+                    <input aria-label="Custom company name"
                       type="text"
                       value={customCompanyInput}
                       onChange={e => setCustomCompanyInput(e.target.value)}
@@ -355,12 +355,12 @@ export default function OnboardingPage() {
                         }
                       }}
                       placeholder="Add custom company (e.g., Jane Street)..."
-                      className="flex-1 px-3 py-2 rounded-xl border border-slate-700 bg-slate-950/60 text-xs text-white placeholder-slate-400 focus:outline-none focus:border-orange-500"
+                      className="flex-1 px-3 py-2 rounded-xl border border-border bg-surface-secondary text-xs text-heading placeholder-body focus:outline-none focus:border-accent"
                     />
                     <button
                       type="button"
                       onClick={addCustomCompany}
-                      className="px-3 py-2 rounded-xl border border-slate-700 bg-slate-900 text-xs font-medium text-slate-200 hover:bg-slate-800"
+                      className="px-3 py-2 rounded-xl border border-border bg-surface-secondary text-xs font-medium text-heading hover:bg-canvas"
                     >
                       Add
                     </button>
@@ -369,30 +369,30 @@ export default function OnboardingPage() {
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-xs font-medium text-slate-300 mb-1.5 flex items-center gap-1.5">
-                      <CalendarIcon className="w-3.5 h-3.5 text-orange-400" />
+                    <label htmlFor="onb-date" className="block text-xs font-medium text-body mb-1.5 flex items-center gap-1.5">
+                      <CalendarIcon className="w-3.5 h-3.5 text-accent-hover" />
                       <span>Target Interview Date</span>
                     </label>
-                    <input
+                    <input id="onb-date"
                       type="date"
                       value={targetDate}
                       onChange={e => setTargetDate(e.target.value)}
-                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-700 bg-slate-950/60 text-sm text-white focus:outline-none focus:border-orange-500"
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-border bg-surface-secondary text-sm text-heading focus:outline-none focus:border-accent"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-xs font-medium text-slate-300 mb-1.5 flex items-center gap-1.5">
-                      <GraduationCap className="w-3.5 h-3.5 text-blue-400" />
+                    <label htmlFor="onb-experience" className="block text-xs font-medium text-body mb-1.5 flex items-center gap-1.5">
+                      <GraduationCap className="w-3.5 h-3.5 text-status-info" />
                       <span>Experience Level</span>
                     </label>
-                    <select
+                    <select id="onb-experience"
                       value={experienceLevel}
                       onChange={e => setExperienceLevel(e.target.value as typeof experienceLevel)}
-                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-700 bg-slate-950/60 text-sm text-white focus:outline-none focus:border-orange-500"
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-border bg-surface-secondary text-sm text-heading focus:outline-none focus:border-accent"
                     >
                       {EXPERIENCE_LEVELS.map(exp => (
-                        <option key={exp.id} value={exp.id} className="bg-slate-900 text-white">
+                        <option key={exp.id} value={exp.id} className="bg-surface-secondary text-heading">
                           {exp.label}
                         </option>
                       ))}
@@ -407,14 +407,14 @@ export default function OnboardingPage() {
           {step === 3 && (
             <div className="space-y-6">
               <div>
-                <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs font-medium mb-2">
+                <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-surface-secondary border border-status-success/40 text-status-success text-xs font-medium mb-2">
                   <Clock className="w-3.5 h-3.5" />
                   <span>Routine & Language</span>
                 </div>
-                <h2 className="text-xl sm:text-2xl font-bold text-white tracking-tight">
+                <h2 className="text-xl sm:text-2xl font-bold text-heading tracking-tight">
                   Design your daily study cadence
                 </h2>
-                <p className="text-xs sm:text-sm text-slate-400 mt-1">
+                <p className="text-xs sm:text-sm text-body mt-1">
                   Realistic consistency beats cramming. Choose how much time and which days you want to dedicate.
                 </p>
               </div>
@@ -422,14 +422,14 @@ export default function OnboardingPage() {
               <div className="space-y-4">
                 <div>
                   <div className="flex items-center justify-between mb-2">
-                    <label className="text-xs font-medium text-slate-300">
+                    <span id="onb-hours-label" className="text-xs font-medium text-body">
                       Daily Study Commitment
-                    </label>
-                    <span className="text-xs font-bold font-mono text-orange-400">
+                    </span>
+                    <span className="text-xs font-bold font-mono text-accent-hover">
                       {dailyStudyHours} hour{dailyStudyHours > 1 ? "s" : ""} / day
                     </span>
                   </div>
-                  <div className="flex items-center gap-2">
+                  <div role="group" aria-labelledby="onb-hours-label" className="flex items-center gap-2">
                     {[1, 2, 3, 4, 5, 6].map(hours => (
                       <button
                         key={hours}
@@ -437,8 +437,8 @@ export default function OnboardingPage() {
                         onClick={() => setDailyStudyHours(hours)}
                         className={`flex-1 py-2 rounded-xl text-xs font-semibold font-mono border transition ${
                           dailyStudyHours === hours
-                            ? "bg-orange-500 text-white border-orange-400 shadow-sm"
-                            : "bg-slate-900 border-slate-800 text-slate-400 hover:text-white"
+                            ? "bg-accent text-white border-accent-hover shadow-sm"
+                            : "bg-surface-secondary border-border text-body hover:text-heading"
                         }`}
                       >
                         {hours}h
@@ -448,7 +448,7 @@ export default function OnboardingPage() {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-medium text-slate-300 mb-2">
+                  <label className="block text-xs font-medium text-body mb-2">
                     Preferred Study Days
                   </label>
                   <div className="grid grid-cols-7 gap-1.5">
@@ -461,8 +461,8 @@ export default function OnboardingPage() {
                           onClick={() => toggleDay(day)}
                           className={`py-2 px-1 rounded-xl text-[11px] font-medium border transition text-center ${
                             isSelected
-                              ? "bg-emerald-500/20 border-emerald-500/60 text-emerald-300"
-                              : "bg-slate-900/40 border-slate-800 text-slate-400 hover:text-slate-200"
+                              ? "bg-surface-secondary border-status-success/40 text-status-success"
+                              : "bg-surface-secondary border-border text-body hover:text-heading"
                           }`}
                         >
                           {day.slice(0, 3)}
@@ -473,8 +473,8 @@ export default function OnboardingPage() {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-medium text-slate-300 mb-2 flex items-center gap-1.5">
-                    <Code2 className="w-3.5 h-3.5 text-amber-400" />
+                  <label className="block text-xs font-medium text-body mb-2 flex items-center gap-1.5">
+                    <Code2 className="w-3.5 h-3.5 text-status-warning" />
                     <span>Primary Programming Language</span>
                   </label>
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
@@ -485,12 +485,12 @@ export default function OnboardingPage() {
                         onClick={() => setPreferredLanguage(lang.id as typeof preferredLanguage)}
                         className={`p-3 rounded-xl border text-center text-xs font-medium transition ${
                           preferredLanguage === lang.id
-                            ? "bg-orange-500/15 border-orange-500 text-white font-semibold"
-                            : "bg-slate-900/60 border-slate-800 text-slate-400 hover:text-white"
+                            ? "bg-accent-muted border-accent text-heading font-semibold"
+                            : "bg-surface-secondary border-border text-body hover:text-heading"
                         }`}
                       >
                         <div>{lang.label}</div>
-                        <div className="text-[10px] text-slate-400 font-mono mt-0.5">.{lang.ext}</div>
+                        <div className="text-[10px] text-body font-mono mt-0.5">.{lang.ext}</div>
                       </button>
                     ))}
                   </div>
@@ -503,14 +503,14 @@ export default function OnboardingPage() {
           {step === 4 && (
             <div className="space-y-6">
               <div>
-                <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-purple-500/10 border border-purple-500/20 text-purple-400 text-xs font-medium mb-2">
+                <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-surface-secondary border border-border text-status-info text-xs font-medium mb-2">
                   <Layers className="w-3.5 h-3.5" />
                   <span>Curriculum & Focus Areas</span>
                 </div>
-                <h2 className="text-xl sm:text-2xl font-bold text-white tracking-tight">
+                <h2 className="text-xl sm:text-2xl font-bold text-heading tracking-tight">
                   What pillars do you want to focus on?
                 </h2>
-                <p className="text-xs sm:text-sm text-slate-400 mt-1">
+                <p className="text-xs sm:text-sm text-body mt-1">
                   We generate your daily tasks according to these subjects. You can customize them anytime in Settings.
                 </p>
               </div>
@@ -525,26 +525,26 @@ export default function OnboardingPage() {
                       onClick={() => toggleFocusArea(area.id)}
                       className={`w-full p-3.5 rounded-xl border text-left transition flex items-center justify-between ${
                         isSelected
-                          ? "bg-orange-500/10 border-orange-500/60 text-white"
-                          : "bg-slate-900/40 border-slate-800 text-slate-400 hover:border-slate-700 hover:text-slate-200"
+                          ? "bg-accent-muted border-accent text-heading"
+                          : "bg-surface-secondary border-border text-body hover:border-accent hover:text-heading"
                       }`}
                     >
                       <div>
-                        <div className="text-xs sm:text-sm font-semibold text-slate-200 flex items-center gap-2">
+                        <div className="text-xs sm:text-sm font-semibold text-heading flex items-center gap-2">
                           <span>{area.label}</span>
                           {isSelected && (
-                            <span className="text-[10px] font-mono px-1.5 py-0.2 rounded bg-orange-500/20 text-orange-400">
+                            <span className="text-[10px] font-mono px-1.5 py-0.2 rounded bg-accent-muted text-accent-hover">
                               Selected
                             </span>
                           )}
                         </div>
-                        <div className="text-[11px] text-slate-400 mt-0.5">{area.desc}</div>
+                        <div className="text-[11px] text-body mt-0.5">{area.desc}</div>
                       </div>
                       <div
                         className={`w-5 h-5 rounded-md flex items-center justify-center border transition ${
                           isSelected
-                            ? "bg-orange-500 border-orange-500 text-white"
-                            : "border-slate-700 bg-slate-900"
+                            ? "bg-accent border-accent text-white"
+                            : "border-border bg-surface-secondary"
                         }`}
                       >
                         {isSelected && <Check className="w-3.5 h-3.5" />}
@@ -557,12 +557,12 @@ export default function OnboardingPage() {
           )}
 
           {/* Stepper Navigation Buttons */}
-          <div className="mt-8 pt-6 border-t border-slate-800/80 flex items-center justify-between gap-3">
+          <div className="mt-8 pt-6 border-t border-border-subtle flex items-center justify-between gap-3">
             {step > 1 ? (
               <button
                 type="button"
                 onClick={() => setStep(step - 1)}
-                className="px-4 py-2 rounded-xl text-xs font-semibold text-slate-300 hover:text-white bg-slate-900 border border-slate-800 hover:border-slate-700 transition flex items-center gap-1.5"
+                className="px-4 py-2 rounded-xl text-xs font-semibold text-body hover:text-heading bg-surface-secondary border border-border hover:border-accent transition flex items-center gap-1.5"
               >
                 <ArrowLeft className="w-3.5 h-3.5" />
                 <span>Previous</span>
@@ -575,7 +575,7 @@ export default function OnboardingPage() {
               <button
                 type="button"
                 onClick={() => setStep(step + 1)}
-                className="px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-white bg-gradient-to-r from-orange-500 to-amber-600 hover:from-orange-600 hover:to-amber-700 shadow-md shadow-orange-500/20 transition flex items-center gap-2"
+                className="px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-white bg-accent hover:bg-accent-hover shadow-md transition flex items-center gap-2"
               >
                 <span>Continue</span>
                 <ArrowRight className="w-4 h-4" />
@@ -585,9 +585,9 @@ export default function OnboardingPage() {
                 type="button"
                 onClick={handleCompleteOnboarding}
                 disabled={loading}
-                className="px-6 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-white bg-gradient-to-r from-orange-500 to-amber-600 hover:from-orange-600 hover:to-amber-700 shadow-lg shadow-orange-500/25 transition flex items-center gap-2 disabled:opacity-50"
+                className="px-6 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-white bg-accent hover:bg-accent-hover shadow-lg transition flex items-center gap-2 disabled:opacity-50"
               >
-                <Sparkles className="w-4 h-4 text-amber-200" />
+                <Sparkles className="w-4 h-4 text-status-warning" />
                 <span>{loading ? "Forging Your Study Plan..." : "Generate Study Plan & Launch"}</span>
               </button>
             )}

@@ -69,24 +69,24 @@ export default function LoginPage() {
         {/* Brand header */}
         <div className="text-center mb-8">
           <Link href="/" className="inline-flex items-center gap-2 mb-4 group">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-orange-500 to-amber-600 flex items-center justify-center text-white shadow-lg shadow-orange-500/25 group-hover:scale-105 transition transform">
+            <div className="w-10 h-10 rounded-xl bg-accent flex items-center justify-center text-white shadow-lg group-hover:scale-105 transition transform">
               <Flame className="w-6 h-6 text-white" />
             </div>
-            <span className="text-2xl font-bold tracking-tight text-white">
-              Prep<span className="text-orange-400">Forge</span>
+            <span className="text-2xl font-bold tracking-tight text-heading">
+              Prep<span className="text-accent-hover">Forge</span>
             </span>
           </Link>
-          <h1 className="text-2xl font-bold text-white tracking-tight">Welcome back</h1>
-          <p className="text-sm text-slate-400 mt-1">
+          <h1 className="text-2xl font-bold text-heading tracking-tight">Welcome back</h1>
+          <p className="text-sm text-body mt-1">
             Sign in to continue your personalized preparation journey.
           </p>
         </div>
 
         {/* Card */}
-        <div className="rounded-2xl border border-slate-800 bg-[#0f172a]/80 backdrop-blur-xl p-6 sm:p-8 shadow-2xl">
+        <div className="rounded-2xl border border-border bg-surface p-6 sm:p-8 shadow-2xl">
           {error && (
-            <div className="mb-6 p-3.5 rounded-xl bg-red-950/40 border border-red-800/60 text-xs text-red-300 flex items-start gap-2.5">
-              <AlertCircle className="w-4 h-4 text-red-400 flex-shrink-0 mt-0.5" />
+            <div className="mb-6 p-3.5 rounded-xl bg-surface-secondary border border-status-danger/40 text-xs text-status-danger flex items-start gap-2.5">
+              <AlertCircle className="w-4 h-4 text-status-danger flex-shrink-0 mt-0.5" />
               <span>{error}</span>
             </div>
           )}
@@ -95,7 +95,7 @@ export default function LoginPage() {
           <button
             onClick={handleGoogleOAuth}
             type="button"
-            className="w-full py-2.5 px-4 rounded-xl border border-slate-700 bg-slate-900/60 hover:bg-slate-800 hover:border-slate-600 text-xs sm:text-sm font-medium text-slate-200 transition flex items-center justify-center gap-2.5 mb-6 shadow-sm"
+            className="w-full py-2.5 px-4 rounded-xl border border-border bg-surface-secondary hover:bg-canvas hover:border-accent text-xs sm:text-sm font-medium text-heading transition flex items-center justify-center gap-2.5 mb-6 shadow-sm"
           >
             <svg className="w-4 h-4" viewBox="0 0 24 24">
               <path
@@ -120,50 +120,50 @@ export default function LoginPage() {
 
           <div className="relative mb-6">
             <div className="absolute inset-0 flex items-center">
-              <div className="w-full border-t border-slate-800" />
+              <div className="w-full border-t border-border" />
             </div>
             <div className="relative flex justify-center text-xs uppercase">
-              <span className="bg-[#0f172a] px-3 text-slate-400 font-mono">Or log in with email</span>
+              <span className="bg-surface px-3 text-body font-mono">Or log in with email</span>
             </div>
           </div>
 
           {/* Form */}
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
-              <label className="block text-xs font-medium text-slate-300 mb-1.5">
+              <label htmlFor="login-field-1" className="block text-xs font-medium text-body mb-1.5">
                 Email Address
               </label>
-              <input
+              <input id="login-field-1"
                 type="email"
                 required
                 value={email}
                 onChange={e => setEmail(e.target.value)}
                 placeholder="alex@example.com"
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-700 bg-slate-950/60 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-orange-500 focus:ring-1 focus:ring-orange-500 transition"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-border bg-surface-secondary text-sm text-heading placeholder-body focus:outline-none focus:border-accent focus:ring-1 focus:ring-accent transition"
               />
             </div>
 
             <div>
               <div className="flex items-center justify-between mb-1.5">
-                <label className="text-xs font-medium text-slate-300">
+                <label htmlFor="login-field-2" className="text-xs font-medium text-body">
                   Password
                 </label>
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="text-xs text-slate-400 hover:text-slate-200 flex items-center gap-1"
+                  className="text-xs text-body hover:text-heading flex items-center gap-1"
                 >
                   {showPassword ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
                   <span>{showPassword ? "Hide" : "Show"}</span>
                 </button>
               </div>
-              <input
+              <input id="login-field-2"
                 type={showPassword ? "text" : "password"}
                 required
                 value={password}
                 onChange={e => setPassword(e.target.value)}
                 placeholder="••••••••"
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-700 bg-slate-950/60 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-orange-500 focus:ring-1 focus:ring-orange-500 transition"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-border bg-surface-secondary text-sm text-heading placeholder-body focus:outline-none focus:border-accent focus:ring-1 focus:ring-accent transition"
               />
             </div>
 
@@ -175,16 +175,16 @@ export default function LoginPage() {
                   id="remember"
                   checked={rememberMe}
                   onChange={e => setRememberMe(e.target.checked)}
-                  className="w-4 h-4 rounded border-slate-700 text-orange-500 focus:ring-orange-500 bg-slate-900 cursor-pointer"
+                  className="w-4 h-4 rounded border-border text-accent-hover focus:ring-accent bg-surface-secondary cursor-pointer"
                 />
-                <label htmlFor="remember" className="text-xs text-slate-400 cursor-pointer">
+                <label htmlFor="remember" className="text-xs text-body cursor-pointer">
                   Remember me
                 </label>
               </div>
 
               <Link
                 href="/forgot-password"
-                className="text-xs text-orange-400 hover:text-orange-300 transition"
+                className="text-xs text-accent-hover hover:text-heading transition"
               >
                 Forgot password?
               </Link>
@@ -193,7 +193,7 @@ export default function LoginPage() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full mt-2 py-2.5 px-4 rounded-xl text-sm font-semibold text-white bg-gradient-to-r from-orange-500 to-amber-600 hover:from-orange-600 hover:to-amber-700 shadow-md shadow-orange-500/20 transition disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+              className="w-full mt-2 py-2.5 px-4 rounded-xl text-sm font-semibold text-white bg-accent hover:bg-accent-hover shadow-md transition disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
             >
               {loading ? (
                 <span>Signing in...</span>
@@ -206,16 +206,16 @@ export default function LoginPage() {
             </button>
           </form>
 
-          <div className="mt-6 text-center text-xs text-slate-400">
+          <div className="mt-6 text-center text-xs text-body">
             Don&apos;t have an account yet?{" "}
-            <Link href="/signup" className="text-orange-400 hover:text-orange-300 font-medium">
+            <Link href="/signup" className="text-accent-hover hover:text-heading font-medium">
               Create an account
             </Link>
           </div>
         </div>
 
-        <div className="mt-6 flex items-center justify-center gap-2 text-xs text-slate-400">
-          <ShieldCheck className="w-4 h-4 text-emerald-400" />
+        <div className="mt-6 flex items-center justify-center gap-2 text-xs text-body">
+          <ShieldCheck className="w-4 h-4 text-status-success" />
           <span>Secure HTTP-only JWT sessions • Private user isolation</span>
         </div>
       </div>

@@ -48,7 +48,7 @@ export function ProgressInsightsView() {
 
       {/* Header Summary */}
       <div className="space-y-3">
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-mono bg-[#C9A28E]/40 border border-[#A34823]/30 text-[#A34823]">
+        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-mono bg-[#C9A28E]/40 border border-[#A34823]/30 text-accent-hover">
           <BarChart2 className="w-3.5 h-3.5" />
           <span>Learning Analytics</span>
         </div>
@@ -63,7 +63,7 @@ export function ProgressInsightsView() {
       {!hasAnyProgress ? (
         /* Empty State for Fresh Users */
         <div className="p-8 sm:p-12 rounded-2xl border border-dashed border-[#99958E] bg-[#CFCCC6] text-center space-y-4 shadow-sm">
-          <div className="w-12 h-12 rounded-2xl bg-[#BBB7B0] border border-[#99958E] text-[#A34823] mx-auto flex items-center justify-center">
+          <div className="w-12 h-12 rounded-2xl bg-[#BBB7B0] border border-[#99958E] text-accent-hover mx-auto flex items-center justify-center">
             <Target className="w-6 h-6" />
           </div>
           <div className="max-w-md mx-auto space-y-1.5">
@@ -86,7 +86,7 @@ export function ProgressInsightsView() {
               href="/developer/interview"
               className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-semibold border border-[#99958E] bg-[#BBB7B0] hover:bg-[#A59B9F] text-[#272624] transition"
             >
-              <Sparkles className="w-3.5 h-3.5 text-[#A34823]" />
+              <Sparkles className="w-3.5 h-3.5 text-accent-hover" />
               <span>Start Quick Round</span>
             </Link>
           </div>
@@ -117,7 +117,7 @@ export function ProgressInsightsView() {
 
             <div className="p-5 rounded-2xl border border-[#99958E] bg-[#CFCCC6] space-y-2 shadow-sm">
               <span className="text-xs font-mono text-[#383431]">Completed & Reviewed</span>
-              <div className="text-2xl sm:text-3xl font-bold text-[#A34823]">
+              <div className="text-2xl sm:text-3xl font-bold text-accent-hover">
                 {insights.totalCompleted}
                 <span className="text-sm font-normal text-[#383431] ml-1">
                   / {insights.totalQuestions}
@@ -142,7 +142,7 @@ export function ProgressInsightsView() {
                 {insights.dueRevisionCount > 0 && (
                   <Link
                     href="/developer/revision"
-                    className="text-xs font-mono text-[#A34823] hover:underline flex items-center gap-1 font-normal"
+                    className="text-xs font-mono text-accent-hover hover:underline flex items-center gap-1 font-normal"
                   >
                     <span>Revise</span>
                     <ArrowRight className="w-3 h-3" />
@@ -163,7 +163,7 @@ export function ProgressInsightsView() {
                 {insights.totalMistakes > 0 && (
                   <Link
                     href="/developer/revision"
-                    className="text-xs font-mono text-[#A34823] hover:underline flex items-center gap-1 font-normal"
+                    className="text-xs font-mono text-accent-hover hover:underline flex items-center gap-1 font-normal"
                   >
                     <span>Journal</span>
                     <ArrowRight className="w-3 h-3" />
@@ -179,7 +179,7 @@ export function ProgressInsightsView() {
           {/* Meaningful Weak Areas / Targeted Observations */}
           {insights.weakAreas.length > 0 ? (
             <div className="p-6 rounded-2xl border border-[#99958E] bg-[#BBB7B0]/60 space-y-4 shadow-sm">
-              <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-[#A34823] font-semibold">
+              <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-accent-hover font-semibold">
                 <Sparkles className="w-4 h-4" />
                 <span>Areas Needing Attention (Transparent Observations)</span>
               </div>
@@ -200,7 +200,7 @@ export function ProgressInsightsView() {
                     </p>
                     <Link
                       href={`/developer?topic=${wa.topicId}`}
-                      className="inline-flex items-center gap-1.5 text-xs text-[#A34823] hover:underline pt-1 transition font-medium"
+                      className="inline-flex items-center gap-1.5 text-xs text-accent-hover hover:underline pt-1 transition font-medium"
                     >
                       <span>Practice {wa.topicName} questions</span>
                       <ArrowRight className="w-3.5 h-3.5" />
@@ -211,7 +211,7 @@ export function ProgressInsightsView() {
             </div>
           ) : (
             <div className="p-4 rounded-xl border border-[#99958E] bg-[#CFCCC6] text-xs text-[#383431] flex items-center gap-2.5 shadow-sm">
-              <ShieldCheck className="w-4 h-4 text-[#A34823] shrink-0" />
+              <ShieldCheck className="w-4 h-4 text-accent-hover shrink-0" />
               <span>
                 {insights.totalCompleted >= 3
                   ? "Great consistency! You have not shown a repeated pattern of difficulty in any single topic."
@@ -249,7 +249,7 @@ export function ProgressInsightsView() {
                         <span className="text-[#383431]">
                           {ti.completed} of {ti.totalAvailable} completed
                         </span>
-                        <span className="text-[#A34823] font-semibold">
+                        <span className="text-accent-hover font-semibold">
                           {percent}%
                         </span>
                       </div>
@@ -269,7 +269,7 @@ export function ProgressInsightsView() {
 
                       <div className="flex items-center gap-2 shrink-0">
                         {ti.confidenceBreakdown.independent > 0 && (
-                          <span className="px-2 py-0.5 rounded text-[10px] font-mono bg-[#BBB7B0] text-[#A34823] border border-[#99958E] font-medium">
+                          <span className="px-2 py-0.5 rounded text-[10px] font-mono bg-[#BBB7B0] text-accent-hover border border-[#99958E] font-medium">
                             {ti.confidenceBreakdown.independent} independent
                           </span>
                         )}
@@ -333,7 +333,7 @@ export function ProgressInsightsView() {
                 {insights.mistakeCategories.length > 0 && (
                   <Link
                     href="/developer/revision"
-                    className="text-xs text-[#A34823] hover:underline flex items-center gap-1 font-mono"
+                    className="text-xs text-accent-hover hover:underline flex items-center gap-1 font-mono"
                   >
                     <span>View Journal</span>
                     <ArrowRight className="w-3 h-3" />
@@ -358,7 +358,7 @@ export function ProgressInsightsView() {
                       <span className="text-[#272624] font-medium">
                         {item.label}
                       </span>
-                      <span className="px-2 py-0.5 rounded text-[11px] font-mono bg-[#BBB7B0] text-[#A34823] border border-[#99958E] font-semibold">
+                      <span className="px-2 py-0.5 rounded text-[11px] font-mono bg-[#BBB7B0] text-accent-hover border border-[#99958E] font-semibold">
                         {item.count} {item.count === 1 ? "time" : "times"}
                       </span>
                     </div>
@@ -384,7 +384,7 @@ export function ProgressInsightsView() {
                     <div className="flex items-center gap-3 min-w-0">
                       <div className="shrink-0">
                         {act.status === "completed" ? (
-                          <CheckCircle2 className="w-4 h-4 text-[#A34823]" />
+                          <CheckCircle2 className="w-4 h-4 text-accent-hover" />
                         ) : (
                           <RotateCcw className="w-4 h-4 text-[#383431]" />
                         )}
@@ -392,7 +392,7 @@ export function ProgressInsightsView() {
                       <div className="space-y-0.5 min-w-0">
                         <Link
                           href={`/developer/practice/${act.slug}`}
-                          className="font-semibold text-[#272624] hover:text-[#A34823] transition truncate block"
+                          className="font-semibold text-[#272624] hover:text-accent-hover transition truncate block"
                         >
                           {act.title}
                         </Link>

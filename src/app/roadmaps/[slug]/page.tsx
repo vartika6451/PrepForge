@@ -64,13 +64,13 @@ export default async function RoadmapDetailPage(props: PageProps) {
           Roadmaps
         </Link>
         <ChevronRight className="w-3.5 h-3.5 text-[#5A5652]" />
-        <span className="text-[#A34823] font-semibold truncate max-w-xs">{roadmap.title}</span>
+        <span className="text-accent-hover font-semibold truncate max-w-xs">{roadmap.title}</span>
       </nav>
 
       {/* Header Banner */}
       <div className="p-8 rounded-3xl border border-[#99958E] bg-[#CFCCC6] space-y-6 shadow-sm">
         <div className="flex flex-wrap items-center justify-between gap-4">
-          <span className="px-3 py-1 rounded-full text-xs font-mono font-medium text-[#A34823] bg-[#C9A28E]/40 border border-[#A34823]/30">
+          <span className="px-3 py-1 rounded-full text-xs font-mono font-medium text-accent-hover bg-[#C9A28E]/40 border border-[#A34823]/30">
             {roadmap.targetRole}
           </span>
           <span className="text-xs font-mono text-[#383431] flex items-center gap-1.5">
@@ -92,7 +92,7 @@ export default async function RoadmapDetailPage(props: PageProps) {
       {/* Timeline Stages */}
       <div className="space-y-8">
         <h2 className="text-xl font-bold text-[#272624] flex items-center gap-2">
-          <Layers className="w-5 h-5 text-[#A34823]" />
+          <Layers className="w-5 h-5 text-accent-hover" />
           <span>Stage-by-Stage Curriculum Plan</span>
         </h2>
 
@@ -105,7 +105,7 @@ export default async function RoadmapDetailPage(props: PageProps) {
               {/* Stage header */}
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[#99958E] pb-4">
                 <div className="flex items-center gap-3">
-                  <span className="w-8 h-8 rounded-xl bg-[#BBB7B0] border border-[#99958E] text-[#A34823] flex items-center justify-center font-mono font-bold text-sm">
+                  <span className="w-8 h-8 rounded-xl bg-[#BBB7B0] border border-[#99958E] text-accent-hover flex items-center justify-center font-mono font-bold text-sm">
                     {stage.stage}
                   </span>
                   <div>
@@ -113,7 +113,7 @@ export default async function RoadmapDetailPage(props: PageProps) {
                     <p className="text-xs text-[#383431] mt-0.5">{stage.description}</p>
                   </div>
                 </div>
-                <span className="text-xs font-mono text-[#A34823] font-medium px-2.5 py-1 rounded-md bg-[#BBB7B0] border border-[#99958E] shrink-0">
+                <span className="text-xs font-mono text-accent-hover font-medium px-2.5 py-1 rounded-md bg-[#BBB7B0] border border-[#99958E] shrink-0">
                   {stage.duration}
                 </span>
               </div>
@@ -126,7 +126,7 @@ export default async function RoadmapDetailPage(props: PageProps) {
                 <ul className="grid grid-cols-1 md:grid-cols-2 gap-2 text-xs text-[#383431]">
                   {stage.focusItems.map((item, fIdx) => (
                     <li key={fIdx} className="flex items-start gap-2 p-2 rounded-lg bg-[#BBB7B0]/60 border border-[#99958E]">
-                      <CheckCircle2 className="w-3.5 h-3.5 text-[#A34823] mt-0.5 shrink-0" />
+                      <CheckCircle2 className="w-3.5 h-3.5 text-accent-hover mt-0.5 shrink-0" />
                       <span>{item}</span>
                     </li>
                   ))}
@@ -139,7 +139,7 @@ export default async function RoadmapDetailPage(props: PageProps) {
                 {stage.targetTechnologies && stage.targetTechnologies.length > 0 && (
                   <div className="space-y-2">
                     <span className="font-mono text-[#383431] font-semibold flex items-center gap-1">
-                      <Terminal className="w-3.5 h-3.5 text-[#A34823]" />
+                      <Terminal className="w-3.5 h-3.5 text-accent-hover" />
                       Technologies:
                     </span>
                     <div className="flex flex-wrap gap-1.5">
@@ -149,7 +149,7 @@ export default async function RoadmapDetailPage(props: PageProps) {
                           <Link
                             key={slug}
                             href={`/developer/${slug}`}
-                            className="px-2 py-0.5 rounded bg-[#BBB7B0] text-[#272624] hover:text-[#A34823] border border-[#99958E] font-mono text-[11px] transition"
+                            className="px-2 py-0.5 rounded bg-[#BBB7B0] text-[#272624] hover:text-accent-hover border border-[#99958E] font-mono text-[11px] transition"
                           >
                             {tech?.name || slug}
                           </Link>
@@ -163,7 +163,7 @@ export default async function RoadmapDetailPage(props: PageProps) {
                 {stage.targetPatterns && stage.targetPatterns.length > 0 && (
                   <div className="space-y-2">
                     <span className="font-mono text-[#383431] font-semibold flex items-center gap-1">
-                      <Layers className="w-3.5 h-3.5 text-[#A34823]" />
+                      <Layers className="w-3.5 h-3.5 text-accent-hover" />
                       DSA Patterns:
                     </span>
                     <div className="flex flex-wrap gap-1.5">
@@ -173,7 +173,7 @@ export default async function RoadmapDetailPage(props: PageProps) {
                           <Link
                             key={slug}
                             href={`/dsa-patterns/${slug}`}
-                            className="px-2 py-0.5 rounded bg-[#BBB7B0] text-[#272624] hover:text-[#A34823] border border-[#99958E] font-mono text-[11px] transition"
+                            className="px-2 py-0.5 rounded bg-[#BBB7B0] text-[#272624] hover:text-accent-hover border border-[#99958E] font-mono text-[11px] transition"
                           >
                             {pat?.name || slug}
                           </Link>
@@ -187,7 +187,7 @@ export default async function RoadmapDetailPage(props: PageProps) {
                 {stage.targetProjects && stage.targetProjects.length > 0 && (
                   <div className="space-y-2">
                     <span className="font-mono text-[#383431] font-semibold flex items-center gap-1">
-                      <Compass className="w-3.5 h-3.5 text-[#A34823]" />
+                      <Compass className="w-3.5 h-3.5 text-accent-hover" />
                       Portfolio Projects:
                     </span>
                     <div className="flex flex-wrap gap-1.5">
@@ -197,7 +197,7 @@ export default async function RoadmapDetailPage(props: PageProps) {
                           <Link
                             key={slug}
                             href={`/projects/${slug}`}
-                            className="px-2 py-0.5 rounded bg-[#BBB7B0] text-[#272624] hover:text-[#A34823] border border-[#99958E] font-mono text-[11px] transition"
+                            className="px-2 py-0.5 rounded bg-[#BBB7B0] text-[#272624] hover:text-accent-hover border border-[#99958E] font-mono text-[11px] transition"
                           >
                             {proj?.title || slug}
                           </Link>

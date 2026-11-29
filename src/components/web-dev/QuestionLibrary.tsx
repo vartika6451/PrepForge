@@ -86,7 +86,7 @@ export function QuestionLibrary({
             <button
               onClick={onClearAllFilters}
               type="button"
-              className="inline-flex items-center gap-1 text-xs font-mono text-[#A34823] hover:underline transition cursor-pointer"
+              className="inline-flex items-center gap-1 text-xs font-mono text-accent-hover hover:underline transition cursor-pointer"
             >
               <X className="w-3.5 h-3.5" />
               <span>Clear filters</span>
@@ -219,7 +219,7 @@ export function QuestionLibrary({
                   {/* Status Indicator */}
                   <div className="pt-0.5 shrink-0 flex items-center gap-1.5">
                     {status === "completed" && (
-                      <span title="Completed and self-reviewed" className="text-[#A34823]">
+                      <span title="Completed and self-reviewed" className="text-accent-hover">
                         <CheckCircle2 className="w-4 h-4" />
                       </span>
                     )}
@@ -229,7 +229,7 @@ export function QuestionLibrary({
                       </span>
                     )}
                     {status === "needs_revision" && (
-                      <span title="Revision due" className="text-[#A34823]">
+                      <span title="Revision due" className="text-accent-hover">
                         <RotateCcw className="w-4 h-4" />
                       </span>
                     )}
@@ -241,14 +241,14 @@ export function QuestionLibrary({
                     )}
 
                     {isBookmarked && (
-                      <Bookmark className="w-3.5 h-3.5 fill-[#A34823] text-[#A34823] shrink-0" />
+                      <Bookmark className="w-3.5 h-3.5 fill-[#A34823] text-accent-hover shrink-0" />
                     )}
                   </div>
 
                   <div className="space-y-0.5 min-w-0">
                     <Link
                       href={`/developer/practice/${question.slug}`}
-                      className="text-sm font-semibold text-[#272624] group-hover:text-[#A34823] transition truncate block"
+                      className="text-sm font-semibold text-[#272624] group-hover:text-accent-hover transition truncate block"
                     >
                       {question.title}
                     </Link>
@@ -265,7 +265,7 @@ export function QuestionLibrary({
                   <WebDevDifficultyBadge difficulty={question.difficulty} />
 
                   <span className="flex items-center gap-1 text-xs font-mono text-[#383431] shrink-0">
-                    <Clock className="w-3.5 h-3.5 text-[#A34823]" />
+                    <Clock className="w-3.5 h-3.5 text-accent-hover" />
                     <span>{question.estimatedMinutes}m</span>
                   </span>
 

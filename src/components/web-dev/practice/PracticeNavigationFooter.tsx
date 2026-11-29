@@ -61,7 +61,7 @@ export function PracticeNavigationFooter({
           href="/developer/revision"
           className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-medium text-[#272624] bg-[#CFCCC6] hover:bg-[#BBB7B0] border border-[#99958E] transition"
         >
-          <RotateCcw className="w-3.5 h-3.5 text-[#A34823]" />
+          <RotateCcw className="w-3.5 h-3.5 text-accent-hover" />
           <span>Revision Queue</span>
           {revisionDueCount > 0 && (
             <span className="px-1.5 py-0.2 rounded-full text-[10px] font-mono font-semibold bg-[#A34823] text-white">

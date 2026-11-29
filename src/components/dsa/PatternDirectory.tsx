@@ -57,6 +57,7 @@ export function PatternDirectory({ patterns, questionCounts }: PatternDirectoryP
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
+              aria-label="Search patterns"
               placeholder="Search patterns by name, tag, or recognition cue..."
               className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[#BBB7B0]/60 border border-[#99958E] text-sm text-[#272624] placeholder:text-[#5A5652] focus:outline-none focus:border-[#A34823]"
             />
@@ -65,7 +66,7 @@ export function PatternDirectory({ patterns, questionCounts }: PatternDirectoryP
           {/* Category Filter */}
           <div className="flex items-center gap-2 overflow-x-auto pb-1 sm:pb-0">
             <span className="text-xs text-[#383431] font-mono flex items-center gap-1 shrink-0 font-medium">
-              <Filter className="w-3.5 h-3.5 text-[#A34823]" /> Category:
+              <Filter className="w-3.5 h-3.5 text-accent-hover" /> Category:
             </span>
             <div className="flex gap-1.5 shrink-0">
               {categories.map((cat) => (
@@ -95,7 +96,7 @@ export function PatternDirectory({ patterns, questionCounts }: PatternDirectoryP
                 onClick={() => setSelectedDifficulty(diff)}
                 className={`px-2.5 py-1 rounded-md transition cursor-pointer ${
                   selectedDifficulty === diff
-                    ? "text-[#A34823] font-bold bg-[#BBB7B0] border border-[#99958E]"
+                    ? "text-accent-hover font-bold bg-[#BBB7B0] border border-[#99958E]"
                     : "text-[#383431] hover:text-[#272624]"
                 }`}
               >
@@ -157,10 +158,10 @@ export function PatternDirectory({ patterns, questionCounts }: PatternDirectoryP
 
                   {/* Title & Category */}
                   <div>
-                    <h3 className="text-lg font-bold text-[#272624] group-hover:text-[#A34823] transition">
+                    <h3 className="text-lg font-bold text-[#272624] group-hover:text-accent-hover transition">
                       {pat.name}
                     </h3>
-                    <span className="text-[11px] font-mono text-[#A34823] font-semibold uppercase tracking-wider">
+                    <span className="text-[11px] font-mono text-accent-hover font-semibold uppercase tracking-wider">
                       {pat.category}
                     </span>
                   </div>
@@ -172,7 +173,7 @@ export function PatternDirectory({ patterns, questionCounts }: PatternDirectoryP
 
                   {/* Recognition Clues Preview */}
                   <div className="p-3 rounded-xl bg-[#BBB7B0] border border-[#99958E]/70 space-y-1.5">
-                    <div className="flex items-center gap-1.5 text-[11px] font-mono text-[#A34823] font-semibold">
+                    <div className="flex items-center gap-1.5 text-[11px] font-mono text-accent-hover font-semibold">
                       <Sparkles className="w-3 h-3" />
                       <span>Recognition Clue</span>
                     </div>
@@ -199,7 +200,7 @@ export function PatternDirectory({ patterns, questionCounts }: PatternDirectoryP
                   <span className="font-mono text-[#383431]">
                     <strong className="text-[#272624]">{count}</strong> Curated Problems
                   </span>
-                  <span className="text-[#A34823] font-semibold group-hover:translate-x-1 transition flex items-center gap-1">
+                  <span className="text-accent-hover font-semibold group-hover:translate-x-1 transition flex items-center gap-1">
                     Deep Dive <ArrowRight className="w-3.5 h-3.5" />
                   </span>
                 </div>

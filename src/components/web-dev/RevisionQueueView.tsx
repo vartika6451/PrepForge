@@ -110,7 +110,7 @@ export function RevisionQueueView() {
 
       {/* Header Summary */}
       <div className="space-y-3">
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-mono bg-[#C9A28E]/40 border border-[#A34823]/30 text-[#A34823]">
+        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-mono bg-[#C9A28E]/40 border border-[#A34823]/30 text-accent-hover">
           <RotateCcw className="w-3.5 h-3.5" />
           <span>Spaced Practice Engine</span>
         </div>
@@ -138,7 +138,7 @@ export function RevisionQueueView() {
             <span className="text-xs font-mono text-[#383431]">Due Now</span>
             <Flame
               className={`w-4 h-4 ${
-                dueItems.length > 0 ? "text-[#A34823]" : "text-[#5A5652]"
+                dueItems.length > 0 ? "text-accent-hover" : "text-[#5A5652]"
               }`}
             />
           </div>
@@ -162,7 +162,7 @@ export function RevisionQueueView() {
         >
           <div className="flex items-center justify-between">
             <span className="text-xs font-mono text-[#383431]">Upcoming</span>
-            <Calendar className="w-4 h-4 text-[#A34823]" />
+            <Calendar className="w-4 h-4 text-accent-hover" />
           </div>
           <div className="text-2xl font-bold text-[#272624] mt-1">
             {upcomingItems.length}
@@ -184,7 +184,7 @@ export function RevisionQueueView() {
         >
           <div className="flex items-center justify-between">
             <span className="text-xs font-mono text-[#383431]">Bookmarks</span>
-            <Bookmark className="w-4 h-4 text-[#A34823]" />
+            <Bookmark className="w-4 h-4 text-accent-hover" />
           </div>
           <div className="text-2xl font-bold text-[#272624] mt-1">
             {bookmarkedQuestions.length}
@@ -206,7 +206,7 @@ export function RevisionQueueView() {
         >
           <div className="flex items-center justify-between">
             <span className="text-xs font-mono text-[#383431]">Mistakes</span>
-            <BookOpen className="w-4 h-4 text-[#A34823]" />
+            <BookOpen className="w-4 h-4 text-accent-hover" />
           </div>
           <div className="text-2xl font-bold text-[#272624] mt-1">
             {mistakes.length}
@@ -270,7 +270,7 @@ export function RevisionQueueView() {
         <div className="space-y-4 animate-in fade-in duration-200">
           {dueItems.length === 0 ? (
             <div className="p-8 sm:p-12 rounded-2xl border border-dashed border-[#99958E] bg-[#CFCCC6] text-center space-y-4 shadow-sm">
-              <div className="w-12 h-12 rounded-2xl bg-[#BBB7B0] text-[#A34823] mx-auto flex items-center justify-center">
+              <div className="w-12 h-12 rounded-2xl bg-[#BBB7B0] text-accent-hover mx-auto flex items-center justify-center">
                 <CheckCircle2 className="w-6 h-6" />
               </div>
               <div className="max-w-md mx-auto space-y-1.5">
@@ -307,11 +307,11 @@ export function RevisionQueueView() {
                         <TopicBadge topicId={q.topic} />
                         <ModeBadge mode={q.mode} />
                         <WebDevDifficultyBadge difficulty={q.difficulty} />
-                        <span className="text-[11px] font-mono text-[#A34823] bg-[#C9A28E]/40 px-2 py-0.5 rounded border border-[#A34823]/30 font-medium">
+                        <span className="text-[11px] font-mono text-accent-hover bg-[#C9A28E]/40 px-2 py-0.5 rounded border border-[#A34823]/30 font-medium">
                           {formatDueText(rev.dueDate)}
                         </span>
                       </div>
-                      <h2 className="text-base font-semibold text-[#272624] group-hover:text-[#A34823] transition">
+                      <h2 className="text-base font-semibold text-[#272624] group-hover:text-accent-hover transition">
                         {q.title}
                       </h2>
                       <p className="text-xs text-[#383431] line-clamp-1">
@@ -438,7 +438,7 @@ export function RevisionQueueView() {
                     <button
                       onClick={() => toggleBookmark(q.slug)}
                       type="button"
-                      className="p-2 rounded-lg text-[#383431] hover:text-rose-600 hover:bg-[#BBB7B0] transition cursor-pointer"
+                      className="p-2 rounded-lg text-[#383431] hover:text-status-danger hover:bg-[#BBB7B0] transition cursor-pointer"
                       title="Remove bookmark"
                     >
                       <Trash2 className="w-4 h-4" />
@@ -477,12 +477,12 @@ export function RevisionQueueView() {
                 >
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[#99958E] pb-3">
                     <div className="flex items-center gap-2">
-                      <span className="px-2 py-0.5 rounded text-[11px] font-mono uppercase tracking-wider bg-[#C9A28E]/40 text-[#A34823] border border-[#A34823]/30 font-semibold">
+                      <span className="px-2 py-0.5 rounded text-[11px] font-mono uppercase tracking-wider bg-[#C9A28E]/40 text-accent-hover border border-[#A34823]/30 font-semibold">
                         {entry.category.replace("_", " ")}
                       </span>
                       <Link
                         href={`/developer/practice/${entry.questionSlug}`}
-                        className="text-xs font-medium text-[#272624] hover:text-[#A34823] hover:underline flex items-center gap-1"
+                        className="text-xs font-medium text-[#272624] hover:text-accent-hover hover:underline flex items-center gap-1"
                       >
                         <span>{entry.questionTitle}</span>
                         <ExternalLink className="w-3 h-3 text-[#383431]" />
@@ -500,7 +500,7 @@ export function RevisionQueueView() {
                       <button
                         onClick={() => deleteMistakeEntry(entry.id)}
                         type="button"
-                        className="text-[#383431] hover:text-rose-600 transition cursor-pointer"
+                        className="text-[#383431] hover:text-status-danger transition cursor-pointer"
                         title="Delete journal entry"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
@@ -525,9 +525,9 @@ export function RevisionQueueView() {
                   )}
 
                   <div className="p-3 rounded-xl bg-[#BBB7B0]/60 border border-[#99958E] flex items-start gap-2.5 text-xs text-[#272624]">
-                    <Lightbulb className="w-4 h-4 text-[#A34823] shrink-0 mt-0.5" />
+                    <Lightbulb className="w-4 h-4 text-accent-hover shrink-0 mt-0.5" />
                     <div>
-                      <span className="font-semibold text-[#A34823]">
+                      <span className="font-semibold text-accent-hover">
                         Key Takeaway for Next Time:{" "}
                       </span>
                       <span className="text-[#272624]">{entry.keyTakeaway}</span>

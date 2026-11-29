@@ -35,13 +35,13 @@ export default function HomePage() {
         <div className="text-center max-w-3xl mx-auto space-y-6">
           {/* Eyebrow badge */}
           <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-xs font-mono font-medium text-[#272624] bg-[#BBB7B0] border border-[#99958E] shadow-xs">
-            <Flame className="w-3.5 h-3.5 text-[#A34823]" />
+            <Flame className="w-3.5 h-3.5 text-accent-hover" />
             <span>Developer Learning &amp; Technical Interview Preparation</span>
           </div>
 
           <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-[#272624] leading-[1.15]">
             Your Roadmap to Becoming{" "}
-            <span className="text-[#A34823]">
+            <span className="text-accent-hover">
               Interview-Ready.
             </span>
           </h1>
@@ -65,22 +65,22 @@ export default function HomePage() {
               className="px-6 py-3 rounded-xl font-semibold text-sm text-[#272624] bg-[#CFCCC6] hover:bg-[#BBB7B0] border border-[#99958E] transition transform active:scale-95 flex items-center gap-2"
             >
               <span>Explore Developer Hub</span>
-              <Terminal className="w-4 h-4 text-[#A34823]" />
+              <Terminal className="w-4 h-4 text-accent-hover" />
             </Link>
           </div>
 
           {/* Value proposition badges */}
           <div className="pt-4 flex flex-wrap items-center justify-center gap-6 text-xs text-[#383431] font-mono">
             <span className="flex items-center gap-1.5">
-              <CheckCircle2 className="w-4 h-4 text-[#A34823]" />
+              <CheckCircle2 className="w-4 h-4 text-accent-hover" />
               18 Core DSA Patterns
             </span>
             <span className="flex items-center gap-1.5">
-              <CheckCircle2 className="w-4 h-4 text-[#A34823]" />
+              <CheckCircle2 className="w-4 h-4 text-accent-hover" />
               Genuine Official Links
             </span>
             <span className="flex items-center gap-1.5">
-              <CheckCircle2 className="w-4 h-4 text-[#A34823]" />
+              <CheckCircle2 className="w-4 h-4 text-accent-hover" />
               Production Project Blueprints
             </span>
           </div>
@@ -100,7 +100,7 @@ export default function HomePage() {
             <div className="text-xs text-[#383431] mt-1 uppercase tracking-wider font-mono">DSA Patterns</div>
           </div>
           <div className="text-center p-3">
-            <div className="text-3xl font-extrabold text-[#A34823] font-mono">9</div>
+            <div className="text-3xl font-extrabold text-accent-hover font-mono">9</div>
             <div className="text-xs text-[#383431] mt-1 uppercase tracking-wider font-mono">Tech Deep Dives</div>
           </div>
           <div className="text-center p-3">
@@ -108,7 +108,7 @@ export default function HomePage() {
             <div className="text-xs text-[#383431] mt-1 uppercase tracking-wider font-mono">Portfolio Projects</div>
           </div>
           <div className="text-center p-3">
-            <div className="text-3xl font-extrabold text-[#A34823] font-mono">100%</div>
+            <div className="text-3xl font-extrabold text-accent-hover font-mono">100%</div>
             <div className="text-xs text-[#383431] mt-1 uppercase tracking-wider font-mono">Free &amp; Verified Links</div>
           </div>
         </div>
@@ -118,7 +118,7 @@ export default function HomePage() {
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col md:flex-row md:items-end justify-between mb-8 gap-4">
           <div>
-            <div className="inline-flex items-center gap-1.5 text-xs font-mono text-[#A34823] font-semibold uppercase tracking-wider">
+            <div className="inline-flex items-center gap-1.5 text-xs font-mono text-accent-hover font-semibold uppercase tracking-wider">
               <Layers className="w-3.5 h-3.5" />
               Pattern-Based Problem Solving
             </div>
@@ -131,7 +131,7 @@ export default function HomePage() {
           </div>
           <Link
             href="/dsa-patterns"
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#A34823] hover:underline py-1"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-accent-hover hover:underline py-1"
           >
             <span>View All 18 Patterns</span>
             <ArrowRight className="w-4 h-4" />
@@ -154,7 +154,7 @@ export default function HomePage() {
                     </span>
                     <DifficultyBadge difficulty={pat.difficultyLevel} />
                   </div>
-                  <h3 className="text-base font-bold text-[#272624] group-hover:text-[#A34823] transition">
+                  <h3 className="text-base font-bold text-[#272624] group-hover:text-accent-hover transition">
                     {pat.name}
                   </h3>
                   <p className="text-xs text-[#383431] line-clamp-3 leading-relaxed">
@@ -164,7 +164,7 @@ export default function HomePage() {
 
                 <div className="mt-5 pt-3 border-t border-[#99958E]/60 flex items-center justify-between text-xs">
                   <span className="text-[#383431] font-mono">{count} Curated Problems</span>
-                  <span className="text-[#A34823] font-semibold group-hover:translate-x-1 transition flex items-center gap-1">
+                  <span className="text-accent-hover font-semibold group-hover:translate-x-1 transition flex items-center gap-1">
                     Study <ArrowRight className="w-3.5 h-3.5" />
                   </span>
                 </div>
@@ -178,7 +178,7 @@ export default function HomePage() {
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col md:flex-row md:items-end justify-between mb-8 gap-4">
           <div>
-            <div className="inline-flex items-center gap-1.5 text-xs font-mono text-[#A34823] font-semibold uppercase tracking-wider">
+            <div className="inline-flex items-center gap-1.5 text-xs font-mono text-accent-hover font-semibold uppercase tracking-wider">
               <Terminal className="w-3.5 h-3.5" />
               Full-Stack Architecture &amp; Runtimes
             </div>
@@ -191,7 +191,7 @@ export default function HomePage() {
           </div>
           <Link
             href="/developer"
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#A34823] hover:underline py-1"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-accent-hover hover:underline py-1"
           >
             <span>Explore Developer Hub</span>
             <ArrowRight className="w-4 h-4" />
@@ -211,7 +211,7 @@ export default function HomePage() {
                 </span>
                 <ArrowUpRight className="w-4 h-4 text-[#383431] group-hover:text-[#272624] transition" />
               </div>
-              <h3 className="text-lg font-bold text-[#272624] group-hover:text-[#A34823] transition">
+              <h3 className="text-lg font-bold text-[#272624] group-hover:text-accent-hover transition">
                 {tech.name}
               </h3>
               <p className="text-xs text-[#272624] font-medium">
@@ -229,7 +229,7 @@ export default function HomePage() {
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col md:flex-row md:items-end justify-between mb-8 gap-4">
           <div>
-            <div className="inline-flex items-center gap-1.5 text-xs font-mono text-[#A34823] font-semibold uppercase tracking-wider">
+            <div className="inline-flex items-center gap-1.5 text-xs font-mono text-accent-hover font-semibold uppercase tracking-wider">
               <BookOpen className="w-3.5 h-3.5" />
               High-Frequency Technical Questions
             </div>
@@ -242,7 +242,7 @@ export default function HomePage() {
           </div>
           <Link
             href="/interview-questions"
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#A34823] hover:underline py-1"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-accent-hover hover:underline py-1"
           >
             <span>View All Interview Questions</span>
             <ArrowRight className="w-4 h-4" />
@@ -258,11 +258,11 @@ export default function HomePage() {
             >
               <div className="space-y-2">
                 <div className="flex items-center gap-2">
-                  <span className="text-[11px] font-mono text-[#A34823] uppercase font-semibold">{q.topic}</span>
+                  <span className="text-[11px] font-mono text-accent-hover uppercase font-semibold">{q.topic}</span>
                   <span className="text-[#99958E]">•</span>
                   <DifficultyBadge difficulty={q.difficulty} />
                 </div>
-                <h3 className="text-base font-bold text-[#272624] group-hover:text-[#A34823] transition">
+                <h3 className="text-base font-bold text-[#272624] group-hover:text-accent-hover transition">
                   {q.title}
                 </h3>
                 <p className="text-xs text-[#383431] line-clamp-2 leading-relaxed">
@@ -271,7 +271,7 @@ export default function HomePage() {
               </div>
               <div className="mt-4 pt-3 border-t border-[#99958E]/60 flex items-center justify-between text-xs text-[#383431] font-mono">
                 <span>{q.keyTakeaways.length} Key Takeaways</span>
-                <span className="text-[#A34823] group-hover:translate-x-1 transition flex items-center gap-1 font-sans font-semibold">
+                <span className="text-accent-hover group-hover:translate-x-1 transition flex items-center gap-1 font-sans font-semibold">
                   Read breakdown <ArrowRight className="w-3.5 h-3.5" />
                 </span>
               </div>
@@ -284,7 +284,7 @@ export default function HomePage() {
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col md:flex-row md:items-end justify-between mb-8 gap-4">
           <div>
-            <div className="inline-flex items-center gap-1.5 text-xs font-mono text-[#A34823] font-semibold uppercase tracking-wider">
+            <div className="inline-flex items-center gap-1.5 text-xs font-mono text-accent-hover font-semibold uppercase tracking-wider">
               <Compass className="w-3.5 h-3.5" />
               Build to Demonstrate Competence
             </div>
@@ -297,7 +297,7 @@ export default function HomePage() {
           </div>
           <Link
             href="/projects"
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#A34823] hover:underline py-1"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-accent-hover hover:underline py-1"
           >
             <span>Browse All 16 Projects</span>
             <ArrowRight className="w-4 h-4" />
@@ -313,12 +313,12 @@ export default function HomePage() {
             >
               <div className="space-y-3">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-mono text-[#A34823] font-semibold">
+                  <span className="text-xs font-mono text-accent-hover font-semibold">
                     {proj.category}
                   </span>
                   <DifficultyBadge difficulty={proj.difficulty} />
                 </div>
-                <h3 className="text-base font-bold text-[#272624] group-hover:text-[#A34823] transition">
+                <h3 className="text-base font-bold text-[#272624] group-hover:text-accent-hover transition">
                   {proj.title}
                 </h3>
                 <p className="text-xs text-[#383431] line-clamp-3 leading-relaxed">
@@ -336,7 +336,7 @@ export default function HomePage() {
                 </div>
                 <div className="flex items-center justify-between text-xs text-[#383431] pt-1">
                   <span>{proj.milestones.length} Phased Milestones</span>
-                  <span className="text-[#A34823] group-hover:translate-x-1 transition flex items-center gap-1 font-semibold">
+                  <span className="text-accent-hover group-hover:translate-x-1 transition flex items-center gap-1 font-semibold">
                     View Blueprint <ArrowRight className="w-3.5 h-3.5" />
                   </span>
                 </div>
@@ -350,7 +350,7 @@ export default function HomePage() {
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="p-8 md:p-10 rounded-3xl border border-[#99958E] bg-[#CFCCC6] flex flex-col md:flex-row items-center justify-between gap-6 shadow-sm">
           <div className="space-y-2 max-w-xl">
-            <span className="text-xs font-mono text-[#A34823] font-semibold uppercase tracking-wider flex items-center gap-1.5">
+            <span className="text-xs font-mono text-accent-hover font-semibold uppercase tracking-wider flex items-center gap-1.5">
               <Zap className="w-3.5 h-3.5" />
               Structured Career Tracks
             </span>
@@ -374,7 +374,7 @@ export default function HomePage() {
       {/* 8. FINAL CTA SECTION */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center pt-4">
         <div className="max-w-3xl mx-auto space-y-6 p-10 rounded-3xl border border-[#99958E] bg-[#CFCCC6] shadow-md">
-          <div className="w-12 h-12 rounded-2xl bg-[#BBB7B0] border border-[#99958E] text-[#A34823] flex items-center justify-center mx-auto">
+          <div className="w-12 h-12 rounded-2xl bg-[#BBB7B0] border border-[#99958E] text-accent-hover flex items-center justify-center mx-auto">
             <Flame className="w-6 h-6" />
           </div>
           <h2 className="text-3xl font-bold text-[#272624]">

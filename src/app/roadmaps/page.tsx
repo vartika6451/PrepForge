@@ -17,7 +17,7 @@ export default function RoadmapsPage() {
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 md:py-16 space-y-12">
       {/* Header */}
       <div className="space-y-3 max-w-3xl">
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-mono text-[#A34823] bg-[#C9A28E]/40 border border-[#A34823]/30">
+        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-mono text-accent-hover bg-[#C9A28E]/40 border border-[#A34823]/30">
           <Hash className="w-3.5 h-3.5" />
           <span>Curated Preparation Journeys</span>
         </div>
@@ -39,7 +39,7 @@ export default function RoadmapsPage() {
           >
             <div className="space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="px-3 py-1 rounded-full text-xs font-mono font-medium text-[#A34823] bg-[#C9A28E]/40 border border-[#A34823]/30">
+                <span className="px-3 py-1 rounded-full text-xs font-mono font-medium text-accent-hover bg-[#C9A28E]/40 border border-[#A34823]/30">
                   {rm.targetRole}
                 </span>
                 <span className="text-xs font-mono text-[#383431] flex items-center gap-1.5">
@@ -48,7 +48,7 @@ export default function RoadmapsPage() {
                 </span>
               </div>
 
-              <h2 className="text-2xl font-bold text-[#272624] group-hover:text-[#A34823] transition">
+              <h2 className="text-2xl font-bold text-[#272624] group-hover:text-accent-hover transition">
                 {rm.title}
               </h2>
 
@@ -64,7 +64,7 @@ export default function RoadmapsPage() {
                 <div className="space-y-1.5">
                   {rm.stages.map((st) => (
                     <div key={st.stage} className="flex items-center gap-2 text-xs text-[#383431]">
-                      <span className="w-5 h-5 rounded-md bg-[#BBB7B0] border border-[#99958E] text-[#A34823] flex items-center justify-center font-mono font-bold text-[10px]">
+                      <span className="w-5 h-5 rounded-md bg-[#BBB7B0] border border-[#99958E] text-accent-hover flex items-center justify-center font-mono font-bold text-[10px]">
                         0{st.stage}
                       </span>
                       <span className="truncate">{st.title}</span>
@@ -75,7 +75,7 @@ export default function RoadmapsPage() {
               </div>
             </div>
 
-            <div className="pt-6 border-t border-[#99958E] flex items-center justify-between text-xs text-[#A34823] font-semibold">
+            <div className="pt-6 border-t border-[#99958E] flex items-center justify-between text-xs text-accent-hover font-semibold">
               <span>View Full Interactive Roadmap</span>
               <ArrowRight className="w-4 h-4 group-hover:translate-x-1.5 transition" />
             </div>
