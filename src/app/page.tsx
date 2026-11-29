@@ -51,7 +51,7 @@ export default function HomePage() {
               href="/dsa-patterns"
               className="px-6 py-3 rounded-xl font-semibold text-sm text-white bg-[#A34823] hover:bg-[#8F3D1C] shadow-md transition transform active:scale-95 flex items-center gap-2"
             >
-              <span>Explore DSA Patterns</span>
+              <span>Get Started Free</span>
               <ArrowRight className="w-4 h-4" />
             </Link>
 
