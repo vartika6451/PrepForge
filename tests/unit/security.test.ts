@@ -47,7 +47,7 @@ describe("isCrossOriginWrite (CSRF origin check)", () => {
 
 describe("protected route matching", () => {
   test("protects private pages and their sub-paths", () => {
-    for (const path of ["/dashboard", "/calendar", "/settings", "/planner/week", "/onboarding"]) {
+    for (const path of ["/dashboard", "/calendar", "/settings", "/planner/week", "/onboarding", "/bookmarks", "/profile"]) {
       assert.equal(isProtectedPage(path), true, path);
     }
   });
@@ -61,6 +61,8 @@ describe("protected route matching", () => {
   test("does not match by bare prefix (e.g. /dashboards)", () => {
     assert.equal(isProtectedPage("/dashboards"), false);
     assert.equal(isProtectedPage("/settings-public"), false);
+    assert.equal(isProtectedPage("/bookmarks-public"), false);
+    assert.equal(isProtectedPage("/profiles"), false);
   });
 
   test("identifies auth pages", () => {

@@ -5,6 +5,8 @@ export const PROTECTED_PAGE_PREFIXES = [
   "/planner",
   "/analytics",
   "/revisions",
+  "/bookmarks",
+  "/profile",
   "/settings",
   "/onboarding"
 ] as const;
