@@ -13,7 +13,7 @@ The phases below are ordered by dependency and risk. Each one should land as its
 
 ## Phase 1: Verify and stabilise (next)
 
-1. Run CI on the PR and fix whatever `tsc`, `eslint` and `next build` report. These could not run in the audit environment.
+1. ~~Run CI on the PR and fix whatever `tsc`, `eslint` and `next build` report.~~ Done: CI run 46322989414 passes unit tests, typecheck, lint, build and `npm audit`.
 2. Run the migrations and seed against a scratch Postgres. Then manually check:
    - register → onboarding → dashboard
    - create, complete, un-complete and delete a task
@@ -24,11 +24,11 @@ The phases below are ordered by dependency and risk. Each one should land as its
    - user B cannot PATCH or DELETE user A's task (404)
    - malformed input → 400
    - an expired or tampered cookie is rejected
-4. Remove unused dependencies, regenerate the lockfile, and run `npm audit`:
+4. Remove unused dependencies, regenerate the lockfile, and run `npm audit` (partly done: Prisma removed, lockfile regenerated, audit reports 0 vulnerabilities; the rest are pending and need another lockfile regeneration):
    - `@supabase/supabase-js`
    - `recharts`, unless the charts in Phase 4 use it
    - `react-hook-form` and `@hookform/resolvers`, unless the form work adopts them
-   - Prisma (removed, B-10)
+   - Prisma (done, removed, B-10)
 5. Add Playwright smoke tests: protected-route redirects, mobile navigation, and the auth flows.
 
 ## Phase 2: Unify data and auth

@@ -8,8 +8,8 @@ Branch: `prepforge-overhaul` (merge of `imp-d` and `vartika`). Audit date: 2026-
 - Findings are limited to what the code shows. Nothing here is speculative.
 - **Verification limits.** The sandbox used for this audit had no access to the npm registry or a Postgres server. As a result:
   - Pure helpers (origin check, route matching, reset-token hashing, rate limiter, date helper) are covered by unit tests that pass: `npm run test:unit`, 18 tests, run in four timezones.
-  - Every changed file passes a TypeScript syntax check (`ts.transpileModule`).
-  - Route handlers, the proxy and the SQL migration were **not executed**. A full `tsc`, `next build` and an end-to-end run against a real database are still required. CI (`.github/workflows/ci.yml`) runs them on the PR.
+  - `tsc`, lint and `next build` were not run in the sandbox, but they now pass in CI (`.github/workflows/ci.yml`, run 46322989414), along with the unit tests and the dependency audit.
+  - Route handlers, the proxy and the SQL migration have **not been executed** against a database. An end-to-end run against a real Postgres is still required.
 
 Legend: **Fixed** = code changed in this branch. **Open** = documented, not yet fixed.
 
@@ -41,7 +41,7 @@ Legend: **Fixed** = code changed in this branch. **Open** = documented, not yet 
 | S-22 | Low | CSP allows `'unsafe-inline'` scripts | Open |
 | S-23 | Low | Rate limiter is in-memory, per server instance | Open |
 | S-24 | Low | Profile data export (GET) needs no re-authentication | Open |
-| S-25 | Medium | Dependency audit fails in CI (1 critical, 13 high) | In progress |
+| S-25 | Medium | Dependency audit fails in CI (1 critical, 13 high) | Fixed |
 
 ## Findings
 
@@ -198,7 +198,7 @@ Next.js injects inline bootstrap scripts. Removing `'unsafe-inline'` needs per-r
 ### S-24 Data export without re-authentication (Low): Open
 `GET /api/profile/export` returns all of the user's data to any valid session. A cross-site request can't read the response, so the remaining risk is a stolen session.
 
-### S-25 Dependency audit (Medium): In progress, verify with next CI run
+### S-25 Dependency audit (Medium): Fixed
 - **Finding:** CI run 46322668226 failed `npm audit --omit=dev --audit-level=high` with 19 vulnerabilities (1 critical, 13 high):
   - Critical: `next 16.0.0 - 16.4.4` (unauthenticated RCE in Image Optimization with SVG, GHSA-2464-fhr4-w9xw; `use cache` RCE, GHSA-673q-mjm6-r5xr; cache disclosure advisories).
   - High: `hono`, `@hono/node-server`, `lodash` and `valibot`, all pulled in by `prisma ^8.0.0-rc.22`.
@@ -206,8 +206,8 @@ Next.js injects inline bootstrap scripts. Removing `'unsafe-inline'` needs per-r
 - **Actions:**
   - Upgraded `next` and `eslint-config-next` to 16.4.6.
   - Removed `prisma` and `@prisma/client` (unused at runtime, see B-10).
-  - Deleted `package-lock.json`. CI now regenerates it with `npm install` and uploads it as an artifact (see B-13).
-- **Next step:** confirm the audit step passes on the next CI run, then commit the regenerated lockfile.
+  - Regenerated `package-lock.json` in CI and committed it (see B-13).
+- **Result:** CI run 46322989414 reports `found 0 vulnerabilities` for `npm audit --omit=dev --audit-level=high` after the `next` 16.4.6 upgrade (critical RCE advisories), the Prisma removal and the lockfile regeneration.
 
 ## Checked and found correct
 

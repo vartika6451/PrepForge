@@ -17,21 +17,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+          cache: npm
 
       - name: Install dependencies
-        # package-lock.json was removed because its transitive entries were stale.
-        # The lockfile is regenerated here and uploaded as an artifact. Once it is
-        # committed back, restore `npm ci` and `cache: npm` on setup-node, and
-        # remove the upload step below.
-        run: npm install --no-audit --no-fund
-
-      - name: Upload regenerated lockfile
-        uses: actions/upload-artifact@v4
-        with:
-          name: package-lock
-          path: package-lock.json
-          if-no-files-found: error
-          retention-days: 7
+        run: npm ci --no-audit --no-fund
 
       - name: Unit tests
         run: npm run test:unit
