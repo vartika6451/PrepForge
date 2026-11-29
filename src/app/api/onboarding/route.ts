@@ -187,7 +187,7 @@ export async function POST(req: NextRequest) {
       message: "Onboarding completed successfully",
       planId
     });
-  } catch (error: any) {
+  } catch (error) {
     console.error("Onboarding Error:", error);
     return NextResponse.json(
       { error: "Failed to save onboarding preferences." },

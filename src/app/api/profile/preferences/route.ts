@@ -35,7 +35,7 @@ export async function PUT(req: NextRequest) {
     );
 
     return NextResponse.json({ message: "Preferences updated successfully." });
-  } catch (error: any) {
+  } catch (error) {
     console.error("PUT Preferences Error:", error);
     return NextResponse.json({ error: "Failed to update preferences." }, { status: 500 });
   }

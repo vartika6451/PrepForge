@@ -44,7 +44,7 @@ export async function POST(req: NextRequest, { params }: RouteParams) {
       message: isBookmarked ? "Question bookmarked" : "Bookmark removed",
       isBookmarked
     });
-  } catch (error: any) {
+  } catch (error) {
     console.error("Bookmark Error:", error);
     return NextResponse.json({ error: "Failed to update bookmark." }, { status: 500 });
   }

@@ -44,7 +44,7 @@ export async function GET() {
     );
 
     return NextResponse.json({ profile: res.rows[0] });
-  } catch (error: any) {
+  } catch (error) {
     console.error("GET Profile Error:", error);
     return NextResponse.json({ error: "Failed to fetch profile." }, { status: 500 });
   }
@@ -120,7 +120,7 @@ export async function PUT(req: NextRequest) {
     }
 
     return NextResponse.json({ message: "Profile updated successfully." });
-  } catch (error: any) {
+  } catch (error) {
     console.error("PUT Profile Error:", error);
     return NextResponse.json({ error: "Failed to update profile." }, { status: 500 });
   }

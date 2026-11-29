@@ -168,7 +168,7 @@ export async function POST(req: NextRequest) {
       planId,
       totalScheduledTasks
     });
-  } catch (error: any) {
+  } catch (error) {
     console.error("Plan Generation Error:", error);
     return NextResponse.json({ error: "Failed to generate study plan." }, { status: 500 });
   }

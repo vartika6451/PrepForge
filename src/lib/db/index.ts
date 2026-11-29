@@ -2,7 +2,6 @@ import { Pool, PoolClient, QueryResult, QueryResultRow } from "pg";
 
 // Create singleton pool for Next.js hot-reloading
 declare global {
-  // eslint-disable-next-line no-var
   var __prepforge_pg_pool: Pool | undefined;
 }
 

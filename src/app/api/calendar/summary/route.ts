@@ -4,6 +4,29 @@ import { query } from "@/lib/db";
 
 export const dynamic = "force-dynamic";
 
+interface TaskRow {
+  due_date: string;
+  is_completed: boolean;
+  category: string;
+  [key: string]: unknown;
+}
+
+interface ActivityRow {
+  study_minutes?: number;
+  dsa_solved?: number;
+  dev_completed?: number;
+  reflection_notes?: string;
+  [key: string]: unknown;
+}
+
+interface DaySummary {
+  planned: number;
+  completed: number;
+  studyMinutes: number;
+  dsaSolved: number;
+  [key: string]: unknown;
+}
+
 export async function GET(req: NextRequest) {
   try {
     const user = await getCurrentUser();
@@ -34,7 +57,7 @@ export async function GET(req: NextRequest) {
       LEFT JOIN questions q ON q.id = t.related_question_id
       WHERE t.user_id = $1 AND t.due_date >= $2 AND t.due_date <= $3
     `;
-    const taskParams: any[] = [user.id, startDate, endDate];
+    const taskParams: unknown[] = [user.id, startDate, endDate];
     if (category && category !== "all") {
       taskSql += ` AND t.category = $4`;
       taskParams.push(category);
@@ -52,13 +75,13 @@ export async function GET(req: NextRequest) {
       [user.id, startDate, endDate]
     );
 
-    const activityByDate = new Map<string, any>();
+    const activityByDate = new Map<string, ActivityRow>();
     for (const row of actRes.rows) {
       activityByDate.set(row.date_str, row);
     }
 
     // 3. Group tasks by date
-    const tasksByDate = new Map<string, any[]>();
+    const tasksByDate = new Map<string, TaskRow[]>();
     for (const t of tasksRes.rows) {
       const d = t.due_date;
       if (!tasksByDate.has(d)) tasksByDate.set(d, []);
@@ -66,7 +89,7 @@ export async function GET(req: NextRequest) {
     }
 
     // 4. Construct day summary map
-    const daysData: Record<string, any> = {};
+    const daysData: Record<string, DaySummary> = {};
     const todayStr = new Date().toISOString().split("T")[0];
 
     const start = new Date(startDate);
@@ -132,7 +155,7 @@ export async function GET(req: NextRequest) {
       },
       days: daysData
     });
-  } catch (error: any) {
+  } catch (error) {
     console.error("Calendar Summary Error:", error);
     return NextResponse.json(
       { error: "Failed to generate calendar summary." },

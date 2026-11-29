@@ -46,7 +46,7 @@ export async function GET() {
         "Content-Disposition": `attachment; filename="prepforge-data-export-${new Date().toISOString().split("T")[0]}.json"`
       }
     });
-  } catch (error: any) {
+  } catch (error) {
     console.error("Export Error:", error);
     return NextResponse.json({ error: "Failed to export data." }, { status: 500 });
   }

@@ -265,7 +265,7 @@ export async function GET() {
       upcomingRevisions: upcomingRevisionsRes.rows,
       daysUntilInterview
     });
-  } catch (error: any) {
+  } catch (error) {
     console.error("Dashboard API Error:", error);
     return NextResponse.json(
       { error: "Failed to load dashboard statistics." },

@@ -35,7 +35,7 @@ export async function POST() {
       message: `Successfully rescheduled ${missedCount} overdue task${missedCount > 1 ? "s" : ""} to today!`,
       rescheduledCount: missedCount
     });
-  } catch (error: any) {
+  } catch (error) {
     console.error("Reschedule Missed Error:", error);
     return NextResponse.json({ error: "Failed to reschedule missed tasks." }, { status: 500 });
   }

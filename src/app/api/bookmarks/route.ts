@@ -26,7 +26,7 @@ export async function GET() {
       count: result.rowCount,
       bookmarks: result.rows
     });
-  } catch (error: any) {
+  } catch (error) {
     console.error("GET Bookmarks Error:", error);
     return NextResponse.json({ error: "Failed to fetch bookmarks." }, { status: 500 });
   }

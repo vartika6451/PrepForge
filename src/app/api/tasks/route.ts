@@ -68,7 +68,7 @@ export async function GET(req: NextRequest) {
 
     const result = await query(sql, params);
     return NextResponse.json({ tasks: result.rows });
-  } catch (error: any) {
+  } catch (error) {
     console.error("GET Tasks Error:", error);
     return NextResponse.json({ error: "Failed to fetch tasks." }, { status: 500 });
   }
@@ -130,7 +130,7 @@ export async function POST(req: NextRequest) {
     );
 
     return NextResponse.json({ task: result.rows[0] }, { status: 201 });
-  } catch (error: any) {
+  } catch (error) {
     console.error("POST Task Error:", error);
     return NextResponse.json({ error: "Failed to create task." }, { status: 500 });
   }

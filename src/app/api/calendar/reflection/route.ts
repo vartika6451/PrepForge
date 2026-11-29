@@ -36,7 +36,7 @@ export async function POST(req: NextRequest) {
     );
 
     return NextResponse.json({ message: "Daily reflection saved successfully", date, notes });
-  } catch (error: any) {
+  } catch (error) {
     console.error("Save Reflection Error:", error);
     return NextResponse.json({ error: "Failed to save reflection." }, { status: 500 });
   }

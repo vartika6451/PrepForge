@@ -78,13 +78,13 @@ export async function GET() {
       notifications: notifRes.rows,
       unreadCount
     });
-  } catch (error: any) {
+  } catch (error) {
     console.error("GET Notifications Error:", error);
     return NextResponse.json({ error: "Failed to fetch notifications." }, { status: 500 });
   }
 }
 
-export async function POST(req: NextRequest) {
+export async function POST() {
   try {
     const user = await getCurrentUser();
     if (!user) {
@@ -94,7 +94,7 @@ export async function POST(req: NextRequest) {
     // Mark all as read
     await query("UPDATE notifications SET is_read = TRUE WHERE user_id = $1", [user.id]);
     return NextResponse.json({ message: "All notifications marked as read." });
-  } catch (error: any) {
+  } catch (error) {
     console.error("Mark Read Error:", error);
     return NextResponse.json({ error: "Failed to mark notifications read." }, { status: 500 });
   }

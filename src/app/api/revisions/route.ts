@@ -29,7 +29,7 @@ export async function GET(req: NextRequest) {
       JOIN questions q ON q.id = rs.question_id
       WHERE rs.user_id = $1
     `;
-    const params: any[] = [user.id];
+    const params: unknown[] = [user.id];
 
     if (filter === "upcoming") {
       sql += ` AND rs.is_completed = FALSE AND rs.scheduled_date >= $2`;
@@ -60,7 +60,7 @@ export async function GET(req: NextRequest) {
       revisions: result.rows,
       counts: countRes.rows[0] || { overdue_count: 0, upcoming_count: 0, completed_count: 0 }
     });
-  } catch (error: any) {
+  } catch (error) {
     console.error("GET Revisions Error:", error);
     return NextResponse.json({ error: "Failed to fetch revisions." }, { status: 500 });
   }

@@ -52,7 +52,7 @@ export async function GET() {
     };
     for (const row of dsaDiffRes.rows) {
       if (row.difficulty in dsaByDifficulty) {
-        (dsaByDifficulty as any)[row.difficulty] = row.solved_count;
+        dsaByDifficulty[row.difficulty as keyof typeof dsaByDifficulty] = row.solved_count;
       }
     }
 
@@ -168,7 +168,7 @@ export async function GET() {
         weakestTopics
       }
     });
-  } catch (error: any) {
+  } catch (error) {
     console.error("Analytics API Error:", error);
     return NextResponse.json({ error: "Failed to generate analytics." }, { status: 500 });
   }

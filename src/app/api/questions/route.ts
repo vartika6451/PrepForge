@@ -36,7 +36,7 @@ export async function GET(req: NextRequest) {
       LEFT JOIN revision_schedules rs ON rs.question_id = q.id AND rs.user_id = $1 AND rs.is_completed = FALSE
       WHERE 1=1
     `;
-    const params: any[] = [userId];
+    const params: unknown[] = [userId];
     let paramIndex = 2;
 
     if (type && type !== "all") {
@@ -77,7 +77,7 @@ export async function GET(req: NextRequest) {
       count: result.rowCount,
       questions: result.rows
     });
-  } catch (error: any) {
+  } catch (error) {
     console.error("GET Questions Error:", error);
     return NextResponse.json({ error: "Failed to fetch questions." }, { status: 500 });
   }

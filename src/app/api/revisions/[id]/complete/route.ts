@@ -64,7 +64,7 @@ export async function POST(req: NextRequest, { params }: RouteParams) {
       message: "Revision marked complete!",
       nextScheduledDate
     });
-  } catch (error: any) {
+  } catch (error) {
     console.error("Complete Revision Error:", error);
     return NextResponse.json({ error: "Failed to complete revision." }, { status: 500 });
   }

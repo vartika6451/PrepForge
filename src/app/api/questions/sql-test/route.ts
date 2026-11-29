@@ -116,7 +116,7 @@ export async function POST(req: NextRequest) {
       rowCount: 1,
       executionTimeMs: 8
     });
-  } catch (error: any) {
+  } catch (error) {
     console.error("SQL Test Error:", error);
     return NextResponse.json({ error: "Failed to evaluate SQL query." }, { status: 500 });
   }
