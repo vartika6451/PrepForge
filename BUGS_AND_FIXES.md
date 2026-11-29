@@ -20,6 +20,7 @@ Functional bugs found while auditing `prepforge-overhaul`. Security issues are i
 | B-10 | Low | Prisma schema and seed are unused at runtime | Open |
 | B-11 | Low | Notifications GET performs inserts; concurrent calls can duplicate | Open |
 | B-12 | Low | Revision completion can be posted repeatedly, creating duplicate schedules | Open |
+| B-13 | Low | package-lock.json out of sync with transitive deps; CI uses npm install until regenerated | Open |
 
 ## Details
 
@@ -109,3 +110,8 @@ Functional bugs found while auditing `prepforge-overhaul`. Security issues are i
 
 ### B-12 Repeated revision completion (Low): Open
 - **What happens:** `api/revisions/[id]/complete` doesn't check `is_completed`, so repeated posts insert extra future schedules.
+
+### B-13 Stale package-lock.json (Low): Open
+- **What happens:** `npm ci` fails in CI because `package-lock.json` is missing or has mismatched transitive entries (for example vitest, vite, rolldown, source-map-js). Top-level dependencies match.
+- **Workaround:** `.github/workflows/ci.yml` runs `npm install --no-audit --no-fund` instead of `npm ci`.
+- **Proposed fix:** run `npm install` with registry access, commit the regenerated lockfile, and switch the CI step back to `npm ci`.
