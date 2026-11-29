@@ -1,8 +1,28 @@
 import { NextRequest, NextResponse } from "next/server";
+import { z } from "zod";
+import { isoDateSchema } from "@/lib/validation/tasks";
 import { getCurrentUser } from "@/lib/auth";
 import { query } from "@/lib/db";
 
 export const dynamic = "force-dynamic";
+
+const optionalText = (max: number) => z.string().trim().max(max).nullish();
+const textList = z.array(z.string().trim().min(1).max(80)).max(20).nullish();
+
+const updateProfileSchema = z.object({
+  fullName: z.string().trim().min(2).max(100).nullish(),
+  headline: optionalText(160),
+  targetRole: optionalText(100),
+  targetCompanies: textList,
+  educationLevel: optionalText(60),
+  experienceLevel: optionalText(60),
+  targetDate: isoDateSchema.nullish(),
+  dailyStudyHours: z.number().min(0).max(16).nullish(),
+  preferredDays: textList,
+  focusAreas: textList,
+  preferredLanguage: optionalText(40),
+  bio: optionalText(1000)
+});
 
 export async function GET() {
   try {
@@ -37,7 +57,14 @@ export async function PUT(req: NextRequest) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    const body = await req.json();
+    const parsed = updateProfileSchema.safeParse(await req.json().catch(() => null));
+    if (!parsed.success) {
+      const issue = parsed.error.issues[0];
+      return NextResponse.json(
+        { error: issue ? `${issue.path.join(".") || "profile"}: ${issue.message}` : "Invalid profile data" },
+        { status: 400 }
+      );
+    }
 
     const {
       fullName,
@@ -52,7 +79,7 @@ export async function PUT(req: NextRequest) {
       focusAreas,
       preferredLanguage,
       bio
-    } = body;
+    } = parsed.data;
 
     // Update profile
     await query(

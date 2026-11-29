@@ -8,8 +8,13 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    const body = await req.json();
-    const { questionId, userQuery } = body;
+    const body = await req.json().catch(() => ({}));
+    const questionId = typeof body?.questionId === "string" ? body.questionId : "";
+    const userQuery = typeof body?.userQuery === "string" ? body.userQuery : "";
+
+    if (userQuery.length > 10000) {
+      return NextResponse.json({ error: "Query is too long." }, { status: 400 });
+    }
 
     if (!userQuery || userQuery.trim() === "") {
       return NextResponse.json({ error: "Please enter an SQL query." }, { status: 400 });

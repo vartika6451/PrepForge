@@ -1,13 +1,9 @@
 import { cookies } from "next/headers";
 import bcrypt from "bcryptjs";
-import { SignJWT, jwtVerify } from "jose";
+import { SESSION_COOKIE_NAME, createSessionToken, verifySessionToken } from "./session-token";
 import { query } from "@/lib/db";
 
-const JWT_SECRET = new TextEncoder().encode(
-  process.env.AUTH_SECRET || "prepforge-default-fallback-secret-key-32chars!"
-);
-
-const SESSION_COOKIE_NAME = "prepforge_session";
+const BCRYPT_COST = 12;
 
 export interface SessionUser {
   id: string;
@@ -19,50 +15,29 @@ export interface SessionUser {
 
 // 1. Password utilities
 export async function hashPassword(password: string): Promise<string> {
-  return bcrypt.hash(password, 10);
+  return bcrypt.hash(password, BCRYPT_COST);
 }
 
-export async function verifyPassword(
-  password: string,
-  hash: string
-): Promise<boolean> {
+export async function verifyPassword(password: string, hash: string): Promise<boolean> {
   return bcrypt.compare(password, hash);
 }
 
-// 2. JWT Session generation
-export async function createSessionToken(
-  user: { id: string; name: string; email: string },
-  rememberMe: boolean = false
-): Promise<string> {
-  const expiresIn = rememberMe ? "30d" : "7d";
-  return new SignJWT({
-    sub: user.id,
-    name: user.name,
-    email: user.email
-  })
-    .setProtectedHeader({ alg: "HS256" })
-    .setIssuedAt()
-    .setExpirationTime(expiresIn)
-    .sign(JWT_SECRET);
+let dummyHashPromise: Promise<string> | null = null;
+/**
+ * A real bcrypt hash of random data, computed once per instance. Login compares
+ * against it when the account is missing so response timing does not reveal
+ * whether an email is registered.
+ */
+export function getDummyPasswordHash(): Promise<string> {
+  if (!dummyHashPromise) {
+    const random = Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, "0")).join("");
+    dummyHashPromise = bcrypt.hash(random, BCRYPT_COST);
+  }
+  return dummyHashPromise;
 }
 
-export async function verifySessionToken(token: string): Promise<{
-  id: string;
-  name: string;
-  email: string;
-} | null> {
-  try {
-    const { payload } = await jwtVerify(token, JWT_SECRET);
-    if (!payload.sub || !payload.email) return null;
-    return {
-      id: payload.sub as string,
-      name: (payload.name as string) || "",
-      email: payload.email as string
-    };
-  } catch {
-    return null;
-  }
-}
+// 2. JWT session tokens live in ./session-token (shared with proxy.ts).
+export { createSessionToken, verifySessionToken };
 
 // 3. Cookie management
 export async function setSessionCookie(token: string, rememberMe: boolean = false) {
@@ -82,6 +57,27 @@ export async function clearSessionCookie() {
   cookieStore.delete(SESSION_COOKIE_NAME);
 }
 
+/**
+ * Invalidates every existing session for a user (used after password change/reset).
+ * Returns the new token version so the caller can issue a fresh cookie if needed.
+ */
+export async function revokeAllSessions(userId: string): Promise<number> {
+  const res = await query<{ token_version: number }>(
+    `UPDATE users SET token_version = token_version + 1, updated_at = NOW()
+     WHERE id = $1 RETURNING token_version`,
+    [userId]
+  );
+  return res.rows[0]?.token_version ?? 0;
+}
+
+function isNextInternalError(err: unknown): boolean {
+  const digest = (err as { digest?: unknown })?.digest;
+  return (
+    typeof digest === "string" &&
+    (digest.startsWith("NEXT_") || digest === "HANGING_PROMISE_REJECTION" || digest === "DYNAMIC_SERVER_USAGE")
+  );
+}
+
 // 4. Retrieve current authenticated user from session & database
 export async function getCurrentUser(): Promise<SessionUser | null> {
   try {
@@ -93,7 +89,7 @@ export async function getCurrentUser(): Promise<SessionUser | null> {
     if (!payload) return null;
 
     const result = await query(
-      `SELECT u.id, u.name, u.email, u.avatar_url, 
+      `SELECT u.id, u.name, u.email, u.avatar_url, u.token_version,
               COALESCE(p.onboarding_completed, FALSE) as onboarding_completed
        FROM users u
        LEFT JOIN profiles p ON p.user_id = u.id
@@ -104,6 +100,9 @@ export async function getCurrentUser(): Promise<SessionUser | null> {
     if (result.rowCount === 0) return null;
 
     const row = result.rows[0];
+    // Token was issued before the last password change/reset: treat as logged out.
+    if ((row.token_version ?? 0) !== payload.tokenVersion) return null;
+
     return {
       id: row.id,
       name: row.name,
@@ -111,10 +110,12 @@ export async function getCurrentUser(): Promise<SessionUser | null> {
       avatarUrl: row.avatar_url,
       onboardingCompleted: row.onboarding_completed
     };
-  } catch (err: any) {
-    if (err?.digest?.startsWith("NEXT_") || err?.digest === "HANGING_PROMISE_REJECTION") {
-      throw err;
-    }
+  } catch (err: unknown) {
+    if (isNextInternalError(err)) throw err;
+    // Fail closed (unauthenticated) but keep the failure visible in server logs.
+    console.error("[auth] getCurrentUser failed:", err instanceof Error ? err.message : "unknown error");
     return null;
   }
 }
+
+export { SESSION_COOKIE_NAME };

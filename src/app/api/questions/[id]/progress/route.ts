@@ -1,6 +1,18 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
 import { query } from "@/lib/db";
+import { z } from "zod";
+
+const progressSchema = z.object({
+  status: z
+    .enum(["not_started", "attempted", "solved", "learning", "mastered", "revising"])
+    .default("solved"),
+  personalNotes: z.string().max(5000).nullish(),
+  confidenceLevel: z.number().int().min(1).max(5).nullish(),
+  lastAttemptCode: z.string().max(20000).nullish(),
+  scheduleRevision: z.boolean().optional(),
+  revisionDays: z.number().int().min(1).max(90).optional()
+});
 
 interface RouteParams {
   params: Promise<{ id: string }>;
@@ -14,15 +26,18 @@ export async function POST(req: NextRequest, { params }: RouteParams) {
     }
 
     const { id: questionId } = await params;
-    const body = await req.json();
+    if (!questionId || questionId.length > 100) {
+      return NextResponse.json({ error: "Question not found" }, { status: 404 });
+    }
 
-    const {
-      status, // not_started, attempted, solved, learning, mastered, revising
-      personalNotes,
-      confidenceLevel,
-      lastAttemptCode,
-      scheduleRevision
-    } = body;
+    const parsed = progressSchema.safeParse(await req.json().catch(() => null));
+    if (!parsed.success) {
+      return NextResponse.json(
+        { error: parsed.error.issues[0]?.message || "Invalid progress update" },
+        { status: 400 }
+      );
+    }
+    const { status, personalNotes, confidenceLevel, lastAttemptCode, scheduleRevision, revisionDays } = parsed.data;
 
     // 1. Fetch question info
     const qRes = await query("SELECT * FROM questions WHERE id = $1", [questionId]);
@@ -30,6 +45,14 @@ export async function POST(req: NextRequest, { params }: RouteParams) {
       return NextResponse.json({ error: "Question not found" }, { status: 404 });
     }
     const question = qRes.rows[0];
+
+    // Previous status decides whether this request is a *new* solve, so repeated
+    // "solved" posts do not inflate daily statistics.
+    const previous = await query<{ status: string }>(
+      "SELECT status FROM user_question_progress WHERE user_id = $1 AND question_id = $2",
+      [user.id, questionId]
+    );
+    const wasSolved = ["solved", "mastered"].includes(previous.rows[0]?.status ?? "");
 
     const isSolved = status === "solved" || status === "mastered";
     const solvedAt = isSolved ? new Date().toISOString() : null;
@@ -53,16 +76,16 @@ export async function POST(req: NextRequest, { params }: RouteParams) {
       [
         user.id,
         questionId,
-        status || "solved",
+        status,
         solvedAt,
         personalNotes ?? null,
-        confidenceLevel || 3,
+        confidenceLevel ?? 3,
         lastAttemptCode ?? null
       ]
     );
 
-    // 3. Update daily_activity metrics if solved
-    if (isSolved) {
+    // 3. Update daily_activity metrics on the transition into solved
+    if (isSolved && !wasSolved) {
       if (question.type === "dsa") {
         await query(
           `INSERT INTO daily_activity (user_id, activity_date, dsa_solved)
@@ -93,7 +116,7 @@ export async function POST(req: NextRequest, { params }: RouteParams) {
     // 4. Handle revision scheduling
     if (scheduleRevision) {
       const revisionDate = new Date();
-      revisionDate.setDate(revisionDate.getDate() + (body.revisionDays || 3));
+      revisionDate.setDate(revisionDate.getDate() + (revisionDays ?? 3));
       const revDateStr = revisionDate.toISOString().split("T")[0];
 
       await query(
@@ -108,8 +131,8 @@ export async function POST(req: NextRequest, { params }: RouteParams) {
       message: `Progress updated for "${question.title}"`,
       progress: progressRes.rows[0]
     });
-  } catch (error: any) {
-    console.error("Update Question Progress Error:", error);
+  } catch (error: unknown) {
+    console.error("Update Question Progress Error:", error instanceof Error ? error.message : error);
     return NextResponse.json(
       { error: "Failed to update question progress." },
       { status: 500 }

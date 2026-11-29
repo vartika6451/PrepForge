@@ -2,14 +2,25 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import crypto from "crypto";
 import { query } from "@/lib/db";
+import { enforceRateLimit } from "@/lib/security/rate-limit";
+import { hashResetToken } from "@/lib/security/tokens";
 
 const forgotSchema = z.object({
-  email: z.string().email("Please enter a valid email address").toLowerCase().trim()
+  email: z.string().email("Please enter a valid email address").max(254).toLowerCase().trim()
 });
+
+// Identical for known and unknown emails so the endpoint cannot be used to
+// discover which addresses are registered.
+const GENERIC_RESPONSE = {
+  message: "If an account exists with this email, a password reset link has been sent."
+};
 
 export async function POST(req: NextRequest) {
   try {
-    const body = await req.json();
+    const limited = enforceRateLimit(req, { name: "forgot-password", limit: 5, windowMs: 15 * 60 * 1000 });
+    if (limited) return limited;
+
+    const body = await req.json().catch(() => null);
     const parsed = forgotSchema.safeParse(body);
 
     if (!parsed.success) {
@@ -21,33 +32,39 @@ export async function POST(req: NextRequest) {
 
     const { email } = parsed.data;
 
-    const userRes = await query("SELECT id, name FROM users WHERE email = $1", [email]);
-
-    if (userRes.rowCount === 0) {
-      // Return positive message to prevent user enumeration attacks
-      return NextResponse.json({
-        message: "If an account exists with this email, a password reset link has been dispatched."
-      });
-    }
+    const accountLimited = enforceRateLimit(
+      req,
+      { name: "forgot-password-account", limit: 3, windowMs: 60 * 60 * 1000 },
+      email
+    );
+    if (accountLimited) return accountLimited;
 
     const token = crypto.randomBytes(32).toString("hex");
 
-    await query(
+    // Only the SHA-256 digest is stored; a database leak does not expose usable tokens.
+    // The UPDATE affects 0 rows for unknown emails, keeping both paths the same shape.
+    const updated = await query(
       `UPDATE users
        SET reset_token = $1, reset_token_expires = NOW() + INTERVAL '1 hour'
-       WHERE email = $2`,
-      [token, email]
+       WHERE email = $2 AND password_hash IS NOT NULL`,
+      [hashResetToken(token), email]
     );
 
-    // Development reset link preview for seamless testing
-    const resetUrl = `${process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000"}/reset-password?token=${token}`;
+    if (updated.rowCount && updated.rowCount > 0) {
+      const appUrl = process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
+      const resetUrl = `${appUrl}/reset-password?token=${token}`;
 
-    return NextResponse.json({
-      message: "Password reset instructions have been generated.",
-      resetUrl: process.env.NODE_ENV !== "production" ? resetUrl : undefined
-    });
-  } catch (error: any) {
-    console.error("Forgot Password Error:", error);
+      // No email provider is configured in this project yet. In local development
+      // the link is printed to the server console (never returned to the client).
+      // Production deployments must wire an email provider here.
+      if (process.env.NODE_ENV === "development") {
+        console.info(`[dev] Password reset link for ${email}: ${resetUrl}`);
+      }
+    }
+
+    return NextResponse.json(GENERIC_RESPONSE);
+  } catch (error: unknown) {
+    console.error("Forgot Password Error:", error instanceof Error ? error.message : error);
     return NextResponse.json(
       { error: "Failed to process password reset request." },
       { status: 500 }

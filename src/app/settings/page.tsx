@@ -49,6 +49,8 @@ export default function SettingsPage() {
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
+  const [deletePassword, setDeletePassword] = useState("");
+  const [deleteError, setDeleteError] = useState<string | null>(null);
 
   const fetchProfile = useCallback(async () => {
     try {
@@ -184,17 +186,30 @@ export default function SettingsPage() {
   }
 
   async function handleDeleteAccount() {
-    if (!confirm("Are you ABSOLUTELY sure you want to delete your PrepForge account? This action cannot be undone.")) {
+    setDeleteError(null);
+    if (!deletePassword) {
+      setDeleteError("Enter your current password to confirm deletion.");
+      return;
+    }
+    if (!confirm("Delete your PrepForge account and all progress? This cannot be undone.")) {
       return;
     }
 
     try {
-      const res = await fetch("/api/profile/account", { method: "DELETE" });
+      const res = await fetch("/api/profile/account", {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ password: deletePassword })
+      });
       if (res.ok) {
+        setDeletePassword("");
         await logout();
+        return;
       }
-    } catch (err) {
-      alert("Failed to delete account.");
+      const data = await res.json().catch(() => ({}));
+      setDeleteError(data.error || "Failed to delete account.");
+    } catch {
+      setDeleteError("Failed to delete account. Check your connection and try again.");
     }
   }
 
@@ -475,10 +490,26 @@ export default function SettingsPage() {
               </button>
             </div>
 
-            <div className="p-4 rounded-xl border border-red-900/40 bg-red-950/20 flex items-center justify-between">
-              <div>
+            <div className="p-4 rounded-xl border border-red-900/40 bg-red-950/20 flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+              <div className="space-y-2">
                 <div className="text-xs font-semibold text-red-300">Delete Account & Progress</div>
                 <div className="text-[11px] text-red-400/80">Permanently erase your account, calendar history, and solved progress</div>
+                <label htmlFor="delete-password" className="block text-[11px] text-red-300">
+                  Current password
+                </label>
+                <input
+                  id="delete-password"
+                  type="password"
+                  autoComplete="current-password"
+                  value={deletePassword}
+                  onChange={e => setDeletePassword(e.target.value)}
+                  className="w-full sm:w-64 px-3 py-1.5 rounded-lg bg-slate-900 border border-red-900/60 text-xs text-slate-200 focus:outline-none focus:border-red-500"
+                />
+                {deleteError && (
+                  <p role="alert" className="text-[11px] text-red-300">
+                    {deleteError}
+                  </p>
+                )}
               </div>
               <button
                 type="button"

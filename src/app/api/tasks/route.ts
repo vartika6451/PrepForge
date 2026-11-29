@@ -1,20 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
-import { z } from "zod";
 import { getCurrentUser } from "@/lib/auth";
 import { query } from "@/lib/db";
+import { createTaskSchema, isoDateSchema } from "@/lib/validation/tasks";
 
 export const dynamic = "force-dynamic";
-
-const createTaskSchema = z.object({
-  title: z.string().min(2, "Title is required").max(255),
-  description: z.string().optional(),
-  category: z.enum(["dsa", "development", "core_cs", "sql", "system_design", "custom"]),
-  priority: z.enum(["low", "medium", "high", "urgent"]).default("medium"),
-  estimatedMinutes: z.number().min(5).max(480).default(45),
-  dueDate: z.string(), // YYYY-MM-DD
-  repeatDays: z.array(z.string()).optional(),
-  relatedQuestionId: z.string().optional()
-});
 
 export async function GET(req: NextRequest) {
   try {
@@ -29,6 +18,12 @@ export async function GET(req: NextRequest) {
     const category = searchParams.get("category");
     const status = searchParams.get("status"); // all, completed, pending
 
+    for (const value of [startDate, endDate]) {
+      if (value && !isoDateSchema.safeParse(value).success) {
+        return NextResponse.json({ error: "Dates must be in YYYY-MM-DD format." }, { status: 400 });
+      }
+    }
+
     let sql = `
       SELECT t.id, t.title, t.description, t.category, t.priority,
              t.estimated_minutes, t.due_date, t.is_completed, t.completed_at,
@@ -41,7 +36,7 @@ export async function GET(req: NextRequest) {
       LEFT JOIN questions q ON q.id = t.related_question_id
       WHERE t.user_id = $1
     `;
-    const params: any[] = [user.id];
+    const params: unknown[] = [user.id];
     let paramIndex = 2;
 
     if (startDate) {
@@ -86,7 +81,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    const body = await req.json();
+    const body = await req.json().catch(() => null);
     const parsed = createTaskSchema.safeParse(body);
 
     if (!parsed.success) {

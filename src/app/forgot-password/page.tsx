@@ -9,7 +9,6 @@ export default function ForgotPasswordPage() {
   const [loading, setLoading] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [devResetUrl, setDevResetUrl] = useState<string | null>(null);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -29,11 +28,8 @@ export default function ForgotPasswordPage() {
       }
 
       setSubmitted(true);
-      if (data.resetUrl) {
-        setDevResetUrl(data.resetUrl);
-      }
-    } catch (err: any) {
-      setError(err.message || "Failed to process password reset request.");
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : "Failed to process password reset request.");
     } finally {
       setLoading(false);
     }
@@ -75,19 +71,6 @@ export default function ForgotPasswordPage() {
                 If an account exists for <span className="text-slate-200 font-mono">{email}</span>, we have sent recovery steps.
               </p>
 
-              {devResetUrl && (
-                <div className="p-3.5 rounded-xl bg-orange-950/30 border border-orange-800/40 text-left">
-                  <div className="text-[11px] font-semibold text-orange-400 uppercase tracking-wider mb-1">
-                    Direct Reset Link
-                  </div>
-                  <Link
-                    href={devResetUrl}
-                    className="text-xs text-amber-200 underline break-all hover:text-white"
-                  >
-                    {devResetUrl}
-                  </Link>
-                </div>
-              )}
 
               <Link
                 href="/login"
