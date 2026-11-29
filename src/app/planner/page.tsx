@@ -14,6 +14,7 @@ import {
   Layers,
   Check
 } from "lucide-react";
+import { Modal } from "@/components/ui/Modal";
 import { useAuth } from "@/context/AuthContext";
 import { toLocalDateString } from "@/lib/dates";
 
@@ -419,100 +420,102 @@ export default function PlannerPage() {
 
       {/* Add Custom Task Modal */}
       {showAddModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-heading/60 animate-in fade-in-50">
-          <div className="w-full max-w-md rounded-2xl border border-border bg-surface p-6 shadow-sm space-y-4">
-            <h3 className="text-base font-bold text-heading">Add Custom Task</h3>
-            <form onSubmit={handleCreateTask} className="space-y-3.5">
+        <Modal title="Add Custom Task" onClose={() => setShowAddModal(false)}>
+          <form onSubmit={handleCreateTask} className="space-y-3.5">
+            <div>
+              <label htmlFor="plan-task-1" className="block text-xs font-medium text-body mb-1">Task Title</label>
+              <input
+                id="plan-task-1"
+                type="text"
+                required
+                value={title}
+                onChange={e => setTitle(e.target.value)}
+                placeholder="e.g. Implement LRU Cache from scratch"
+                className="w-full px-3 py-2 rounded-xl border border-border bg-surface-secondary text-xs text-heading focus:outline-none focus:border-accent"
+              />
+            </div>
+
+            <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-medium text-body mb-1">Task Title</label>
+                <label htmlFor="plan-task-2" className="block text-xs font-medium text-body mb-1">Category</label>
+                <select
+                  id="plan-task-2"
+                  value={category}
+                  onChange={e => setCategory(e.target.value)}
+                  className="w-full px-3 py-2 rounded-xl border border-border bg-surface-secondary text-xs text-heading focus:outline-none focus:border-accent"
+                >
+                  <option value="dsa">DSA</option>
+                  <option value="development">Development</option>
+                  <option value="core_cs">Core CS</option>
+                  <option value="sql">SQL</option>
+                  <option value="system_design">System Design</option>
+                  <option value="custom">Custom</option>
+                </select>
+              </div>
+
+              <div>
+                <label htmlFor="plan-task-3" className="block text-xs font-medium text-body mb-1">Priority</label>
+                <select
+                  id="plan-task-3"
+                  value={priority}
+                  onChange={e => setPriority(e.target.value)}
+                  className="w-full px-3 py-2 rounded-xl border border-border bg-surface-secondary text-xs text-heading focus:outline-none focus:border-accent"
+                >
+                  <option value="low">Low</option>
+                  <option value="medium">Medium</option>
+                  <option value="high">High</option>
+                  <option value="urgent">Urgent</option>
+                </select>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <label htmlFor="plan-task-4" className="block text-xs font-medium text-body mb-1">Due Date</label>
                 <input
-                  type="text"
+                  id="plan-task-4"
+                  type="date"
                   required
-                  value={title}
-                  onChange={e => setTitle(e.target.value)}
-                  placeholder="e.g. Implement LRU Cache from scratch"
+                  value={dueDate}
+                  onChange={e => setDueDate(e.target.value)}
                   className="w-full px-3 py-2 rounded-xl border border-border bg-surface-secondary text-xs text-heading focus:outline-none focus:border-accent"
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-xs font-medium text-body mb-1">Category</label>
-                  <select
-                    value={category}
-                    onChange={e => setCategory(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl border border-border bg-surface-secondary text-xs text-heading focus:outline-none focus:border-accent"
-                  >
-                    <option value="dsa">DSA</option>
-                    <option value="development">Development</option>
-                    <option value="core_cs">Core CS</option>
-                    <option value="sql">SQL</option>
-                    <option value="system_design">System Design</option>
-                    <option value="custom">Custom</option>
-                  </select>
-                </div>
-
-                <div>
-                  <label className="block text-xs font-medium text-body mb-1">Priority</label>
-                  <select
-                    value={priority}
-                    onChange={e => setPriority(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl border border-border bg-surface-secondary text-xs text-heading focus:outline-none focus:border-accent"
-                  >
-                    <option value="low">Low</option>
-                    <option value="medium">Medium</option>
-                    <option value="high">High</option>
-                    <option value="urgent">Urgent</option>
-                  </select>
-                </div>
+              <div>
+                <label htmlFor="plan-task-5" className="block text-xs font-medium text-body mb-1">
+                  Duration: {minutes}m
+                </label>
+                <input
+                  id="plan-task-5"
+                  type="number"
+                  min={15}
+                  max={360}
+                  step={15}
+                  value={minutes}
+                  onChange={e => setMinutes(Number(e.target.value))}
+                  className="w-full px-3 py-2 rounded-xl border border-border bg-surface-secondary text-xs text-heading focus:outline-none focus:border-accent"
+                />
               </div>
+            </div>
 
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-xs font-medium text-body mb-1">Due Date</label>
-                  <input
-                    type="date"
-                    required
-                    value={dueDate}
-                    onChange={e => setDueDate(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl border border-border bg-surface-secondary text-xs text-heading focus:outline-none focus:border-accent"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-medium text-body mb-1">
-                    Duration: {minutes}m
-                  </label>
-                  <input
-                    type="number"
-                    min={15}
-                    max={360}
-                    step={15}
-                    value={minutes}
-                    onChange={e => setMinutes(Number(e.target.value))}
-                    className="w-full px-3 py-2 rounded-xl border border-border bg-surface-secondary text-xs text-heading focus:outline-none focus:border-accent"
-                  />
-                </div>
-              </div>
-
-              <div className="pt-2 flex items-center justify-end gap-2">
-                <button
-                  type="button"
-                  onClick={() => setShowAddModal(false)}
-                  className="px-3.5 py-2 rounded-xl text-xs font-medium text-body hover:text-heading"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  className="px-4 py-2 rounded-xl bg-accent hover:bg-accent-hover text-white text-xs font-semibold"
-                >
-                  Save Task
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
+            <div className="pt-2 flex items-center justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setShowAddModal(false)}
+                className="px-3.5 py-2 rounded-xl text-xs font-medium text-body hover:text-heading"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                className="px-4 py-2 rounded-xl bg-accent hover:bg-accent-hover text-white text-xs font-semibold"
+              >
+                Save Task
+              </button>
+            </div>
+          </form>
+        </Modal>
       )}
     </div>
   );

@@ -19,6 +19,9 @@ import {
   ChevronRight,
   RotateCcw
 } from "lucide-react";
+import { Modal } from "@/components/ui/Modal";
+import { Skeleton } from "@/components/ui/Skeleton";
+import { StateMessage } from "@/components/ui/StateMessage";
 import { useAuth } from "@/context/AuthContext";
 import { toLocalDateString } from "@/lib/dates";
 
@@ -100,8 +103,7 @@ export default function DashboardPage() {
       } else if (!user.onboardingCompleted) {
         router.push("/onboarding");
       } else {
-        // Scheduled as a callback so state is not set synchronously in the effect body.
-        queueMicrotask(fetchDashboard);
+        void fetchDashboard();
       }
     }
   }, [user, authLoading, router, fetchDashboard]);
@@ -157,18 +159,21 @@ export default function DashboardPage() {
 
   if (loading || authLoading) {
     return (
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        <div className="space-y-6 animate-pulse">
-          <div className="h-20 bg-surface rounded-2xl border border-border" />
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            {[1, 2, 3, 4].map(i => (
-              <div key={i} className="h-32 bg-surface rounded-2xl border border-border" />
-            ))}
-          </div>
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-            <div className="lg:col-span-2 h-96 bg-surface rounded-2xl border border-border" />
-            <div className="h-96 bg-surface rounded-2xl border border-border" />
-          </div>
+      <div
+        role="status"
+        aria-busy="true"
+        aria-label="Loading dashboard"
+        className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-6"
+      >
+        <Skeleton className="h-20" />
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          {[1, 2, 3, 4].map(i => (
+            <Skeleton key={i} className="h-32" />
+          ))}
+        </div>
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <Skeleton className="lg:col-span-2 h-96" />
+          <Skeleton className="h-96" />
         </div>
       </div>
     );
@@ -176,16 +181,21 @@ export default function DashboardPage() {
 
   if (error || !data) {
     return (
-      <div className="max-w-md mx-auto px-4 py-20 text-center">
-        <div className="p-4 rounded-2xl bg-surface-secondary border border-border text-sm text-status-danger mb-4">
-          {error || "Unable to display dashboard"}
-        </div>
-        <button
-          onClick={fetchDashboard}
-          className="px-4 py-2 rounded-xl bg-accent text-white text-xs font-semibold"
-        >
-          Retry
-        </button>
+      <div className="max-w-md mx-auto px-4 py-20">
+        <StateMessage
+          tone="error"
+          title="Unable to display dashboard"
+          description={error ?? undefined}
+          action={
+            <button
+              type="button"
+              onClick={() => void fetchDashboard()}
+              className="px-4 py-2 rounded-xl bg-accent hover:bg-accent-hover text-white text-xs font-semibold"
+            >
+              Retry
+            </button>
+          }
+        />
       </div>
     );
   }
@@ -366,7 +376,8 @@ export default function DashboardPage() {
                       type="button"
                       onClick={() => handleToggleTask(task.id, task.is_completed)}
                       disabled={taskUpdating === task.id}
-                      aria-label="Toggle task completion"
+                      aria-label={`${task.is_completed ? "Mark incomplete" : "Mark complete"}: ${task.title}`}
+                      aria-pressed={task.is_completed}
                       className="mt-0.5 text-body hover:text-accent-hover transition"
                     >
                       {task.is_completed ? (
@@ -567,88 +578,89 @@ export default function DashboardPage() {
 
       {/* Quick Add Task Modal */}
       {showAddModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-heading/60 animate-in fade-in-50">
-          <div className="w-full max-w-md rounded-2xl border border-border bg-surface p-6 shadow-sm space-y-4">
-            <h3 className="text-base font-bold text-heading">Add Focus Task for Today</h3>
-            <form onSubmit={handleCreateTask} className="space-y-3.5">
+        <Modal title="Add Focus Task for Today" onClose={() => setShowAddModal(false)}>
+          <form onSubmit={handleCreateTask} className="space-y-3.5">
+            <div>
+              <label htmlFor="dash-task-1" className="block text-xs font-medium text-body mb-1">Task Title</label>
+              <input
+                id="dash-task-1"
+                type="text"
+                required
+                value={newTitle}
+                onChange={e => setNewTitle(e.target.value)}
+                placeholder="e.g. Solve 3 Binary Search Mediums"
+                className="w-full px-3 py-2 rounded-xl border border-border bg-surface-secondary text-xs text-heading focus:outline-none focus:border-accent"
+              />
+            </div>
+
+            <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-medium text-body mb-1">Task Title</label>
-                <input
-                  type="text"
-                  required
-                  value={newTitle}
-                  onChange={e => setNewTitle(e.target.value)}
-                  placeholder="e.g. Solve 3 Binary Search Mediums"
+                <label htmlFor="dash-task-2" className="block text-xs font-medium text-body mb-1">Category</label>
+                <select
+                  id="dash-task-2"
+                  value={newCategory}
+                  onChange={e => setNewCategory(e.target.value)}
                   className="w-full px-3 py-2 rounded-xl border border-border bg-surface-secondary text-xs text-heading focus:outline-none focus:border-accent"
-                />
-              </div>
-
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-xs font-medium text-body mb-1">Category</label>
-                  <select
-                    value={newCategory}
-                    onChange={e => setNewCategory(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl border border-border bg-surface-secondary text-xs text-heading focus:outline-none focus:border-accent"
-                  >
-                    <option value="dsa">DSA</option>
-                    <option value="development">Development</option>
-                    <option value="core_cs">Core CS</option>
-                    <option value="sql">SQL</option>
-                    <option value="system_design">System Design</option>
-                    <option value="custom">Custom</option>
-                  </select>
-                </div>
-
-                <div>
-                  <label className="block text-xs font-medium text-body mb-1">Priority</label>
-                  <select
-                    value={newPriority}
-                    onChange={e => setNewPriority(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl border border-border bg-surface-secondary text-xs text-heading focus:outline-none focus:border-accent"
-                  >
-                    <option value="low">Low</option>
-                    <option value="medium">Medium</option>
-                    <option value="high">High</option>
-                    <option value="urgent">Urgent</option>
-                  </select>
-                </div>
+                >
+                  <option value="dsa">DSA</option>
+                  <option value="development">Development</option>
+                  <option value="core_cs">Core CS</option>
+                  <option value="sql">SQL</option>
+                  <option value="system_design">System Design</option>
+                  <option value="custom">Custom</option>
+                </select>
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-body mb-1">
-                  Estimated Minutes: {newMinutes}m
-                </label>
-                <input
-                  type="range"
-                  min={15}
-                  max={180}
-                  step={15}
-                  value={newMinutes}
-                  onChange={e => setNewMinutes(Number(e.target.value))}
-                  className="w-full accent-accent"
-                />
+                <label htmlFor="dash-task-3" className="block text-xs font-medium text-body mb-1">Priority</label>
+                <select
+                  id="dash-task-3"
+                  value={newPriority}
+                  onChange={e => setNewPriority(e.target.value)}
+                  className="w-full px-3 py-2 rounded-xl border border-border bg-surface-secondary text-xs text-heading focus:outline-none focus:border-accent"
+                >
+                  <option value="low">Low</option>
+                  <option value="medium">Medium</option>
+                  <option value="high">High</option>
+                  <option value="urgent">Urgent</option>
+                </select>
               </div>
+            </div>
 
-              <div className="pt-2 flex items-center justify-end gap-2">
-                <button
-                  type="button"
-                  onClick={() => setShowAddModal(false)}
-                  className="px-3.5 py-2 rounded-xl text-xs font-medium text-body hover:text-heading"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  disabled={addingTask}
-                  className="px-4 py-2 rounded-xl bg-accent hover:bg-accent-hover text-white text-xs font-semibold"
-                >
-                  {addingTask ? "Saving..." : "Add to Today"}
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
+            <div>
+              <label htmlFor="dash-task-4" className="block text-xs font-medium text-body mb-1">
+                Estimated Minutes: {newMinutes}m
+              </label>
+              <input
+                id="dash-task-4"
+                type="range"
+                min={15}
+                max={180}
+                step={15}
+                value={newMinutes}
+                onChange={e => setNewMinutes(Number(e.target.value))}
+                className="w-full accent-accent"
+              />
+            </div>
+
+            <div className="pt-2 flex items-center justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setShowAddModal(false)}
+                className="px-3.5 py-2 rounded-xl text-xs font-medium text-body hover:text-heading"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                disabled={addingTask}
+                className="px-4 py-2 rounded-xl bg-accent hover:bg-accent-hover text-white text-xs font-semibold"
+              >
+                {addingTask ? "Saving..." : "Add to Today"}
+              </button>
+            </div>
+          </form>
+        </Modal>
       )}
     </div>
   );

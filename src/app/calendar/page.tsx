@@ -15,6 +15,9 @@ import {
   FileText,
   Save
 } from "lucide-react";
+import { Modal } from "@/components/ui/Modal";
+import { Skeleton } from "@/components/ui/Skeleton";
+import { StateMessage } from "@/components/ui/StateMessage";
 import { useAuth } from "@/context/AuthContext";
 import { toLocalDateString } from "@/lib/dates";
 
@@ -56,18 +59,10 @@ export default function CalendarPage() {
 
   // Selected Date state
   const [selectedDateStr, setSelectedDateStr] = useState(() => toLocalDateString());
-  const [todayStr, setTodayStr] = useState(() => toLocalDateString());
-
-  useEffect(() => {
-    // Scheduled as a callback so state is not set synchronously in the effect body.
-    queueMicrotask(() => {
-      const now = new Date();
-      setCurrentDate(now);
-      const dStr = toLocalDateString(now);
-      setTodayStr(dStr);
-      setSelectedDateStr(dStr);
-    });
-  }, []);
+  // Initialised on the client only: the page renders a skeleton until auth has
+  // resolved, so server and client markup agree despite timezone differences.
+  const [todayStr] = useState(() => toLocalDateString());
+  const [loadError, setLoadError] = useState<string | null>(null);
 
   // Reflection notes for selected date
   const [reflectionNotes, setReflectionNotes] = useState("");
@@ -131,12 +126,15 @@ export default function CalendarPage() {
         router.push("/login");
         return;
       }
-      if (res.ok) {
-        const data = await res.json();
-        setCalendarData(data);
+      if (!res.ok) {
+        throw new Error("Failed to load calendar");
       }
+      const data = await res.json();
+      setCalendarData(data);
+      setLoadError(null);
     } catch (err) {
       console.error("Fetch calendar error:", err);
+      setLoadError("Unable to load your calendar. Please try again.");
     }
   }, [getViewRange, selectedCategory, router]);
 
@@ -145,8 +143,7 @@ export default function CalendarPage() {
       if (!user) {
         router.push("/login");
       } else {
-        // Scheduled as a callback so state is not set synchronously in the effect body.
-        queueMicrotask(fetchCalendar);
+        void fetchCalendar();
       }
     }
   }, [user, authLoading, router, fetchCalendar]);
@@ -194,8 +191,7 @@ export default function CalendarPage() {
         body: JSON.stringify({ isCompleted: !currentCompleted })
       });
       if (res.ok) {
-        // Scheduled as a callback so state is not set synchronously in the effect body.
-        queueMicrotask(fetchCalendar);
+        void fetchCalendar();
       }
     } catch (err) {
       console.error("Task toggle error:", err);
@@ -207,8 +203,7 @@ export default function CalendarPage() {
     try {
       const res = await fetch(`/api/tasks/${taskId}`, { method: "DELETE" });
       if (res.ok) {
-        // Scheduled as a callback so state is not set synchronously in the effect body.
-        queueMicrotask(fetchCalendar);
+        void fetchCalendar();
       }
     } catch (err) {
       console.error("Delete task error:", err);
@@ -230,8 +225,7 @@ export default function CalendarPage() {
       if (res.ok) {
         setNotesSavedAlert(true);
         setTimeout(() => setNotesSavedAlert(false), 2500);
-        // Scheduled as a callback so state is not set synchronously in the effect body.
-        queueMicrotask(fetchCalendar);
+        void fetchCalendar();
       }
     } catch (err) {
       console.error("Save reflection error:", err);
@@ -261,14 +255,48 @@ export default function CalendarPage() {
       if (res.ok) {
         setNewTitle("");
         setShowAddModal(false);
-        // Scheduled as a callback so state is not set synchronously in the effect body.
-        queueMicrotask(fetchCalendar);
+        void fetchCalendar();
       }
     } catch (err) {
       console.error("Add task error:", err);
     } finally {
       setAddingTask(false);
     }
+  }
+
+  if (authLoading || (calendarData === null && loadError === null)) {
+    return (
+      <div
+        role="status"
+        aria-busy="true"
+        aria-label="Loading calendar"
+        className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6"
+      >
+        <Skeleton className="h-24" />
+        <Skeleton className="h-96" />
+      </div>
+    );
+  }
+
+  if (calendarData === null && loadError !== null) {
+    return (
+      <div className="max-w-md mx-auto px-4 py-20">
+        <StateMessage
+          tone="error"
+          title="Unable to display calendar"
+          description={loadError}
+          action={
+            <button
+              type="button"
+              onClick={() => void fetchCalendar()}
+              className="px-4 py-2 rounded-xl bg-accent hover:bg-accent-hover text-white text-xs font-semibold"
+            >
+              Retry
+            </button>
+          }
+        />
+      </div>
+    );
   }
 
   const selectedDayInfo: CalendarDay = calendarData?.days?.[selectedDateStr] || {
@@ -311,6 +339,8 @@ export default function CalendarPage() {
         <div className="flex items-center gap-2 flex-wrap">
           <div className="flex items-center rounded-xl bg-surface border border-border p-1">
             <button
+              type="button"
+              aria-pressed={viewMode === "month"}
               onClick={() => setViewMode("month")}
               className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
                 viewMode === "month" ? "bg-accent text-white shadow-sm" : "text-body hover:text-heading"
@@ -319,6 +349,8 @@ export default function CalendarPage() {
               Month
             </button>
             <button
+              type="button"
+              aria-pressed={viewMode === "week"}
               onClick={() => setViewMode("week")}
               className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
                 viewMode === "week" ? "bg-accent text-white shadow-sm" : "text-body hover:text-heading"
@@ -327,6 +359,8 @@ export default function CalendarPage() {
               Week
             </button>
             <button
+              type="button"
+              aria-pressed={viewMode === "day"}
               onClick={() => setViewMode("day")}
               className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
                 viewMode === "day" ? "bg-accent text-white shadow-sm" : "text-body hover:text-heading"
@@ -340,9 +374,10 @@ export default function CalendarPage() {
             <button
               onClick={handlePrev}
               type="button"
+              aria-label="Previous period"
               className="p-1.5 rounded-lg text-body hover:text-heading hover:bg-surface-secondary"
             >
-              <ChevronLeft className="w-4 h-4" />
+              <ChevronLeft aria-hidden="true" className="w-4 h-4" />
             </button>
             <button
               onClick={handleToday}
@@ -354,9 +389,10 @@ export default function CalendarPage() {
             <button
               onClick={handleNext}
               type="button"
+              aria-label="Next period"
               className="p-1.5 rounded-lg text-body hover:text-heading hover:bg-surface-secondary"
             >
-              <ChevronRight className="w-4 h-4" />
+              <ChevronRight aria-hidden="true" className="w-4 h-4" />
             </button>
           </div>
 
@@ -376,6 +412,8 @@ export default function CalendarPage() {
           {["all", "dsa", "development", "core_cs", "sql", "system_design", "custom"].map(cat => (
             <button
               key={cat}
+              type="button"
+              aria-pressed={selectedCategory === cat}
               onClick={() => setSelectedCategory(cat)}
               className={`px-2.5 py-1 rounded-lg text-xs font-medium uppercase font-mono transition ${
                 selectedCategory === cat
@@ -455,6 +493,12 @@ export default function CalendarPage() {
                     key={dStr}
                     type="button"
                     onClick={() => setSelectedDateStr(dStr)}
+                    aria-pressed={isSelected}
+                    aria-label={`${dStr}${
+                      dayData && dayData.planned > 0
+                        ? `, ${dayData.completed} of ${dayData.planned} tasks done`
+                        : ", no tasks"
+                    }${dayData ? `, ${dayData.status}` : ""}`}
                     className={`min-h-[75px] sm:min-h-[90px] p-2 rounded-xl border text-left flex flex-col justify-between transition group ${
                       isSelected
                         ? "bg-surface-secondary border-border shadow-md"
@@ -522,7 +566,9 @@ export default function CalendarPage() {
                 </div>
 
                 <button
+                  type="button"
                   onClick={() => setShowAddModal(true)}
+                  aria-label="Add task"
                   className="p-2 rounded-xl bg-accent hover:bg-accent-hover text-white text-xs font-semibold flex items-center gap-1 shadow-md"
                 >
                   <Plus className="w-4 h-4" />
@@ -579,6 +625,8 @@ export default function CalendarPage() {
                         <button
                           type="button"
                           onClick={() => handleToggleTask(task.id, task.is_completed)}
+                          aria-label={`${task.is_completed ? "Mark incomplete" : "Mark complete"}: ${task.title}`}
+                          aria-pressed={task.is_completed}
                           className="mt-0.5 text-body hover:text-accent-hover transition"
                         >
                           {task.is_completed ? (
@@ -607,7 +655,7 @@ export default function CalendarPage() {
                         type="button"
                         onClick={() => handleDeleteTask(task.id)}
                         className="text-body hover:text-status-danger p-1"
-                        title="Delete task"
+                        aria-label={`Delete task: ${task.title}`}
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>
@@ -620,7 +668,7 @@ export default function CalendarPage() {
             {/* Daily Reflection & Notes */}
             <div className="pt-4 border-t border-border space-y-2.5">
               <div className="flex items-center justify-between">
-                <label className="text-xs font-semibold text-heading flex items-center gap-1.5">
+                <label htmlFor="cal-reflection" className="text-xs font-semibold text-heading flex items-center gap-1.5">
                   <FileText className="w-3.5 h-3.5 text-accent-hover" />
                   <span>Daily Reflection & Notes</span>
                 </label>
@@ -630,6 +678,7 @@ export default function CalendarPage() {
               </div>
 
               <textarea
+                id="cal-reflection"
                 rows={3}
                 value={reflectionNotes}
                 onChange={e => setReflectionNotes(e.target.value)}
@@ -653,88 +702,89 @@ export default function CalendarPage() {
 
       {/* Add Task Modal */}
       {showAddModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-heading/60 animate-in fade-in-50">
-          <div className="w-full max-w-md rounded-2xl border border-border bg-surface p-6 shadow-sm space-y-4">
-            <h3 className="text-base font-bold text-heading">Add Task for {selectedDateStr}</h3>
-            <form onSubmit={handleCreateTask} className="space-y-3.5">
+        <Modal title={`Add Task for ${selectedDateStr}`} onClose={() => setShowAddModal(false)}>
+          <form onSubmit={handleCreateTask} className="space-y-3.5">
+            <div>
+              <label htmlFor="cal-task-1" className="block text-xs font-medium text-body mb-1">Task Title</label>
+              <input
+                id="cal-task-1"
+                type="text"
+                required
+                value={newTitle}
+                onChange={e => setNewTitle(e.target.value)}
+                placeholder="e.g. Master Monotonic Stack Pattern"
+                className="w-full px-3 py-2 rounded-xl border border-border bg-surface-secondary text-xs text-heading focus:outline-none focus:border-accent"
+              />
+            </div>
+
+            <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-medium text-body mb-1">Task Title</label>
-                <input
-                  type="text"
-                  required
-                  value={newTitle}
-                  onChange={e => setNewTitle(e.target.value)}
-                  placeholder="e.g. Master Monotonic Stack Pattern"
+                <label htmlFor="cal-task-2" className="block text-xs font-medium text-body mb-1">Category</label>
+                <select
+                  id="cal-task-2"
+                  value={newCategory}
+                  onChange={e => setNewCategory(e.target.value)}
                   className="w-full px-3 py-2 rounded-xl border border-border bg-surface-secondary text-xs text-heading focus:outline-none focus:border-accent"
-                />
-              </div>
-
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-xs font-medium text-body mb-1">Category</label>
-                  <select
-                    value={newCategory}
-                    onChange={e => setNewCategory(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl border border-border bg-surface-secondary text-xs text-heading focus:outline-none focus:border-accent"
-                  >
-                    <option value="dsa">DSA</option>
-                    <option value="development">Development</option>
-                    <option value="core_cs">Core CS</option>
-                    <option value="sql">SQL</option>
-                    <option value="system_design">System Design</option>
-                    <option value="custom">Custom</option>
-                  </select>
-                </div>
-
-                <div>
-                  <label className="block text-xs font-medium text-body mb-1">Priority</label>
-                  <select
-                    value={newPriority}
-                    onChange={e => setNewPriority(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl border border-border bg-surface-secondary text-xs text-heading focus:outline-none focus:border-accent"
-                  >
-                    <option value="low">Low</option>
-                    <option value="medium">Medium</option>
-                    <option value="high">High</option>
-                    <option value="urgent">Urgent</option>
-                  </select>
-                </div>
+                >
+                  <option value="dsa">DSA</option>
+                  <option value="development">Development</option>
+                  <option value="core_cs">Core CS</option>
+                  <option value="sql">SQL</option>
+                  <option value="system_design">System Design</option>
+                  <option value="custom">Custom</option>
+                </select>
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-body mb-1">
-                  Estimated Minutes: {newMinutes}m
-                </label>
-                <input
-                  type="range"
-                  min={15}
-                  max={180}
-                  step={15}
-                  value={newMinutes}
-                  onChange={e => setNewMinutes(Number(e.target.value))}
-                  className="w-full accent-accent"
-                />
+                <label htmlFor="cal-task-3" className="block text-xs font-medium text-body mb-1">Priority</label>
+                <select
+                  id="cal-task-3"
+                  value={newPriority}
+                  onChange={e => setNewPriority(e.target.value)}
+                  className="w-full px-3 py-2 rounded-xl border border-border bg-surface-secondary text-xs text-heading focus:outline-none focus:border-accent"
+                >
+                  <option value="low">Low</option>
+                  <option value="medium">Medium</option>
+                  <option value="high">High</option>
+                  <option value="urgent">Urgent</option>
+                </select>
               </div>
+            </div>
 
-              <div className="pt-2 flex items-center justify-end gap-2">
-                <button
-                  type="button"
-                  onClick={() => setShowAddModal(false)}
-                  className="px-3.5 py-2 rounded-xl text-xs font-medium text-body hover:text-heading"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  disabled={addingTask}
-                  className="px-4 py-2 rounded-xl bg-accent hover:bg-accent-hover text-white text-xs font-semibold"
-                >
-                  {addingTask ? "Saving..." : "Add Task"}
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
+            <div>
+              <label htmlFor="cal-task-4" className="block text-xs font-medium text-body mb-1">
+                Estimated Minutes: {newMinutes}m
+              </label>
+              <input
+                id="cal-task-4"
+                type="range"
+                min={15}
+                max={180}
+                step={15}
+                value={newMinutes}
+                onChange={e => setNewMinutes(Number(e.target.value))}
+                className="w-full accent-accent"
+              />
+            </div>
+
+            <div className="pt-2 flex items-center justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setShowAddModal(false)}
+                className="px-3.5 py-2 rounded-xl text-xs font-medium text-body hover:text-heading"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                disabled={addingTask}
+                className="px-4 py-2 rounded-xl bg-accent hover:bg-accent-hover text-white text-xs font-semibold"
+              >
+                {addingTask ? "Saving..." : "Add Task"}
+              </button>
+            </div>
+          </form>
+        </Modal>
       )}
     </div>
   );
