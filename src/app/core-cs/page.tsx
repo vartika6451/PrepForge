@@ -17,6 +17,9 @@ import {
   FileCode,
   Check
 } from "lucide-react";
+import { Modal } from "@/components/ui/Modal";
+import { Skeleton } from "@/components/ui/Skeleton";
+import { StateMessage } from "@/components/ui/StateMessage";
 import { useAuth } from "@/context/AuthContext";
 
 interface CoreCSQuestion {
@@ -62,6 +65,9 @@ export default function CoreCSPage() {
   const [sqlResult, setSqlResult] = useState<SqlResult | null>(null);
   const [runningSql, setRunningSql] = useState(false);
 
+  const [questionsLoaded, setQuestionsLoaded] = useState(false);
+  const [loadError, setLoadError] = useState<string | null>(null);
+
   const fetchQuestions = useCallback(async () => {
     try {
       const res = await fetch(`/api/questions?type=core_cs&category=${activeSubject}&difficulty=${activeDifficulty}&search=${encodeURIComponent(searchQuery)}`);
@@ -78,14 +84,17 @@ export default function CoreCSPage() {
       }
 
       setQuestions(combined);
+      setLoadError(null);
     } catch (err) {
       console.error(err);
+      setLoadError("Unable to load questions. Please try again.");
+    } finally {
+      setQuestionsLoaded(true);
     }
   }, [activeSubject, activeDifficulty, searchQuery]);
 
   useEffect(() => {
-    // Scheduled as a callback so state is not set synchronously in the effect body.
-    queueMicrotask(fetchQuestions);
+    void fetchQuestions();
   }, [fetchQuestions]);
 
   function openQuestion(q: CoreCSQuestion) {
@@ -202,6 +211,8 @@ export default function CoreCSPage() {
           return (
             <button
               key={s.id}
+              type="button"
+              aria-pressed={isActive}
               onClick={() => setActiveSubject(s.id)}
               className={`px-3 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition flex items-center gap-1.5 ${
                 isActive
@@ -209,7 +220,7 @@ export default function CoreCSPage() {
                   : "bg-surface border border-border text-body hover:text-heading hover:bg-surface-secondary"
               }`}
             >
-              <Icon className="w-3.5 h-3.5" />
+              <Icon aria-hidden="true" className="w-3.5 h-3.5" />
               <span>{s.label}</span>
             </button>
           );
@@ -219,20 +230,26 @@ export default function CoreCSPage() {
       {/* Search & Difficulty Filter Bar */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="relative flex-1 max-w-md">
+          <label htmlFor="core-cs-search" className="sr-only">
+            Search Core CS questions
+          </label>
           <input
+            id="core-cs-search"
             type="text"
             value={searchQuery}
             onChange={e => setSearchQuery(e.target.value)}
             placeholder="Search concepts, questions, or keywords..."
-            className="w-full pl-9 pr-4 py-2 rounded-xl border border-border bg-surface text-xs text-heading placeholder:text-[#5A5652] focus:outline-none focus:border-accent"
+            className="w-full pl-9 pr-4 py-2 rounded-xl border border-border bg-surface text-xs text-heading placeholder:text-body focus:outline-none focus:border-accent"
           />
-          <Search className="w-4 h-4 text-body absolute left-3 top-2.5" />
+          <Search aria-hidden="true" className="w-4 h-4 text-body absolute left-3 top-2.5" />
         </div>
 
         <div className="flex items-center gap-1.5">
           {["all", "Easy", "Medium", "Hard"].map(diff => (
             <button
               key={diff}
+              type="button"
+              aria-pressed={activeDifficulty === diff}
               onClick={() => setActiveDifficulty(diff)}
               className={`px-2.5 py-1 rounded-lg text-xs font-medium transition ${
                 activeDifficulty === diff
@@ -247,14 +264,40 @@ export default function CoreCSPage() {
       </div>
 
       {/* Questions Grid */}
+      {!questionsLoaded ? (
+        <div role="status" aria-busy="true" aria-label="Loading questions" className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {[1, 2, 3, 4].map(i => (
+            <Skeleton key={i} className="h-40" />
+          ))}
+        </div>
+      ) : loadError ? (
+        <StateMessage
+          tone="error"
+          title="Unable to display questions"
+          description={loadError}
+          action={
+            <button
+              type="button"
+              onClick={() => void fetchQuestions()}
+              className="px-4 py-2 rounded-xl bg-accent hover:bg-accent-hover text-white text-xs font-semibold"
+            >
+              Retry
+            </button>
+          }
+        />
+      ) : questions.length === 0 ? (
+        <StateMessage
+          title="No questions matched"
+          description="Try a different subject, difficulty or search term."
+        />
+      ) : (
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {questions.map(q => {
           const isSolved = q.user_status === "solved" || q.user_status === "mastered";
           return (
-            <div
+            <article
               key={q.id}
-              onClick={() => openQuestion(q)}
-              className="p-5 rounded-2xl border border-border bg-surface hover:border-accent hover:bg-surface-secondary transition cursor-pointer flex flex-col justify-between group shadow-lg"
+              className="relative p-5 rounded-2xl border border-border bg-surface hover:border-accent transition flex flex-col justify-between group"
             >
               <div className="space-y-3">
                 <div className="flex items-center justify-between">
@@ -284,16 +327,15 @@ export default function CoreCSPage() {
                     )}
                     <button
                       type="button"
-                      onClick={e => {
-                        e.stopPropagation();
-                        handleToggleBookmark(q.id);
-                      }}
-                      className="p-1 text-body hover:text-accent-hover"
+                      onClick={() => handleToggleBookmark(q.id)}
+                      aria-label={q.is_bookmarked ? `Remove bookmark: ${q.title}` : `Bookmark: ${q.title}`}
+                      aria-pressed={Boolean(q.is_bookmarked)}
+                      className="relative z-10 p-1 text-body hover:text-accent-hover"
                     >
                       {q.is_bookmarked ? (
-                        <BookmarkCheck className="w-4 h-4 text-accent-hover" />
+                        <BookmarkCheck aria-hidden="true" className="w-4 h-4 text-accent-hover" />
                       ) : (
-                        <Bookmark className="w-4 h-4" />
+                        <Bookmark aria-hidden="true" className="w-4 h-4" />
                       )}
                     </button>
                   </div>
@@ -301,7 +343,13 @@ export default function CoreCSPage() {
 
                 <div>
                   <h3 className="text-sm sm:text-base font-bold text-heading group-hover:text-accent-hover transition">
-                    {q.title}
+                    <button
+                      type="button"
+                      onClick={() => openQuestion(q)}
+                      className="text-left after:absolute after:inset-0 after:content-['']"
+                    >
+                      {q.title}
+                    </button>
                   </h3>
                   <p className="text-xs text-body mt-1 line-clamp-2">
                     {q.explanation}
@@ -313,20 +361,25 @@ export default function CoreCSPage() {
                 <span className="font-mono text-[11px] text-body">
                   Topic: {q.pattern_or_topic || q.category}
                 </span>
-                <span className="text-accent-hover group-hover:translate-x-0.5 transition flex items-center gap-1 text-[11px] font-semibold">
+                <span aria-hidden="true" className="text-accent-hover group-hover:translate-x-0.5 transition flex items-center gap-1 text-[11px] font-semibold">
                   <span>Explore</span>
                   <ChevronRight className="w-3.5 h-3.5" />
                 </span>
               </div>
-            </div>
+            </article>
           );
         })}
       </div>
+      )}
 
       {/* Interactive Detail & Practice Modal */}
       {activeQuestion && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-heading/60 animate-in fade-in-50">
-          <div className="w-full max-w-3xl max-h-[90vh] rounded-2xl border border-border bg-surface shadow-sm flex flex-col overflow-hidden">
+        <Modal
+          titleId="core-cs-question-title"
+          onClose={() => setActiveQuestion(null)}
+          widthClassName="max-w-3xl"
+          className="max-h-[90vh] flex flex-col overflow-hidden"
+        >
             {/* Modal Header */}
             <div className="p-6 border-b border-border flex items-start justify-between gap-4">
               <div>
@@ -338,16 +391,18 @@ export default function CoreCSPage() {
                     {activeQuestion.difficulty}
                   </span>
                 </div>
-                <h2 className="text-lg sm:text-xl font-bold text-heading">
+                <h2 id="core-cs-question-title" className="text-lg sm:text-xl font-bold text-heading">
                   {activeQuestion.title}
                 </h2>
               </div>
 
               <button
+                type="button"
                 onClick={() => setActiveQuestion(null)}
+                aria-label="Close question details"
                 className="p-1.5 rounded-lg text-body hover:text-heading hover:bg-surface-secondary text-sm font-mono"
               >
-                ✕
+                <span aria-hidden="true">✕</span>
               </button>
             </div>
 
@@ -397,15 +452,16 @@ export default function CoreCSPage() {
                   )}
 
                   <div>
-                    <label className="block text-[11px] font-semibold text-body mb-1">
+                    <label htmlFor="core-cs-sql" className="block text-[11px] font-semibold text-body mb-1">
                       Write Your Query:
                     </label>
                     <textarea
+                      id="core-cs-sql"
                       rows={5}
                       value={sqlQuery}
                       onChange={e => setSqlQuery(e.target.value)}
                       placeholder="SELECT ... FROM ..."
-                      className="w-full p-3 rounded-xl border border-border bg-surface-secondary text-xs text-heading font-mono placeholder:text-[#5A5652] focus:outline-none focus:border-accent resize-none"
+                      className="w-full p-3 rounded-xl border border-border bg-surface-secondary text-xs text-heading font-mono placeholder:text-body focus:outline-none focus:border-accent resize-none"
                     />
                   </div>
 
@@ -477,15 +533,16 @@ export default function CoreCSPage() {
 
               {/* Personal Notes */}
               <div>
-                <label className="block text-xs font-semibold text-body uppercase tracking-wider mb-1.5">
+                <label htmlFor="core-cs-notes" className="block text-xs font-semibold text-body uppercase tracking-wider mb-1.5">
                   Personal Revision Notes
                 </label>
                 <textarea
+                  id="core-cs-notes"
                   rows={2}
                   value={personalNotes}
                   onChange={e => setPersonalNotes(e.target.value)}
                   placeholder="Note key interview tricks, edge cases, or trade-offs..."
-                  className="w-full p-3 rounded-xl border border-border bg-surface-secondary text-xs text-heading placeholder:text-[#5A5652] focus:outline-none focus:border-accent resize-none"
+                  className="w-full p-3 rounded-xl border border-border bg-surface-secondary text-xs text-heading placeholder:text-body focus:outline-none focus:border-accent resize-none"
                 />
               </div>
             </div>
@@ -501,7 +558,7 @@ export default function CoreCSPage() {
                   className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1 ${
                     activeQuestion.user_status === "solved" || activeQuestion.user_status === "mastered"
                       ? "bg-status-success text-white"
-                      : "bg-surface-secondary text-body hover:text-heading"
+                      : "bg-surface text-body hover:text-heading"
                   }`}
                 >
                   <Check className="w-3.5 h-3.5" />
@@ -514,7 +571,7 @@ export default function CoreCSPage() {
                   className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
                     activeQuestion.user_status === "attempted"
                       ? "bg-status-warning text-white"
-                      : "bg-surface-secondary text-body hover:text-heading"
+                      : "bg-surface text-body hover:text-heading"
                   }`}
                 >
                   Attempted
@@ -525,22 +582,22 @@ export default function CoreCSPage() {
                 <button
                   type="button"
                   onClick={() => handleToggleBookmark(activeQuestion.id)}
-                  className="px-3 py-1.5 rounded-lg text-xs font-medium text-body bg-surface-secondary hover:bg-border-subtle flex items-center gap-1"
+                  aria-pressed={Boolean(activeQuestion.is_bookmarked)}
+                  className="px-3 py-1.5 rounded-lg text-xs font-medium text-body bg-surface hover:bg-border-subtle flex items-center gap-1"
                 >
-                  <Bookmark className="w-3.5 h-3.5" />
+                  <Bookmark aria-hidden="true" className="w-3.5 h-3.5" />
                   <span>{activeQuestion.is_bookmarked ? "Bookmarked" : "Bookmark"}</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => setActiveQuestion(null)}
-                  className="px-4 py-1.5 rounded-lg text-xs font-semibold text-heading bg-surface-secondary hover:bg-border-subtle"
+                  className="px-4 py-1.5 rounded-lg text-xs font-semibold text-heading bg-surface hover:bg-border-subtle"
                 >
                   Close
                 </button>
               </div>
             </div>
-          </div>
-        </div>
+        </Modal>
       )}
     </div>
   );

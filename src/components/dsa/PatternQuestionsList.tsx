@@ -5,6 +5,7 @@ import { ExternalLink, CheckCircle2, Circle, Bookmark, BookmarkCheck, Search } f
 import { DSAQuestion } from "@/types";
 import { DifficultyBadge } from "@/components/ui/DifficultyBadge";
 import { PlatformBadge } from "@/components/ui/PlatformBadge";
+import { StateMessage } from "@/components/ui/StateMessage";
 import { useAuth } from "@/context/AuthContext";
 
 interface UserProgress {
@@ -133,16 +134,20 @@ export function PatternQuestionsList({ questions }: PatternQuestionsListProps) {
   return (
     <div className="space-y-6">
       {/* Question Filters Bar */}
-      <div className="p-4 rounded-xl border border-border bg-[#CFCCC6] flex flex-wrap items-center justify-between gap-4 text-xs shadow-xs">
+      <div className="p-4 rounded-xl border border-border bg-surface flex flex-wrap items-center justify-between gap-4 text-xs">
         {/* Search */}
         <div className="relative min-w-[200px] flex-1">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-body" />
+          <Search aria-hidden="true" className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-body" />
+          <label htmlFor="pattern-question-filter" className="sr-only">
+            Filter problems in this pattern
+          </label>
           <input
+            id="pattern-question-filter"
             type="text"
             value={query}
             onChange={e => setQuery(e.target.value)}
             placeholder="Filter problems in this pattern..."
-            className="w-full pl-9 pr-3 py-1.5 rounded-lg bg-[#BBB7B0]/60 border border-border text-xs text-heading placeholder:text-[#5A5652] focus:outline-none focus:border-[#A34823]"
+            className="w-full pl-9 pr-3 py-1.5 rounded-lg bg-surface-secondary border border-border text-xs text-heading placeholder:text-body focus:outline-none focus:border-accent"
           />
         </div>
 
@@ -156,6 +161,8 @@ export function PatternQuestionsList({ questions }: PatternQuestionsListProps) {
           ].map(s => (
             <button
               key={s.id}
+              type="button"
+              aria-pressed={selectedStatus === s.id}
               onClick={() => setSelectedStatus(s.id)}
               className={`px-2.5 py-1 rounded-md transition ${
                 selectedStatus === s.id
@@ -174,11 +181,13 @@ export function PatternQuestionsList({ questions }: PatternQuestionsListProps) {
           {difficulties.map((d) => (
             <button
               key={d}
+              type="button"
+              aria-pressed={selectedDifficulty === d}
               onClick={() => setSelectedDifficulty(d)}
               className={`px-2.5 py-1 rounded-md transition cursor-pointer ${
                 selectedDifficulty === d
-                  ? "bg-[#A34823] text-white font-medium shadow-xs"
-                  : "bg-[#BBB7B0] text-heading hover:bg-[#AAA7A3] border border-border"
+                  ? "bg-accent text-white font-medium"
+                  : "bg-surface-secondary text-heading hover:bg-border-subtle border border-border"
               }`}
             >
               {d === "all" ? "All" : d}
@@ -192,11 +201,13 @@ export function PatternQuestionsList({ questions }: PatternQuestionsListProps) {
           {platforms.map((p) => (
             <button
               key={p}
+              type="button"
+              aria-pressed={selectedPlatform === p}
               onClick={() => setSelectedPlatform(p)}
               className={`px-2.5 py-1 rounded-md transition cursor-pointer ${
                 selectedPlatform === p
-                  ? "bg-[#A34823] text-white font-medium shadow-xs"
-                  : "bg-[#BBB7B0] text-heading hover:bg-[#AAA7A3] border border-border"
+                  ? "bg-accent text-white font-medium"
+                  : "bg-surface-secondary text-heading hover:bg-border-subtle border border-border"
               }`}
             >
               {p === "all" ? "All" : p}
@@ -207,9 +218,7 @@ export function PatternQuestionsList({ questions }: PatternQuestionsListProps) {
 
       {/* Questions Cards List */}
       {filtered.length === 0 ? (
-        <div className="py-12 text-center rounded-xl border border-border bg-[#CFCCC6] text-body text-xs">
-          No problems matched the selected filters.
-        </div>
+        <StateMessage title="No problems matched the selected filters." />
       ) : (
         <div className="space-y-3">
           {filtered.map((question, index) => {
@@ -232,13 +241,14 @@ export function PatternQuestionsList({ questions }: PatternQuestionsListProps) {
                     type="button"
                     onClick={() => handleToggleSolved(question.id, userP?.status || "not_started")}
                     disabled={updatingId === question.id}
-                    title={isSolved ? "Mark as unsolved" : "Mark as solved"}
+                    aria-label={`${isSolved ? "Mark as unsolved" : "Mark as solved"}: ${question.title}`}
+                    aria-pressed={isSolved}
                     className="mt-1 text-body hover:text-status-success transition"
                   >
                     {isSolved ? (
-                      <CheckCircle2 className="w-5 h-5 text-status-success" />
+                      <CheckCircle2 aria-hidden="true" className="w-5 h-5 text-status-success" />
                     ) : (
-                      <Circle className="w-5 h-5 text-body hover:text-body" />
+                      <Circle aria-hidden="true" className="w-5 h-5 text-body" />
                     )}
                   </button>
 
@@ -273,12 +283,13 @@ export function PatternQuestionsList({ questions }: PatternQuestionsListProps) {
                     type="button"
                     onClick={() => handleToggleBookmark(question.id)}
                     className="p-2 rounded-xl border border-border bg-surface-secondary text-body hover:text-accent-hover hover:border-accent transition"
-                    title={isBookmarked ? "Remove bookmark" : "Bookmark question"}
+                    aria-label={isBookmarked ? `Remove bookmark: ${question.title}` : `Bookmark: ${question.title}`}
+                    aria-pressed={Boolean(isBookmarked)}
                   >
                     {isBookmarked ? (
-                      <BookmarkCheck className="w-4 h-4 text-accent-hover" />
+                      <BookmarkCheck aria-hidden="true" className="w-4 h-4 text-accent-hover" />
                     ) : (
-                      <Bookmark className="w-4 h-4" />
+                      <Bookmark aria-hidden="true" className="w-4 h-4" />
                     )}
                   </button>
 
@@ -286,10 +297,10 @@ export function PatternQuestionsList({ questions }: PatternQuestionsListProps) {
                     href={question.externalUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold text-white bg-surface-secondary hover:bg-accent-hover hover:border-accent border border-border transition group"
+                    className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold text-white bg-accent hover:bg-accent-hover border border-accent transition group"
                   >
                     <span>Solve on {question.platform}</span>
-                    <ExternalLink className="w-3.5 h-3.5 text-body group-hover:text-heading" />
+                    <ExternalLink aria-hidden="true" className="w-3.5 h-3.5" />
                   </a>
                 </div>
               </div>

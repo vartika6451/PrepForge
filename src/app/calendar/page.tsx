@@ -683,7 +683,7 @@ export default function CalendarPage() {
                 value={reflectionNotes}
                 onChange={e => setReflectionNotes(e.target.value)}
                 placeholder="What went well today? What concepts or edge cases tripped you up? Notes persist across devices..."
-                className="w-full p-3 rounded-xl border border-border bg-surface-secondary text-xs text-heading placeholder:text-[#5A5652] focus:outline-none focus:border-accent resize-none"
+                className="w-full p-3 rounded-xl border border-border bg-surface-secondary text-xs text-heading placeholder:text-body focus:outline-none focus:border-accent resize-none"
               />
 
               <button
