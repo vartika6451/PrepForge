@@ -17,11 +17,29 @@ import {
 import { useAuth } from "@/context/AuthContext";
 import { toLocalDateString } from "@/lib/dates";
 
+interface PlannerTask {
+  id: string;
+  title: string;
+  description?: string | null;
+  category: string;
+  priority: string;
+  estimated_minutes: number;
+  due_date: string;
+  is_completed: boolean;
+  completed_at?: string | null;
+  repeat_days?: number | null;
+  related_question_id?: string | null;
+  question_difficulty?: string | null;
+  question_platform?: string | null;
+  question_url?: string | null;
+  question_type?: string | null;
+}
+
 export default function PlannerPage() {
   const router = useRouter();
   const { user, profile, isLoading: authLoading } = useAuth();
 
-  const [tasks, setTasks] = useState<{ is_completed: boolean; due_date: string }[]>([]);
+  const [tasks, setTasks] = useState<PlannerTask[]>([]);
   const [regenerating, setRegenerating] = useState(false);
   const [rescheduling, setRescheduling] = useState(false);
   const [message, setMessage] = useState<string | null>(null);

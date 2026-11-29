@@ -64,7 +64,7 @@ export async function GET(req: NextRequest) {
     }
     taskSql += ` ORDER BY t.due_date ASC, t.is_completed ASC, t.priority ASC`;
 
-    const tasksRes = await query(taskSql, taskParams);
+    const tasksRes = await query<TaskRow>(taskSql, taskParams);
 
     // 2. Fetch daily_activity records for the window
     const actRes = await query(

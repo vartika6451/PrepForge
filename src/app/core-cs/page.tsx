@@ -423,7 +423,7 @@ export default function CoreCSPage() {
                     {activeQuestion.solution_query && (
                       <button
                         type="button"
-                        onClick={() => setSqlQuery(activeQuestion.solution_query)}
+                        onClick={() => setSqlQuery(activeQuestion.solution_query ?? "")}
                         className="text-xs text-orange-400 hover:underline"
                       >
                         Load Reference Solution
