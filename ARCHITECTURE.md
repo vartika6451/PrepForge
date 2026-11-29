@@ -41,6 +41,10 @@ The app is a single Next.js application with no separate backend service.
 
 `/welcome` is a standalone, pure-CSS animated intro. `src/proxy.ts` sends a first-time visitor from `/` to `/welcome` with a 307 and sets the `prepforge_intro` cookie (httpOnly, SameSite Lax, one year), so it shows once per browser with no client-side flash. The decision lives in `src/lib/intro.ts`: only GET requests for exactly `/`, with no intro cookie and no valid session, from a non-bot user agent that accepts `text/html`. Crawlers and link previews always get `/`, which stays the canonical, indexable page. `/welcome` is `noindex`, not in the sitemap and not a protected route. Header and Footer render nothing on it. No existing URL changes. Animations are disabled under `prefers-reduced-motion`, leaving a static page.
 
+## Navigation
+
+The header menu comes from `src/lib/navigation.ts` (plain data plus `isNavActive`). Signed-in primary items: Dashboard, DSA Patterns, Roadmaps, Interview Prep, Project Lab, Calendar, Bookmarks, Profile. Planner, Analytics, Revisions, Core CS & SQL and Developer Hub sit under a More disclosure menu (desktop) and a labelled group in the mobile drawer. Active links carry `aria-current="page"`; Escape and outside click close the menu. `/bookmarks` is a thin client page over `GET /api/bookmarks` and the question bookmark toggle. `/profile` redirects to `/settings`, and Profile is also active on `/settings`. Both are protected routes.
+
 ## Authorization model
 
 1. `getCurrentUser()` verifies the cookie JWT. It then loads the user and rejects the token if the user is gone or `token_version` changed.

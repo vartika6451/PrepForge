@@ -13,14 +13,18 @@ import {
   LogOut,
   Calendar,
   LayoutDashboard,
-  CheckCircle2,
-  BookmarkCheck,
-  BrainCircuit,
-  BarChart2,
+  ChevronDown,
   ArrowUpRight
 } from "lucide-react";
 import { SearchModal } from "./SearchModal";
 import { useAuth } from "@/context/AuthContext";
+import {
+  PRIMARY_NAV_SIGNED_IN,
+  PRIMARY_NAV_SIGNED_OUT,
+  SECONDARY_NAV_SIGNED_IN,
+  SECONDARY_NAV_SIGNED_OUT,
+  isNavActive
+} from "@/lib/navigation";
 
 export function Header() {
   const pathname = usePathname();
@@ -31,7 +35,12 @@ export function Header() {
   const [searchModalOpen, setSearchModalOpen] = useState(false);
   const [userDropdownOpen, setUserDropdownOpen] = useState(false);
   const [notifDropdownOpen, setNotifDropdownOpen] = useState(false);
+  const [moreOpen, setMoreOpen] = useState(false);
 
+  const moreRef = useRef<HTMLDivElement>(null);
+  const moreTriggerRef = useRef<HTMLButtonElement>(null);
+  const moreMenuId = useId();
+  const drawerId = useId();
   const userDropdownRef = useRef<HTMLDivElement>(null);
   const notifDropdownRef = useRef<HTMLDivElement>(null);
   const userTriggerRef = useRef<HTMLButtonElement>(null);
@@ -42,6 +51,9 @@ export function Header() {
   // Close dropdowns on outside click
   useEffect(() => {
     function handleClickOutside(e: MouseEvent) {
+      if (moreRef.current && !moreRef.current.contains(e.target as Node)) {
+        setMoreOpen(false);
+      }
       if (userDropdownRef.current && !userDropdownRef.current.contains(e.target as Node)) {
         setUserDropdownOpen(false);
       }
@@ -62,7 +74,9 @@ export function Header() {
         setSearchModalOpen(prev => !prev);
       } else if (e.key === "Escape") {
         const active = document.activeElement;
-        if (userDropdownRef.current?.contains(active)) {
+        if (moreRef.current?.contains(active)) {
+          moreTriggerRef.current?.focus();
+        } else if (userDropdownRef.current?.contains(active)) {
           userTriggerRef.current?.focus();
         } else if (notifDropdownRef.current?.contains(active)) {
           notifTriggerRef.current?.focus();
@@ -70,6 +84,7 @@ export function Header() {
         setSearchModalOpen(false);
         setUserDropdownOpen(false);
         setNotifDropdownOpen(false);
+        setMoreOpen(false);
         setMobileMenuOpen(false);
       }
     };
@@ -87,28 +102,12 @@ export function Header() {
     setMobileMenuOpen(false);
     setUserDropdownOpen(false);
     setNotifDropdownOpen(false);
+    setMoreOpen(false);
   }
 
-  const navItems = user
-    ? [
-        { label: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
-        { label: "Calendar", href: "/calendar", icon: Calendar },
-        { label: "Planner", href: "/planner", icon: CheckCircle2 },
-        { label: "DSA Patterns", href: "/dsa-patterns" },
-        { label: "Interview Prep", href: "/interview-questions" },
-        { label: "Core CS & SQL", href: "/core-cs", icon: BrainCircuit },
-        { label: "Analytics", href: "/analytics", icon: BarChart2 },
-        { label: "Revisions", href: "/revisions", icon: BookmarkCheck }
-      ]
-    : [
-        { label: "Home", href: "/" },
-        { label: "DSA Patterns", href: "/dsa-patterns" },
-        { label: "Developer Hub", href: "/developer" },
-        { label: "Interview Questions", href: "/interview-questions" },
-        { label: "Core CS & SQL", href: "/core-cs" },
-        { label: "Project Lab", href: "/projects" },
-        { label: "Roadmaps", href: "/roadmaps" }
-      ];
+  const primaryItems = user ? PRIMARY_NAV_SIGNED_IN : PRIMARY_NAV_SIGNED_OUT;
+  const secondaryItems = user ? SECONDARY_NAV_SIGNED_IN : SECONDARY_NAV_SIGNED_OUT;
+  const secondaryActive = secondaryItems.some(item => isNavActive(pathname, item.href));
 
   // The intro page is a full-screen brand moment without site chrome.
   if (pathname === "/welcome") return null;
@@ -137,18 +136,16 @@ export function Header() {
             </Link>
 
             {/* Desktop Navigation */}
-            <nav className="hidden xl:flex items-center gap-1 ml-2" aria-label="Main Navigation">
-              {navItems.slice(0, user ? 8 : 7).map(item => {
-                const isActive =
-                  item.href === "/"
-                    ? pathname === "/"
-                    : pathname.startsWith(item.href);
+            <nav className="hidden xl:flex items-center gap-1 ml-2" aria-label="Main">
+              {primaryItems.map(item => {
+                const isActive = isNavActive(pathname, item.href);
 
                 return (
                   <Link
                     key={item.href}
                     href={item.href}
-                    className={`px-2.5 py-1.5 rounded-lg text-xs font-medium transition ${
+                    aria-current={isActive ? "page" : undefined}
+                    className={`px-2.5 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition ${
                       isActive
                         ? "text-white bg-[#A34823] font-semibold shadow-xs"
                         : "text-[#272624] hover:text-[#272624] hover:bg-[#BBB7B0]/60"
@@ -158,6 +155,53 @@ export function Header() {
                   </Link>
                 );
               })}
+
+              <div className="relative" ref={moreRef}>
+                <button
+                  ref={moreTriggerRef}
+                  type="button"
+                  onClick={() => setMoreOpen(!moreOpen)}
+                  aria-expanded={moreOpen}
+                  aria-controls={moreMenuId}
+                  className={`flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition ${
+                    secondaryActive
+                      ? "bg-[#BBB7B0]/80 text-[#272624] font-semibold"
+                      : "text-[#272624] hover:bg-[#BBB7B0]/60"
+                  }`}
+                >
+                  <span>More</span>
+                  <ChevronDown
+                    className={`w-3 h-3 transition-transform motion-reduce:transition-none ${moreOpen ? "rotate-180" : ""}`}
+                    aria-hidden="true"
+                  />
+                </button>
+
+                {moreOpen && (
+                  <ul
+                    id={moreMenuId}
+                    className="absolute left-0 mt-2 w-52 rounded-xl border border-[#99958E] bg-[#CFCCC6] shadow-2xl p-2 z-50"
+                  >
+                    {secondaryItems.map(item => {
+                      const isActive = isNavActive(pathname, item.href);
+                      return (
+                        <li key={item.href}>
+                          <Link
+                            href={item.href}
+                            aria-current={isActive ? "page" : undefined}
+                            className={`block px-3 py-2 rounded-lg text-xs transition ${
+                              isActive
+                                ? "text-white bg-[#A34823] font-semibold"
+                                : "text-[#272624] hover:bg-[#BBB7B0]/60"
+                            }`}
+                          >
+                            {item.label}
+                          </Link>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                )}
+              </div>
             </nav>
           </div>
 
@@ -182,7 +226,7 @@ export function Header() {
               href="https://github.com/topics/interview-preparation"
               target="_blank"
               rel="noopener noreferrer"
-              className="hidden md:inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-medium border border-[#99958E] bg-[#CFCCC6] text-[#272624] hover:bg-[#BBB7B0] transition"
+              className="hidden 2xl:inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-medium border border-[#99958E] bg-[#CFCCC6] text-[#272624] hover:bg-[#BBB7B0] transition"
             >
               <span>Resources</span>
               <ArrowUpRight className="w-3 h-3 text-[#383431]" />
@@ -341,7 +385,8 @@ export function Header() {
               type="button"
               aria-label="Toggle navigation menu"
               aria-expanded={mobileMenuOpen}
-              className="xl:hidden p-2 rounded-lg text-[#272624] hover:bg-[#BBB7B0] transition"
+              aria-controls={drawerId}
+              className="xl:hidden inline-flex items-center justify-center min-h-11 min-w-11 p-2 rounded-lg text-[#272624] hover:bg-[#BBB7B0] transition"
             >
               {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
             </button>
@@ -350,45 +395,84 @@ export function Header() {
 
         {/* Mobile Navigation Drawer */}
         {mobileMenuOpen && (
-          <div className="xl:hidden border-b border-[#99958E] bg-[#A59B9F] px-4 pt-2 pb-6 space-y-1 animate-in slide-in-from-top-2 duration-150">
-            {navItems.map((item) => {
-              const isActive =
-                item.href === "/"
-                  ? pathname === "/"
-                  : pathname.startsWith(item.href);
+          <nav
+            id={drawerId}
+            aria-label="Mobile"
+            className="xl:hidden border-b border-[#99958E] bg-[#A59B9F] px-4 pt-2 pb-6 max-h-[calc(100dvh-4rem)] overflow-y-auto animate-in slide-in-from-top-2 duration-150"
+          >
+            <ul className="space-y-1">
+              {primaryItems.map(item => {
+                const isActive = isNavActive(pathname, item.href);
+                return (
+                  <li key={item.href}>
+                    <Link
+                      href={item.href}
+                      aria-current={isActive ? "page" : undefined}
+                      className={`flex items-center min-h-11 px-3 rounded-xl text-sm font-medium transition ${
+                        isActive
+                          ? "text-white bg-[#A34823] font-semibold"
+                          : "text-[#272624] hover:bg-[#BBB7B0]"
+                      }`}
+                    >
+                      {item.label}
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
 
-              return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  className={`block px-3 py-2 rounded-xl text-sm font-medium transition ${
-                    isActive
-                      ? "text-white bg-[#A34823] font-semibold"
-                      : "text-[#272624] hover:bg-[#BBB7B0]"
-                  }`}
-                >
-                  {item.label}
-                </Link>
-              );
-            })}
+            <div className="mt-3 pt-3 border-t border-[#99958E]">
+              <h2 className="px-3 pb-1 text-[11px] font-mono uppercase tracking-wider text-[#383431]">More</h2>
+              <ul className="space-y-1">
+                {secondaryItems.map(item => {
+                  const isActive = isNavActive(pathname, item.href);
+                  return (
+                    <li key={item.href}>
+                      <Link
+                        href={item.href}
+                        aria-current={isActive ? "page" : undefined}
+                        className={`flex items-center min-h-11 px-3 rounded-xl text-sm font-medium transition ${
+                          isActive
+                            ? "text-white bg-[#A34823] font-semibold"
+                            : "text-[#272624] hover:bg-[#BBB7B0]"
+                        }`}
+                      >
+                        {item.label}
+                      </Link>
+                    </li>
+                  );
+                })}
+                <li>
+                  <a
+                    href="https://github.com/topics/interview-preparation"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center gap-1 min-h-11 px-3 rounded-xl text-sm font-medium text-[#272624] hover:bg-[#BBB7B0] transition"
+                  >
+                    <span>Resources</span>
+                    <ArrowUpRight className="w-3 h-3 text-[#383431]" aria-hidden="true" />
+                  </a>
+                </li>
+              </ul>
+            </div>
 
             {!user && (
-              <div className="pt-4 border-t border-[#99958E] grid grid-cols-2 gap-2">
+              <div className="mt-3 pt-4 border-t border-[#99958E] grid grid-cols-2 gap-2">
                 <Link
                   href="/login"
-                  className="w-full text-center py-2 rounded-xl text-sm font-medium text-[#272624] bg-[#CFCCC6] border border-[#99958E]"
+                  className="flex items-center justify-center min-h-11 rounded-xl text-sm font-medium text-[#272624] bg-[#CFCCC6] border border-[#99958E]"
                 >
                   Sign In
                 </Link>
                 <Link
                   href="/signup"
-                  className="w-full text-center py-2 rounded-xl text-sm font-semibold text-white bg-[#A34823] hover:bg-[#8A3B1C]"
+                  className="flex items-center justify-center min-h-11 rounded-xl text-sm font-semibold text-white bg-[#A34823] hover:bg-[#8A3B1C]"
                 >
                   Get Started
                 </Link>
               </div>
             )}
-          </div>
+          </nav>
         )}
       </header>
 
