@@ -90,26 +90,26 @@ See `BUGS_AND_FIXES.md`. The two Critical problems are B-01 (the split branches)
 | P-1 | Medium | `SearchModal.tsx` → `@/lib/data` | The Header, rendered on every page, pulls about 140 KB of raw content data into the client bundle | Open |
 | P-2 | Medium | `components/web-dev/*` | Client components import all web-dev question files, about 221 KB raw | Open |
 | P-3 | Low | `dashboard`, `calendar`, `onboarding`, `core-cs` pages | Large monolithic client pages of 22-28 KB each, with no code splitting | Open |
-| P-4 | Low | All private pages | No `loading.tsx`. The list components fetch progress with no loading or error state | Open |
+| P-4 | Low | All private pages | No `loading.tsx`. The list components fetch progress with no loading or error state | Partly fixed: root `loading.tsx`, `error.tsx`, `global-error.tsx` and `not-found.tsx` added. Client pages use `Skeleton` and `StateMessage` for loading and error states. No per-route `loading.tsx` |
 | P-5 | Low | `api/auth/me` | Ran two sequential profile queries | Fixed (parallel) |
 
 ### Accessibility
 
 | # | Severity | Location | Issue | Status |
 |---|---|---|---|---|
-| X-1 | Medium | `InterviewDirectory.tsx:312-375` | `<button>` nested inside `<Link>`, which is invalid interactive nesting | Open |
-| X-2 | Medium | `SearchModal.tsx` | No dialog role, no labels, no Escape handling | Fixed (role, labels, Escape). Focus trap open |
-| X-3 | Medium | Whole app | Zero `focus-visible` styles. Zero `prefers-reduced-motion` handling across about 358 transition and animation uses | Open |
-| X-4 | Medium | 181 buttons, 34 `aria-label`s | Many icon-only buttons are unlabelled | Open |
-| X-5 | Low | `PatternDirectory`, `InterviewDirectory`, `ProjectDirectory` | Search and filter inputs have no label | Open |
-| X-6 | Low | `Header.tsx` user menu | No `aria-expanded` or `aria-haspopup` | Open |
-| X-7 | Low | Add-task modals in `dashboard` and `calendar` | No dialog semantics | Open |
+| X-1 | Medium | `InterviewDirectory.tsx:312-375` | `<button>` nested inside `<Link>`, which is invalid interactive nesting | Fixed |
+| X-2 | Medium | `SearchModal.tsx` | No dialog role, no labels, no Escape handling | Fixed (role, labels, Escape, Tab focus trap, focus restored to the opener on close) |
+| X-3 | Medium | Whole app | Zero `focus-visible` styles. Zero `prefers-reduced-motion` handling across about 358 transition and animation uses | Fixed: global `focus-visible` ring and a `prefers-reduced-motion` block in `globals.css` |
+| X-4 | Medium | 181 buttons, 34 `aria-label`s | Many icon-only buttons are unlabelled | Mostly fixed: labels added on the audited pages (65 `aria-label` attributes now, from 34). Not re-audited exhaustively across all 190 buttons |
+| X-5 | Low | `PatternDirectory`, `InterviewDirectory`, `ProjectDirectory` | Search and filter inputs have no label | Fixed |
+| X-6 | Low | `Header.tsx` user menu | No `aria-expanded` or `aria-haspopup` | Fixed: user menu and notifications button have `aria-expanded`, `aria-haspopup`, `aria-controls`. Escape closes and returns focus to the trigger. The mobile menu toggle has `aria-expanded` |
+| X-7 | Low | Add-task modals in `dashboard` and `calendar` | No dialog semantics | Fixed: shared `ui/Modal.tsx` with `role="dialog"`, focus trap, Escape and focus restore |
 
 ### Visual consistency
 
 | # | Severity | Location | Issue | Status |
 |---|---|---|---|---|
-| V-1 | Medium | dashboard (116), calendar (81), onboarding (80), core-cs (76), settings (64), planner (60), analytics (52), revisions (49), signup (45), login (29), reset (20), forgot (17), `PatternQuestionsList` (30), `InterviewDirectory` (26) | Pages from `vartika` still use the dark navy/slate palette. Counts are palette-class occurrences. On the grey/rust shell, they look like a different product | Open. The Header was restyled |
+| V-1 | Medium | dashboard (116), calendar (81), onboarding (80), core-cs (76), settings (64), planner (60), analytics (52), revisions (49), signup (45), login (29), reset (20), forgot (17), `PatternQuestionsList` (30), `InterviewDirectory` (26) | Pages from `vartika` still use the dark navy/slate palette. Counts are palette-class occurrences. On the grey/rust shell, they look like a different product | Fixed for all listed pages. A grep finds no remaining slate, navy or zinc palette classes in `src` |
 | V-2 | Low | `globals.css` `.light` block | The white/orange "light" theme conflicts with the brand palette and is reachable through the theme toggle in settings | Fixed: `.light` now remaps to a lighter grey/rust variant; toggle kept |
 
 ### Content claims

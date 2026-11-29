@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef, useId } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -34,6 +34,10 @@ export function Header() {
 
   const userDropdownRef = useRef<HTMLDivElement>(null);
   const notifDropdownRef = useRef<HTMLDivElement>(null);
+  const userTriggerRef = useRef<HTMLButtonElement>(null);
+  const notifTriggerRef = useRef<HTMLButtonElement>(null);
+  const userMenuId = useId();
+  const notifMenuId = useId();
 
   // Close dropdowns on outside click
   useEffect(() => {
@@ -57,6 +61,12 @@ export function Header() {
         e.preventDefault();
         setSearchModalOpen(prev => !prev);
       } else if (e.key === "Escape") {
+        const active = document.activeElement;
+        if (userDropdownRef.current?.contains(active)) {
+          userTriggerRef.current?.focus();
+        } else if (notifDropdownRef.current?.contains(active)) {
+          notifTriggerRef.current?.focus();
+        }
         setSearchModalOpen(false);
         setUserDropdownOpen(false);
         setNotifDropdownOpen(false);
@@ -180,9 +190,13 @@ export function Header() {
                 {/* Notifications Dropdown */}
                 <div className="relative" ref={notifDropdownRef}>
                   <button
+                    ref={notifTriggerRef}
                     onClick={() => setNotifDropdownOpen(!notifDropdownOpen)}
                     type="button"
                     aria-label="Notifications"
+                    aria-expanded={notifDropdownOpen}
+                    aria-haspopup="true"
+                    aria-controls={notifMenuId}
                     className="relative p-2 rounded-lg text-[#383431] hover:text-[#272624] hover:bg-[#BBB7B0] transition"
                   >
                     <Bell className="w-4 h-4" />
@@ -192,7 +206,7 @@ export function Header() {
                   </button>
 
                   {notifDropdownOpen && (
-                    <div className="absolute right-0 mt-2 w-80 sm:w-96 rounded-xl border border-[#99958E] bg-[#CFCCC6] shadow-2xl p-4 z-50 animate-in fade-in-50 zoom-in-95">
+                    <div id={notifMenuId} className="absolute right-0 mt-2 w-80 sm:w-96 rounded-xl border border-[#99958E] bg-[#CFCCC6] shadow-2xl p-4 z-50 animate-in fade-in-50 zoom-in-95">
                       <div className="flex items-center justify-between pb-3 border-b border-[#99958E]">
                         <span className="text-sm font-semibold text-[#272624]">Notifications</span>
                         {unreadCount > 0 && (
@@ -234,8 +248,13 @@ export function Header() {
                 {/* User Menu Dropdown */}
                 <div className="relative" ref={userDropdownRef}>
                   <button
+                    ref={userTriggerRef}
                     onClick={() => setUserDropdownOpen(!userDropdownOpen)}
                     type="button"
+                    aria-label="Account menu"
+                    aria-expanded={userDropdownOpen}
+                    aria-haspopup="true"
+                    aria-controls={userMenuId}
                     className="flex items-center gap-2 p-1 pl-2 pr-2.5 rounded-lg border border-[#99958E] bg-[#CFCCC6] hover:border-[#272624]/40 transition"
                   >
                     <div className="w-6 h-6 rounded-full bg-[#A34823] flex items-center justify-center text-xs font-bold text-white uppercase">
@@ -247,7 +266,7 @@ export function Header() {
                   </button>
 
                   {userDropdownOpen && (
-                    <div className="absolute right-0 mt-2 w-56 rounded-xl border border-[#99958E] bg-[#CFCCC6] shadow-2xl p-2 z-50 animate-in fade-in-50 zoom-in-95">
+                    <div id={userMenuId} className="absolute right-0 mt-2 w-56 rounded-xl border border-[#99958E] bg-[#CFCCC6] shadow-2xl p-2 z-50 animate-in fade-in-50 zoom-in-95">
                       <div className="px-3 py-2 border-b border-[#99958E] mb-1">
                         <div className="text-xs font-semibold text-[#272624] truncate">{user.name}</div>
                         <div className="text-[11px] text-[#383431] truncate">{user.email}</div>
@@ -318,6 +337,7 @@ export function Header() {
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
               type="button"
               aria-label="Toggle navigation menu"
+              aria-expanded={mobileMenuOpen}
               className="xl:hidden p-2 rounded-lg text-[#272624] hover:bg-[#BBB7B0] transition"
             >
               {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}

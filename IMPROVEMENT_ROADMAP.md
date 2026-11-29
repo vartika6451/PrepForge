@@ -48,6 +48,8 @@ The phases below are ordered by dependency and risk. Each one should land as its
 
 ## Phase 3: Design system and UI consistency
 
+Status: items 2, 3 and 4 are done. Item 1 is partly done (Modal, Skeleton and StateMessage exist; Button, Card, Input, Badge are not extracted). Items 5 and 6 are not started. `queueMicrotask` still remains in onboarding, `InteractiveConsole`, `AuthContext` and web-dev progress.
+
 1. Extract design tokens. They already exist in `globals.css` `@theme`. Build a small set of primitives on them: Button, Card, Input, Dialog with focus trap, Badge, EmptyState, Skeleton.
 2. Restyle the `vartika` pages to the grey/rust palette, page by page, without changing behaviour: auth pages, dashboard, calendar, planner, settings, onboarding, analytics, revisions, core-cs. Remove the white/orange `.light` theme (V-2).
 3. Accessibility pass:
