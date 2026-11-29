@@ -337,13 +337,13 @@ export function VSCodeCodeBlock({
 
   // Split lines and tokenize
   const lines = (code || "").replace(/\r\n/g, "\n").split("\n");
+  const tokenizedLines: Token[][] = [];
   let tokenizerState = { inBlockComment: false, inTemplateString: false };
-
-  const tokenizedLines = lines.map((line) => {
+  for (const line of lines) {
     const result = tokenizeLine(line, meta.lang, tokenizerState);
     tokenizerState = result.nextState;
-    return result.tokens;
-  });
+    tokenizedLines.push(result.tokens);
+  }
 
   return (
     <div

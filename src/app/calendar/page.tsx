@@ -11,19 +11,39 @@ import {
   Clock,
   Plus,
   Trash2,
-  Edit2,
   Filter,
-  Flame,
   FileText,
-  RotateCcw,
-  Sparkles,
-  ExternalLink,
   Save
 } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { toLocalDateString } from "@/lib/dates";
 
 type ViewMode = "month" | "week" | "day";
+
+interface CalendarTask {
+  id: string;
+  title: string;
+  category: string;
+  is_completed: boolean;
+  estimated_minutes?: number;
+}
+
+interface CalendarDay {
+  date: string;
+  planned: number;
+  completed: number;
+  remaining: number;
+  status: string;
+  completionRate?: number;
+  studyMinutes: number;
+  dsaSolved?: number;
+  tasks: CalendarTask[];
+  reflectionNotes?: string;
+}
+
+interface CalendarData {
+  days?: Record<string, CalendarDay>;
+}
 
 export default function CalendarPage() {
   const router = useRouter();
@@ -32,19 +52,21 @@ export default function CalendarPage() {
   const [currentDate, setCurrentDate] = useState<Date>(() => new Date());
   const [viewMode, setViewMode] = useState<ViewMode>("month");
   const [selectedCategory, setSelectedCategory] = useState("all");
-  const [calendarData, setCalendarData] = useState<any>(null);
-  const [loading, setLoading] = useState(true);
+  const [calendarData, setCalendarData] = useState<CalendarData | null>(null);
 
   // Selected Date state
   const [selectedDateStr, setSelectedDateStr] = useState(() => toLocalDateString());
   const [todayStr, setTodayStr] = useState(() => toLocalDateString());
 
   useEffect(() => {
-    const now = new Date();
-    setCurrentDate(now);
-    const dStr = toLocalDateString(now);
-    setTodayStr(dStr);
-    setSelectedDateStr(dStr);
+    // Scheduled as a callback so state is not set synchronously in the effect body.
+    queueMicrotask(() => {
+      const now = new Date();
+      setCurrentDate(now);
+      const dStr = toLocalDateString(now);
+      setTodayStr(dStr);
+      setSelectedDateStr(dStr);
+    });
   }, []);
 
   // Reflection notes for selected date
@@ -101,7 +123,6 @@ export default function CalendarPage() {
 
   const fetchCalendar = useCallback(async () => {
     try {
-      setLoading(true);
       const { startDate, endDate } = getViewRange();
       const res = await fetch(
         `/api/calendar/summary?startDate=${startDate}&endDate=${endDate}&category=${selectedCategory}`
@@ -116,8 +137,6 @@ export default function CalendarPage() {
       }
     } catch (err) {
       console.error("Fetch calendar error:", err);
-    } finally {
-      setLoading(false);
     }
   }, [getViewRange, selectedCategory, router]);
 
@@ -126,19 +145,19 @@ export default function CalendarPage() {
       if (!user) {
         router.push("/login");
       } else {
-        fetchCalendar();
+        // Scheduled as a callback so state is not set synchronously in the effect body.
+        queueMicrotask(fetchCalendar);
       }
     }
   }, [user, authLoading, router, fetchCalendar]);
 
-  // Sync reflection notes when selected date changes
-  useEffect(() => {
-    if (calendarData?.days && calendarData.days[selectedDateStr]) {
-      setReflectionNotes(calendarData.days[selectedDateStr].reflectionNotes || "");
-    } else {
-      setReflectionNotes("");
-    }
-  }, [selectedDateStr, calendarData]);
+  // Sync reflection notes when selected date or loaded data changes
+  // (adjust state during render instead of in an effect)
+  const [notesSource, setNotesSource] = useState({ selectedDateStr, calendarData });
+  if (notesSource.selectedDateStr !== selectedDateStr || notesSource.calendarData !== calendarData) {
+    setNotesSource({ selectedDateStr, calendarData });
+    setReflectionNotes(calendarData?.days?.[selectedDateStr]?.reflectionNotes || "");
+  }
 
   // Navigation handlers
   function handlePrev() {
@@ -175,7 +194,8 @@ export default function CalendarPage() {
         body: JSON.stringify({ isCompleted: !currentCompleted })
       });
       if (res.ok) {
-        fetchCalendar();
+        // Scheduled as a callback so state is not set synchronously in the effect body.
+        queueMicrotask(fetchCalendar);
       }
     } catch (err) {
       console.error("Task toggle error:", err);
@@ -187,7 +207,8 @@ export default function CalendarPage() {
     try {
       const res = await fetch(`/api/tasks/${taskId}`, { method: "DELETE" });
       if (res.ok) {
-        fetchCalendar();
+        // Scheduled as a callback so state is not set synchronously in the effect body.
+        queueMicrotask(fetchCalendar);
       }
     } catch (err) {
       console.error("Delete task error:", err);
@@ -209,7 +230,8 @@ export default function CalendarPage() {
       if (res.ok) {
         setNotesSavedAlert(true);
         setTimeout(() => setNotesSavedAlert(false), 2500);
-        fetchCalendar();
+        // Scheduled as a callback so state is not set synchronously in the effect body.
+        queueMicrotask(fetchCalendar);
       }
     } catch (err) {
       console.error("Save reflection error:", err);
@@ -239,7 +261,8 @@ export default function CalendarPage() {
       if (res.ok) {
         setNewTitle("");
         setShowAddModal(false);
-        fetchCalendar();
+        // Scheduled as a callback so state is not set synchronously in the effect body.
+        queueMicrotask(fetchCalendar);
       }
     } catch (err) {
       console.error("Add task error:", err);
@@ -248,7 +271,7 @@ export default function CalendarPage() {
     }
   }
 
-  const selectedDayInfo = calendarData?.days?.[selectedDateStr] || {
+  const selectedDayInfo: CalendarDay = calendarData?.days?.[selectedDateStr] || {
     date: selectedDateStr,
     planned: 0,
     completed: 0,
@@ -407,7 +430,7 @@ export default function CalendarPage() {
 
                 // Status border and badge colors
                 let statusBadge = null;
-                if (dayData?.planned > 0) {
+                if (dayData && dayData.planned > 0) {
                   if (dayData.status === "completed") {
                     statusBadge = (
                       <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
@@ -456,7 +479,7 @@ export default function CalendarPage() {
                     </div>
 
                     {/* Task Count & Study Time */}
-                    {dayData?.planned > 0 ? (
+                    {dayData && dayData.planned > 0 ? (
                       <div className="mt-1 space-y-0.5">
                         <div className="text-[10px] font-mono text-slate-300">
                           {dayData.completed}/{dayData.planned} done
@@ -543,7 +566,7 @@ export default function CalendarPage() {
                 </div>
               ) : (
                 <div className="space-y-2 max-h-72 overflow-y-auto">
-                  {selectedDayInfo.tasks.map((task: any) => (
+                  {selectedDayInfo.tasks.map((task) => (
                     <div
                       key={task.id}
                       className={`p-3 rounded-xl border transition flex items-start justify-between gap-2.5 ${

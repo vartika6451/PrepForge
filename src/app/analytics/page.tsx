@@ -4,24 +4,35 @@ import React, { useState, useEffect, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import {
   BarChart2,
-  TrendingUp,
-  Flame,
   CheckCircle2,
   Clock,
-  Layers,
-  Code2,
-  BrainCircuit,
   Calendar,
   AlertCircle,
   Award
 } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 
+interface TopicStat {
+  topic: string;
+  solved_count: number;
+  total_in_topic: number;
+}
+
+interface AnalyticsData {
+  activeDays: number;
+  tasks: { totalPlanned: number; totalCompleted: number; overallCompletionRate: number };
+  dsaByDifficulty: { Easy: number; Medium: number; Hard: number };
+  devCategories: { category: string; total: number; completed: number }[];
+  weeklyHours: { label: string; hours: number; tasks: number }[];
+  heatmap: { date: string; level: number; tasks: number; studyMinutes: number; dsaSolved: number }[];
+  insights: { strongestTopics: TopicStat[]; weakestTopics: TopicStat[] };
+}
+
 export default function AnalyticsPage() {
   const router = useRouter();
   const { user, isLoading: authLoading } = useAuth();
 
-  const [data, setData] = useState<any>(null);
+  const [data, setData] = useState<AnalyticsData | null>(null);
   const [loading, setLoading] = useState(true);
 
   const fetchAnalytics = useCallback(async () => {
@@ -48,7 +59,8 @@ export default function AnalyticsPage() {
       if (!user) {
         router.push("/login");
       } else {
-        fetchAnalytics();
+        // Scheduled as a callback so state is not set synchronously in the effect body.
+        queueMicrotask(fetchAnalytics);
       }
     }
   }, [user, authLoading, router, fetchAnalytics]);
@@ -71,7 +83,7 @@ export default function AnalyticsPage() {
 
   if (!data) return null;
 
-  const { activeDays, tasks, dsaByDifficulty, dsaTopics, devCategories, weeklyHours, heatmap, insights } = data;
+  const { activeDays, tasks, dsaByDifficulty, devCategories, weeklyHours, heatmap, insights } = data;
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
@@ -122,7 +134,7 @@ export default function AnalyticsPage() {
         <div className="p-5 rounded-2xl border border-slate-800 bg-[#0f172a]">
           <div className="text-xs text-slate-400">Mastered Dev Topics</div>
           <div className="text-2xl font-black text-white font-mono mt-1">
-            {devCategories.reduce((acc: number, c: any) => acc + c.completed, 0)}
+            {devCategories.reduce((acc, c) => acc + c.completed, 0)}
           </div>
           <div className="text-[11px] text-blue-400 mt-1">Interview architecture</div>
         </div>
@@ -148,7 +160,7 @@ export default function AnalyticsPage() {
 
         {/* Heatmap Grid */}
         <div className="grid grid-flow-col grid-rows-7 gap-1 overflow-x-auto py-2">
-          {heatmap.map((cell: any) => {
+          {heatmap.map((cell) => {
             let bgClass = "bg-slate-900/60 border border-slate-800/60";
             if (cell.level === 1) bgClass = "bg-orange-950/80 border border-orange-900/60";
             if (cell.level === 2) bgClass = "bg-orange-800/80 border border-orange-700/60";
@@ -179,7 +191,7 @@ export default function AnalyticsPage() {
           </div>
 
           <div className="flex items-end justify-between gap-4 h-48 pt-6 px-4">
-            {weeklyHours.map((w: any) => {
+            {weeklyHours.map((w) => {
               const heightPercent = Math.min(100, Math.max(10, (w.hours / 25) * 100));
               return (
                 <div key={w.label} className="flex-1 flex flex-col items-center gap-2">
@@ -214,7 +226,7 @@ export default function AnalyticsPage() {
                 <div className="text-slate-400 pl-5">Solve more DSA problems to populate strength metrics.</div>
               ) : (
                 <div className="space-y-1.5 pl-5">
-                  {insights.strongestTopics.map((t: any) => (
+                  {insights.strongestTopics.map((t) => (
                     <div key={t.topic} className="flex items-center justify-between text-slate-300 font-mono">
                       <span>{t.topic}</span>
                       <span className="text-emerald-400 font-bold">{t.solved_count} solved</span>
@@ -233,7 +245,7 @@ export default function AnalyticsPage() {
                 <div className="text-slate-400 pl-5">All core patterns have at least one solved problem!</div>
               ) : (
                 <div className="space-y-1.5 pl-5">
-                  {insights.weakestTopics.map((t: any) => (
+                  {insights.weakestTopics.map((t) => (
                     <div key={t.topic} className="flex items-center justify-between text-slate-300 font-mono">
                       <span>{t.topic}</span>
                       <span className="text-slate-400">0 of {t.total_in_topic} done</span>

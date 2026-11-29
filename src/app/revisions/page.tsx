@@ -6,18 +6,40 @@ import { useRouter } from "next/navigation";
 import {
   RotateCcw,
   Bookmark,
-  Calendar,
   CheckCircle2,
-  Clock,
   ExternalLink,
-  ChevronRight,
-  Filter,
-  Check,
-  Sparkles,
-  BookOpen
+  Check
 } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { toLocalDateString } from "@/lib/dates";
+
+interface RevisionItem {
+  id: string;
+  is_completed: boolean;
+  scheduled_date: string;
+  question_title: string;
+  question_type?: string;
+  question_difficulty?: string;
+  question_url?: string;
+  repetition_number?: number;
+  notes?: string;
+}
+
+interface BookmarkItem {
+  bookmark_id?: string;
+  id: string;
+  title: string;
+  type?: string;
+  category?: string;
+  user_status?: string;
+  external_url?: string;
+}
+
+interface RevisionCounts {
+  overdue_count?: number;
+  upcoming_count?: number;
+  completed_count?: number;
+}
 
 export default function RevisionsPage() {
   const router = useRouter();
@@ -25,14 +47,12 @@ export default function RevisionsPage() {
 
   const [activeTab, setActiveTab] = useState<"revisions" | "bookmarks">("revisions");
   const [filter, setFilter] = useState("all"); // all, upcoming, overdue, completed
-  const [revisions, setRevisions] = useState<any[]>([]);
-  const [bookmarks, setBookmarks] = useState<any[]>([]);
-  const [counts, setCounts] = useState<any>({ overdue_count: 0, upcoming_count: 0, completed_count: 0 });
-  const [loading, setLoading] = useState(true);
+  const [revisions, setRevisions] = useState<RevisionItem[]>([]);
+  const [bookmarks, setBookmarks] = useState<BookmarkItem[]>([]);
+  const [counts, setCounts] = useState<RevisionCounts>({ overdue_count: 0, upcoming_count: 0, completed_count: 0 });
 
   const fetchRevisions = useCallback(async () => {
     try {
-      setLoading(true);
       const res = await fetch(`/api/revisions?filter=${filter}`);
       if (res.status === 401) {
         router.push("/login");
@@ -45,14 +65,11 @@ export default function RevisionsPage() {
       }
     } catch (err) {
       console.error(err);
-    } finally {
-      setLoading(false);
     }
   }, [filter, router]);
 
   const fetchBookmarks = useCallback(async () => {
     try {
-      setLoading(true);
       const res = await fetch("/api/bookmarks");
       if (res.ok) {
         const json = await res.json();
@@ -60,8 +77,6 @@ export default function RevisionsPage() {
       }
     } catch (err) {
       console.error(err);
-    } finally {
-      setLoading(false);
     }
   }, []);
 
@@ -70,11 +85,11 @@ export default function RevisionsPage() {
       if (!user) {
         router.push("/login");
       } else {
-        if (activeTab === "revisions") fetchRevisions();
-        else fetchBookmarks();
+        // Scheduled as a callback so state is not set synchronously in the effect body.
+        queueMicrotask(activeTab === "revisions" ? fetchRevisions : fetchBookmarks);
       }
     }
-  }, [user, authLoading, activeTab, fetchRevisions, fetchBookmarks]);
+  }, [user, authLoading, router, activeTab, fetchRevisions, fetchBookmarks]);
 
   async function handleCompleteRevision(id: string) {
     try {

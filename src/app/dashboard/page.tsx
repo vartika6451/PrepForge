@@ -12,24 +12,56 @@ import {
   Sparkles,
   TrendingUp,
   Plus,
-  ArrowRight,
   BookOpen,
   Code2,
   BrainCircuit,
-  Database,
   ExternalLink,
   ChevronRight,
-  RotateCcw,
-  AlertCircle
+  RotateCcw
 } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { toLocalDateString } from "@/lib/dates";
 
+interface DashboardTask {
+  id: string;
+  title: string;
+  description?: string;
+  category: string;
+  is_completed: boolean;
+  estimated_minutes?: number;
+  question_difficulty?: string;
+  question_url?: string;
+  question_platform?: string;
+}
+
+interface DashboardData {
+  user: { name: string };
+  profile: { target_role?: string; daily_study_hours?: number };
+  today: {
+    displayDate: string;
+    tasks: DashboardTask[];
+    completedCount: number;
+    totalCount: number;
+  };
+  stats: {
+    completionPercentage: number;
+    totalTasks: number;
+    completedTasks: number;
+    currentStreak: number;
+    longestStreak: number;
+    totalStudyMinutes: number;
+    dsa: { solved: number; easy: number; medium: number; hard: number };
+  };
+  weeklyChartData: { date: string; day: string; tasks: number }[];
+  upcomingRevisions: { id: string; title: string; scheduled_date: string; type: string }[];
+  daysUntilInterview: number | null;
+}
+
 export default function DashboardPage() {
   const router = useRouter();
-  const { user, profile, isLoading: authLoading } = useAuth();
+  const { user, isLoading: authLoading } = useAuth();
 
-  const [data, setData] = useState<any>(null);
+  const [data, setData] = useState<DashboardData | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [taskUpdating, setTaskUpdating] = useState<string | null>(null);
@@ -54,8 +86,8 @@ export default function DashboardPage() {
       }
       const json = await res.json();
       setData(json);
-    } catch (err: any) {
-      setError(err.message || "An error occurred");
+    } catch (err) {
+      setError((err instanceof Error && err.message) || "An error occurred");
     } finally {
       setLoading(false);
     }
@@ -68,7 +100,8 @@ export default function DashboardPage() {
       } else if (!user.onboardingCompleted) {
         router.push("/onboarding");
       } else {
-        fetchDashboard();
+        // Scheduled as a callback so state is not set synchronously in the effect body.
+        queueMicrotask(fetchDashboard);
       }
     }
   }, [user, authLoading, router, fetchDashboard]);
@@ -321,7 +354,7 @@ export default function DashboardPage() {
               </div>
             ) : (
               <div className="space-y-2.5">
-                {today.tasks.map((task: any) => (
+                {today.tasks.map((task) => (
                   <div
                     key={task.id}
                     className={`p-3.5 rounded-xl border transition flex items-start gap-3 ${
@@ -471,7 +504,7 @@ export default function DashboardPage() {
             </div>
 
             <div className="flex items-end justify-between gap-2 h-44 pt-6 px-1">
-              {weeklyChartData.map((d: any) => {
+              {weeklyChartData.map((d) => {
                 const heightPercent = Math.min(100, Math.max(12, (d.tasks / 5) * 100));
                 return (
                   <div key={d.date} className="flex-1 flex flex-col items-center gap-2 group">
@@ -512,7 +545,7 @@ export default function DashboardPage() {
               </div>
             ) : (
               <div className="space-y-2">
-                {upcomingRevisions.map((rev: any) => (
+                {upcomingRevisions.map((rev) => (
                   <Link
                     key={rev.id}
                     href="/revisions"

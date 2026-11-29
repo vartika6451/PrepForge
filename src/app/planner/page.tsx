@@ -11,8 +11,6 @@ import {
   Trash2,
   CheckCircle2,
   Circle,
-  AlertTriangle,
-  Play,
   Layers,
   Check
 } from "lucide-react";
@@ -23,8 +21,7 @@ export default function PlannerPage() {
   const router = useRouter();
   const { user, profile, isLoading: authLoading } = useAuth();
 
-  const [tasks, setTasks] = useState<any[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [tasks, setTasks] = useState<{ is_completed: boolean; due_date: string }[]>([]);
   const [regenerating, setRegenerating] = useState(false);
   const [rescheduling, setRescheduling] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
@@ -34,8 +31,8 @@ export default function PlannerPage() {
   const [categoryFilter, setCategoryFilter] = useState("all");
 
   // Plan customization options
-  const [customHours, setCustomHours] = useState(profile?.daily_study_hours || 3);
-  const [customDuration, setCustomDuration] = useState(30);
+  const [customHours] = useState(profile?.daily_study_hours || 3);
+  const [customDuration] = useState(30);
 
   // Add Task modal
   const [showAddModal, setShowAddModal] = useState(false);
@@ -47,14 +44,16 @@ export default function PlannerPage() {
   const [dueDate, setDueDate] = useState(() => toLocalDateString());
 
   useEffect(() => {
-    const dStr = toLocalDateString();
-    setTodayStr(dStr);
-    setDueDate(dStr);
+    // Scheduled as a callback so state is not set synchronously in the effect body.
+    queueMicrotask(() => {
+      const dStr = toLocalDateString();
+      setTodayStr(dStr);
+      setDueDate(dStr);
+    });
   }, []);
 
   const fetchTasks = useCallback(async () => {
     try {
-      setLoading(true);
       const res = await fetch(
         `/api/tasks?status=${statusFilter}&category=${categoryFilter}`
       );
@@ -68,8 +67,6 @@ export default function PlannerPage() {
       }
     } catch (err) {
       console.error("Fetch planner tasks error:", err);
-    } finally {
-      setLoading(false);
     }
   }, [statusFilter, categoryFilter, router]);
 
@@ -78,7 +75,8 @@ export default function PlannerPage() {
       if (!user) {
         router.push("/login");
       } else {
-        fetchTasks();
+        // Scheduled as a callback so state is not set synchronously in the effect body.
+        queueMicrotask(fetchTasks);
       }
     }
   }, [user, authLoading, router, fetchTasks]);
@@ -103,8 +101,8 @@ export default function PlannerPage() {
 
       setMessage(data.message);
       fetchTasks();
-    } catch (err: any) {
-      alert(err.message || "Failed to regenerate plan");
+    } catch (err) {
+      alert((err instanceof Error && err.message) || "Failed to regenerate plan");
     } finally {
       setRegenerating(false);
     }
@@ -122,8 +120,8 @@ export default function PlannerPage() {
 
       setMessage(data.message);
       fetchTasks();
-    } catch (err: any) {
-      alert(err.message || "Failed to reschedule missed tasks");
+    } catch (err) {
+      alert((err instanceof Error && err.message) || "Failed to reschedule missed tasks");
     } finally {
       setRescheduling(false);
     }

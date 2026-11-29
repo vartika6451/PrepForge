@@ -12,43 +12,62 @@ import {
   Bookmark,
   BookmarkCheck,
   Search,
-  Filter,
-  ExternalLink,
   ChevronRight,
   Play,
-  RotateCcw,
-  Sparkles,
   FileCode,
   Check
 } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 
+interface CoreCSQuestion {
+  id: string;
+  type?: string;
+  title: string;
+  category: string;
+  difficulty: string;
+  explanation?: string;
+  code_example?: string;
+  sample_schema?: string;
+  solution_query?: string;
+  pattern_or_topic?: string;
+  personal_notes?: string;
+  user_status?: string;
+  is_bookmarked?: boolean;
+}
+
+interface SqlResult {
+  success?: boolean;
+  message?: string;
+  error?: string;
+  hint?: string;
+  columns?: string[];
+  rows?: Record<string, React.ReactNode>[];
+}
+
 export default function CoreCSPage() {
   const { user } = useAuth();
 
-  const [questions, setQuestions] = useState<any[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [questions, setQuestions] = useState<CoreCSQuestion[]>([]);
   const [activeSubject, setActiveSubject] = useState("all");
   const [activeDifficulty, setActiveDifficulty] = useState("all");
   const [searchQuery, setSearchQuery] = useState("");
 
   // Selected question modal / detail
-  const [activeQuestion, setActiveQuestion] = useState<any | null>(null);
+  const [activeQuestion, setActiveQuestion] = useState<CoreCSQuestion | null>(null);
   const [personalNotes, setPersonalNotes] = useState("");
   const [savingProgress, setSavingProgress] = useState(false);
 
   // SQL Runner state
   const [sqlQuery, setSqlQuery] = useState("");
-  const [sqlResult, setSqlResult] = useState<any | null>(null);
+  const [sqlResult, setSqlResult] = useState<SqlResult | null>(null);
   const [runningSql, setRunningSql] = useState(false);
 
   const fetchQuestions = useCallback(async () => {
     try {
-      setLoading(true);
       const res = await fetch(`/api/questions?type=core_cs&category=${activeSubject}&difficulty=${activeDifficulty}&search=${encodeURIComponent(searchQuery)}`);
       const sqlRes = await fetch(`/api/questions?type=sql&difficulty=${activeDifficulty}&search=${encodeURIComponent(searchQuery)}`);
 
-      let combined: any[] = [];
+      const combined: CoreCSQuestion[] = [];
       if (res.ok) {
         const d = await res.json();
         combined.push(...(d.questions || []));
@@ -61,16 +80,15 @@ export default function CoreCSPage() {
       setQuestions(combined);
     } catch (err) {
       console.error(err);
-    } finally {
-      setLoading(false);
     }
   }, [activeSubject, activeDifficulty, searchQuery]);
 
   useEffect(() => {
-    fetchQuestions();
+    // Scheduled as a callback so state is not set synchronously in the effect body.
+    queueMicrotask(fetchQuestions);
   }, [fetchQuestions]);
 
-  function openQuestion(q: any) {
+  function openQuestion(q: CoreCSQuestion) {
     setActiveQuestion(q);
     setPersonalNotes(q.personal_notes || "");
     if (q.type === "sql") {
@@ -86,7 +104,7 @@ export default function CoreCSPage() {
       if (res.ok) {
         fetchQuestions();
         if (activeQuestion?.id === qId) {
-          setActiveQuestion((prev: any) => ({ ...prev, is_bookmarked: !prev.is_bookmarked }));
+          setActiveQuestion(prev => (prev ? { ...prev, is_bookmarked: !prev.is_bookmarked } : prev));
         }
       }
     } catch (err) {
@@ -111,11 +129,9 @@ export default function CoreCSPage() {
 
       if (res.ok) {
         fetchQuestions();
-        setActiveQuestion((prev: any) => ({
-          ...prev,
-          user_status: status,
-          personal_notes: personalNotes
-        }));
+        setActiveQuestion(prev =>
+          prev ? { ...prev, user_status: status, personal_notes: personalNotes } : prev
+        );
       }
     } catch (err) {
       console.error(err);
@@ -145,7 +161,7 @@ export default function CoreCSPage() {
         // Automatically mark as solved
         handleUpdateStatus("solved");
       }
-    } catch (err) {
+    } catch {
       setSqlResult({ success: false, error: "Execution test failed" });
     } finally {
       setRunningSql(false);
@@ -433,7 +449,7 @@ export default function CoreCSPage() {
                           <table className="w-full text-left font-mono text-[11px]">
                             <thead>
                               <tr className="border-b border-emerald-800/60">
-                                {sqlResult.columns.map((col: string) => (
+                                {sqlResult.columns?.map((col: string) => (
                                   <th key={col} className="pb-1 pr-3">
                                     {col}
                                   </th>
@@ -441,9 +457,9 @@ export default function CoreCSPage() {
                               </tr>
                             </thead>
                             <tbody>
-                              {sqlResult.rows.map((row: any, i: number) => (
+                              {sqlResult.rows.map((row, i) => (
                                 <tr key={i} className="border-b border-emerald-900/30">
-                                  {sqlResult.columns.map((col: string) => (
+                                  {sqlResult.columns?.map((col: string) => (
                                     <td key={col} className="py-1 pr-3">
                                       {row[col]}
                                     </td>

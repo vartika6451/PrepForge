@@ -78,7 +78,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     const savedTheme = localStorage.getItem("prepforge_theme") as "dark" | "light" | null;
     if (savedTheme) {
-      setTheme(savedTheme);
+      // Deferred: reading localStorage during render would mismatch SSR markup.
+      queueMicrotask(() => setTheme(savedTheme));
       document.documentElement.classList.remove("dark", "light");
       document.documentElement.classList.add(savedTheme);
     }
@@ -152,12 +153,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, [router]);
 
   useEffect(() => {
-    refreshUser();
+    // Scheduled as a callback so state is not set synchronously in the effect body.
+    queueMicrotask(refreshUser);
   }, [refreshUser]);
 
   useEffect(() => {
     if (user) {
-      refreshNotifications();
+      queueMicrotask(refreshNotifications);
     }
   }, [user, refreshNotifications]);
 

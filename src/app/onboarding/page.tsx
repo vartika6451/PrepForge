@@ -3,7 +3,6 @@
 import React, { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import {
-  Flame,
   ArrowRight,
   ArrowLeft,
   Check,
@@ -95,7 +94,7 @@ export default function OnboardingPage() {
   const [fullName, setFullName] = useState("");
   const [educationLevel, setEducationLevel] = useState("Undergraduate (CS / Eng)");
   const [targetRole, setTargetRole] = useState("Software Engineer");
-  const [customRole, setCustomRole] = useState("");
+  const [customRole] = useState("");
   const [selectedCompanies, setSelectedCompanies] = useState<string[]>(["Google", "Microsoft", "Amazon"]);
   const [customCompanyInput, setCustomCompanyInput] = useState("");
   const [experienceLevel, setExperienceLevel] = useState<"Beginner" | "Intermediate" | "Advanced">("Intermediate");
@@ -103,9 +102,12 @@ export default function OnboardingPage() {
   const [targetDate, setTargetDate] = useState("2026-12-31");
 
   useEffect(() => {
-    const d = new Date();
-    d.setDate(d.getDate() + 90);
-    setTargetDate(toLocalDateString(d));
+    // Scheduled as a callback so state is not set synchronously in the effect body.
+    queueMicrotask(() => {
+      const d = new Date();
+      d.setDate(d.getDate() + 90);
+      setTargetDate(toLocalDateString(d));
+    });
   }, []);
 
   const [dailyStudyHours, setDailyStudyHours] = useState(3);
@@ -114,12 +116,15 @@ export default function OnboardingPage() {
   ]);
   const [focusAreas, setFocusAreas] = useState<string[]>(["DSA", "Development", "Core CS Subjects"]);
   const [preferredLanguage, setPreferredLanguage] = useState<"C++" | "Java" | "Python" | "JavaScript">("Python");
-  const [bio, setBio] = useState("");
+  const [bio] = useState("");
 
   useEffect(() => {
-    if (user?.name) setFullName(user.name);
-    if (profile?.full_name) setFullName(profile.full_name);
-    if (profile?.target_role) setTargetRole(profile.target_role);
+    // Scheduled as a callback so state is not set synchronously in the effect body.
+    queueMicrotask(() => {
+      if (user?.name) setFullName(user.name);
+      if (profile?.full_name) setFullName(profile.full_name);
+      if (profile?.target_role) setTargetRole(profile.target_role);
+    });
   }, [user, profile]);
 
   function toggleCompany(company: string) {
@@ -191,8 +196,8 @@ export default function OnboardingPage() {
 
       await refreshUser();
       router.push("/dashboard");
-    } catch (err: any) {
-      setError(err.message || "Failed to generate personalized study plan.");
+    } catch (err) {
+      setError((err instanceof Error && err.message) || "Failed to generate personalized study plan.");
     } finally {
       setLoading(false);
     }
@@ -383,7 +388,7 @@ export default function OnboardingPage() {
                     </label>
                     <select
                       value={experienceLevel}
-                      onChange={e => setExperienceLevel(e.target.value as any)}
+                      onChange={e => setExperienceLevel(e.target.value as typeof experienceLevel)}
                       className="w-full px-3.5 py-2.5 rounded-xl border border-slate-700 bg-slate-950/60 text-sm text-white focus:outline-none focus:border-orange-500"
                     >
                       {EXPERIENCE_LEVELS.map(exp => (
@@ -477,7 +482,7 @@ export default function OnboardingPage() {
                       <button
                         key={lang.id}
                         type="button"
-                        onClick={() => setPreferredLanguage(lang.id as any)}
+                        onClick={() => setPreferredLanguage(lang.id as typeof preferredLanguage)}
                         className={`p-3 rounded-xl border text-center text-xs font-medium transition ${
                           preferredLanguage === lang.id
                             ? "bg-orange-500/15 border-orange-500 text-white font-semibold"

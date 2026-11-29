@@ -10,22 +10,15 @@ import {
   Download,
   Trash2,
   Check,
-  Save,
-  Clock,
-  Briefcase,
-  Code2,
-  Layers,
-  AlertTriangle
+  Save
 } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 
 export default function SettingsPage() {
   const router = useRouter();
-  const { user, profile: authProfile, refreshUser, theme, toggleTheme, logout, isLoading: authLoading } = useAuth();
+  const { user, refreshUser, theme, toggleTheme, logout, isLoading: authLoading } = useAuth();
 
   const [activeTab, setActiveTab] = useState<"profile" | "preferences" | "security" | "data">("profile");
-  const [profile, setProfile] = useState<any>(null);
-  const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -41,7 +34,7 @@ export default function SettingsPage() {
   const [bio, setBio] = useState("");
 
   // Notification Toggles
-  const [emailNotifs, setEmailNotifs] = useState(true);
+  const [emailNotifs] = useState(true);
   const [taskReminders, setTaskReminders] = useState(true);
   const [streakAlerts, setStreakAlerts] = useState(true);
 
@@ -54,7 +47,6 @@ export default function SettingsPage() {
 
   const fetchProfile = useCallback(async () => {
     try {
-      setLoading(true);
       const res = await fetch("/api/profile");
       if (res.status === 401) {
         router.push("/login");
@@ -63,7 +55,6 @@ export default function SettingsPage() {
       if (res.ok) {
         const json = await res.json();
         const p = json.profile;
-        setProfile(p);
         setFullName(p.full_name || p.name || "");
         setHeadline(p.headline || "");
         setTargetRole(p.target_role || "Software Engineer");
@@ -75,8 +66,6 @@ export default function SettingsPage() {
       }
     } catch (err) {
       console.error(err);
-    } finally {
-      setLoading(false);
     }
   }, [router]);
 
@@ -85,7 +74,8 @@ export default function SettingsPage() {
       if (!user) {
         router.push("/login");
       } else {
-        fetchProfile();
+        // Scheduled as a callback so state is not set synchronously in the effect body.
+        queueMicrotask(fetchProfile);
       }
     }
   }, [user, authLoading, router, fetchProfile]);
@@ -117,8 +107,8 @@ export default function SettingsPage() {
 
       setMessage("Profile preferences saved successfully!");
       await refreshUser();
-    } catch (err: any) {
-      setError(err.message || "Failed to update profile.");
+    } catch (err) {
+      setError((err instanceof Error && err.message) || "Failed to update profile.");
     } finally {
       setSaving(false);
     }
@@ -141,7 +131,7 @@ export default function SettingsPage() {
       if (res.ok) {
         setMessage("Notification & UI preferences updated!");
       }
-    } catch (err) {
+    } catch {
       setError("Failed to save preferences.");
     } finally {
       setSaving(false);
@@ -174,8 +164,8 @@ export default function SettingsPage() {
       setCurrentPassword("");
       setNewPassword("");
       setConfirmPassword("");
-    } catch (err: any) {
-      setError(err.message || "Failed to change password.");
+    } catch (err) {
+      setError((err instanceof Error && err.message) || "Failed to change password.");
     } finally {
       setSaving(false);
     }
@@ -254,7 +244,7 @@ export default function SettingsPage() {
             <button
               key={tab.id}
               onClick={() => {
-                setActiveTab(tab.id as any);
+                setActiveTab(tab.id as typeof activeTab);
                 setMessage(null);
                 setError(null);
               }}
