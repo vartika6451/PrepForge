@@ -238,7 +238,7 @@ console.log("D");`}
             <div className="p-3.5 rounded-xl bg-[#BBB7B0] border border-[#99958E]">
               <span className="text-[11px] font-mono text-[#A34823] font-semibold uppercase">Phase 3</span>
               <p className="text-xs font-semibold text-[#272624] mt-1">PostgreSQL Connection Pool</p>
-              <p className="text-[11px] text-[#383431] mt-0.5 leading-relaxed">Prisma ORM &amp; RFC 7807 Errors</p>
+              <p className="text-[11px] text-[#383431] mt-0.5 leading-relaxed">PostgreSQL &amp; RFC 7807 Errors</p>
             </div>
           </div>
 
