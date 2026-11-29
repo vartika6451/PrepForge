@@ -23,7 +23,7 @@ PrepForge is engineered as a developer tool designed to bridge the gap between a
 - **Framework**: Next.js 16 (App Router with React Server Components & Streaming SSR)
 - **Language**: TypeScript (Strict Mode)
 - **Styling**: Tailwind CSS v4 & Lucide Icons
-- **Data Architecture**: Strongly typed local seed data repository with PostgreSQL + Prisma ORM integration
+- **Data Architecture**: Strongly typed local seed data repository with PostgreSQL (raw SQL via `pg`)
 - **Validation**: Zod schema validation
 - **Deployment**: Vercel & Node.js
 
@@ -33,9 +33,8 @@ PrepForge is engineered as a developer tool designed to bridge the gap between a
 
 ```
 PrepForge/
-├── prisma/
-│   ├── schema.prisma        # Relational PostgreSQL schema (Pattern, Technology, DSAQuestion, etc.)
-│   └── seed.ts              # Database seeding script
+├── db/migrations/           # SQL migrations (the real schema)
+├── scripts/                 # db-migrate and question seeding scripts
 ├── public/                  # Static assets & icons
 ├── src/
 │   ├── app/
@@ -121,7 +120,7 @@ Public content pages (DSA patterns, roadmaps, interview questions, projects) ren
    npm run db:seed
    ```
 
-`prisma/schema.prisma` describes the content catalogue but is **not used at runtime**; see `ARCHITECTURE.md`.
+The database layer is raw SQL via `pg`; see `ARCHITECTURE.md`.
 
 ### Checks
 ```bash

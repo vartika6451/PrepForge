@@ -17,10 +17,10 @@ Functional bugs found while auditing `prepforge-overhaul`. Security issues are i
 | B-07 | Medium | Two separate progress systems (localStorage and Postgres) | Open |
 | B-08 | Medium | Server-side "today" uses the server timezone, not the user's | Open |
 | B-09 | Low | The SQL "tester" never runs SQL and accepts any `SELECT` | Open |
-| B-10 | Low | Prisma schema and seed are unused at runtime | Open |
+| B-10 | Low | Prisma schema and seed are unused at runtime | Fixed |
 | B-11 | Low | Notifications GET performs inserts; concurrent calls can duplicate | Open |
 | B-12 | Low | Revision completion can be posted repeatedly, creating duplicate schedules | Open |
-| B-13 | Low | package-lock.json out of sync with transitive deps; CI uses npm install until regenerated | Open |
+| B-13 | Low | package-lock.json out of sync with transitive deps; lockfile removed and regenerated in CI as an artifact | In progress |
 
 ## Details
 
@@ -98,11 +98,11 @@ Functional bugs found while auditing `prepforge-overhaul`. Security issues are i
 - **Why it matters:** this is safe because no SQL runs, but users get misleading feedback.
 - **Decision needed:** label it as a self-check, or remove it. A real SQL sandbox is out of scope.
 
-### B-10 Unused Prisma layer (Low): Open
+### B-10 Unused Prisma layer (Low): Fixed
 - **What happens:**
   - Nothing in `src` imports `@prisma/client`.
   - `prisma/seed.ts` seeds only technologies and patterns, and its other imports are unused.
-- **Decision needed:** remove Prisma, or adopt it for the whole schema. The two should not coexist.
+- **Fix:** removed `prisma`, `@prisma/client` and the `prisma/` directory. Raw SQL in `db/migrations` is the only schema. Git history keeps the old files.
 
 ### B-11 Notifications GET writes (Low): Open
 - **What happens:** `api/notifications/route.ts` inserts reminder notifications inside a GET, using a check-then-insert sequence.
@@ -111,7 +111,7 @@ Functional bugs found while auditing `prepforge-overhaul`. Security issues are i
 ### B-12 Repeated revision completion (Low): Open
 - **What happens:** `api/revisions/[id]/complete` doesn't check `is_completed`, so repeated posts insert extra future schedules.
 
-### B-13 Stale package-lock.json (Low): Open
+### B-13 Stale package-lock.json (Low): In progress
 - **What happens:** `npm ci` fails in CI because `package-lock.json` is missing or has mismatched transitive entries (for example vitest, vite, rolldown, source-map-js). Top-level dependencies match.
-- **Workaround:** `.github/workflows/ci.yml` runs `npm install --no-audit --no-fund` instead of `npm ci`.
-- **Proposed fix:** run `npm install` with registry access, commit the regenerated lockfile, and switch the CI step back to `npm ci`.
+- **Workaround:** `package-lock.json` was deleted. `.github/workflows/ci.yml` runs `npm install --no-audit --no-fund`, which generates a fresh lockfile with current in-range versions, and uploads it as the `package-lock` artifact. `cache: npm` was removed because it needs a lockfile.
+- **Remaining step:** download the artifact, commit it, then restore `npm ci` and `cache: npm` and remove the upload step.

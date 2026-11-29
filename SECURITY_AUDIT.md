@@ -41,7 +41,7 @@ Legend: **Fixed** = code changed in this branch. **Open** = documented, not yet 
 | S-22 | Low | CSP allows `'unsafe-inline'` scripts | Open |
 | S-23 | Low | Rate limiter is in-memory, per server instance | Open |
 | S-24 | Low | Profile data export (GET) needs no re-authentication | Open |
-| S-25 | Info | Dependency audit not run (no registry access) | Open |
+| S-25 | Medium | Dependency audit fails in CI (1 critical, 13 high) | In progress |
 
 ## Findings
 
@@ -198,11 +198,16 @@ Next.js injects inline bootstrap scripts. Removing `'unsafe-inline'` needs per-r
 ### S-24 Data export without re-authentication (Low): Open
 `GET /api/profile/export` returns all of the user's data to any valid session. A cross-site request can't read the response, so the remaining risk is a stolen session.
 
-### S-25 Dependency audit (Info): Open
-- `npm audit` could not run (registry blocked). CI runs `npm audit --omit=dev --audit-level=high`.
-- Version oddities to review:
-  - `@prisma/client ^7` alongside `prisma ^8.0.0-rc`
-  - `@types/bcryptjs` alongside bcryptjs 3, which ships its own types
+### S-25 Dependency audit (Medium): In progress, verify with next CI run
+- **Finding:** CI run 46322668226 failed `npm audit --omit=dev --audit-level=high` with 19 vulnerabilities (1 critical, 13 high):
+  - Critical: `next 16.0.0 - 16.4.4` (unauthenticated RCE in Image Optimization with SVG, GHSA-2464-fhr4-w9xw; `use cache` RCE, GHSA-673q-mjm6-r5xr; cache disclosure advisories).
+  - High: `hono`, `@hono/node-server`, `lodash` and `valibot`, all pulled in by `prisma ^8.0.0-rc.22`.
+  - High: `undici 7.0.0 - 7.30.0`, plus moderate `glob`, `minimatch` and `fast-xml-parser`, from stale pins in `package-lock.json`.
+- **Actions:**
+  - Upgraded `next` and `eslint-config-next` to 16.4.6.
+  - Removed `prisma` and `@prisma/client` (unused at runtime, see B-10).
+  - Deleted `package-lock.json`. CI now regenerates it with `npm install` and uploads it as an artifact (see B-13).
+- **Next step:** confirm the audit step passes on the next CI run, then commit the regenerated lockfile.
 
 ## Checked and found correct
 

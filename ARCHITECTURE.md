@@ -88,6 +88,5 @@ The full list with descriptions is in `.env.example`.
 The full list is in `AUDIT_REPORT.md`.
 
 - **Two progress stores.** localStorage holds web-dev practice. Postgres holds everything else.
-- **Two schema definitions.** Prisma is unused, and raw SQL is the real schema.
 - **Large client pages from `vartika`.** They use their own dark palette.
 - **The search modal bundles all content data on every page.**

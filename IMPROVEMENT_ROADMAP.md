@@ -28,7 +28,7 @@ The phases below are ordered by dependency and risk. Each one should land as its
    - `@supabase/supabase-js`
    - `recharts`, unless the charts in Phase 4 use it
    - `react-hook-form` and `@hookform/resolvers`, unless the form work adopts them
-   - Prisma, if it is not adopted (B-10)
+   - Prisma (removed, B-10)
 5. Add Playwright smoke tests: protected-route redirects, mobile navigation, and the auth flows.
 
 ## Phase 2: Unify data and auth

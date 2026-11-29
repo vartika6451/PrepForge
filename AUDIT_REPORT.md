@@ -25,7 +25,6 @@ Both branches split from `02373b4` and differ in 120 files. The work branch merg
 | Framework | Next.js 16.4 App Router, React 19.3, TypeScript (`strict: true`) | No `loading.tsx` or `error.tsx` anywhere |
 | Styling | Tailwind CSS 4, lucide-react | No component library. There is no shadcn/ui |
 | Data (runtime) | `pg` Pool, raw parameterized SQL | `src/lib/db` |
-| Data (unused) | Prisma schema and seed | Never imported by `src` (B-10) |
 | Auth | bcryptjs + jose JWT in an HttpOnly cookie | Custom, not Supabase Auth |
 | Validation | zod in 9 route files | Gaps fixed in S-11 |
 | Content | Typed TS modules in `src/data` | Rendered by server components |
@@ -36,7 +35,6 @@ Both branches split from `02373b4` and differ in 120 files. The work branch merg
 - `recharts`
 - `react-hook-form`
 - `@hookform/resolvers`
-- `@prisma/client` (used only by `prisma/seed.ts`)
 - `tsx` was referenced by no script. It is now used by `npm run db:seed`.
 
 They are **not removed yet**. Changing `package.json` requires regenerating `package-lock.json`, and the audit environment had no registry access.
@@ -82,7 +80,7 @@ See `BUGS_AND_FIXES.md`. The two Critical problems are B-01 (the split branches)
 | A-1 | Medium | `src/lib/web-dev-progress.ts` vs `/api/questions/*` | Two progress, bookmark and revision systems (B-07) | Open |
 | A-2 | Medium | `/revisions` vs `/developer/revision`; `/analytics` vs `/developer/progress`; `/interview-questions` vs `/developer/interview` vs `/core-cs` | Overlapping pages built on the two systems | Open |
 | A-3 | Low | `dashboard`, `calendar`, `planner` pages | Each has its own copy of the add-task form state and fetch logic | Open |
-| A-4 | Low | `prisma/` | Unused second schema (B-10) | Open |
+| A-4 | Low | `prisma/` | Unused second schema (B-10) | Fixed: Prisma removed |
 | A-5 | Low | `/api/search` vs `SearchModal` | The API route exists, but the modal searches an in-bundle copy of all data | Open |
 
 ### Performance
