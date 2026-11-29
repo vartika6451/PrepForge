@@ -1,6 +1,6 @@
 import React from "react";
 import Link from "next/link";
-import { Flame, ArrowLeft, Search } from "lucide-react";
+import { Flame, ArrowLeft } from "lucide-react";
 
 export default function NotFound() {
   return (

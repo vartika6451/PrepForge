@@ -5,14 +5,19 @@ import {
   ArrowRight,
   Terminal,
   Layers,
-  Sparkles,
   Zap,
   CheckCircle2,
   ArrowUpRight,
   BookOpen,
-  Compass,
+  Compass
 } from "lucide-react";
-import { getPatterns, getTechnologies, getInterviewQuestions, getProjects, getQuestionCountForPattern } from "@/lib/data";
+import {
+  getPatterns,
+  getTechnologies,
+  getInterviewQuestions,
+  getProjects,
+  getQuestionCountForPattern
+} from "@/lib/data";
 import { DifficultyBadge } from "@/components/ui/DifficultyBadge";
 import { InteractiveConsole } from "@/components/ui/InteractiveConsole";
 

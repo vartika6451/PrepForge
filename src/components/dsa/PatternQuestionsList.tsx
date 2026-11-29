@@ -1,21 +1,16 @@
 "use client";
 
 import React, { useState, useEffect, useMemo } from "react";
-import {
-  ExternalLink,
-  CheckCircle2,
-  Circle,
-  Bookmark,
-  BookmarkCheck,
-  Search,
-  RotateCcw,
-  Check,
-  Calendar
-} from "lucide-react";
+import { ExternalLink, CheckCircle2, Circle, Bookmark, BookmarkCheck, Search } from "lucide-react";
 import { DSAQuestion } from "@/types";
 import { DifficultyBadge } from "@/components/ui/DifficultyBadge";
 import { PlatformBadge } from "@/components/ui/PlatformBadge";
 import { useAuth } from "@/context/AuthContext";
+
+interface UserProgress {
+  status?: string;
+  isBookmarked?: boolean;
+}
 
 interface PatternQuestionsListProps {
   questions: DSAQuestion[];
@@ -30,7 +25,7 @@ export function PatternQuestionsList({ questions }: PatternQuestionsListProps) {
   const [query, setQuery] = useState("");
 
   // User state map: questionId -> { status, isBookmarked }
-  const [userProgressMap, setUserProgressMap] = useState<Record<string, any>>({});
+  const [userProgressMap, setUserProgressMap] = useState<Record<string, UserProgress>>({});
   const [updatingId, setUpdatingId] = useState<string | null>(null);
 
   useEffect(() => {
@@ -39,7 +34,7 @@ export function PatternQuestionsList({ questions }: PatternQuestionsListProps) {
         .then(res => res.json())
         .then(data => {
           if (data.questions) {
-            const map: Record<string, any> = {};
+            const map: Record<string, UserProgress> = {};
             for (const q of data.questions) {
               map[q.id] = {
                 status: q.user_status,

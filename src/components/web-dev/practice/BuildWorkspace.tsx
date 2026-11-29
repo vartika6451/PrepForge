@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useRef, KeyboardEvent } from "react";
-import { FileCode, Check, RotateCcw, Copy } from "lucide-react";
+import { FileCode, RotateCcw, Copy } from "lucide-react";
 
 interface BuildWorkspaceProps {
   starterCode?: string;

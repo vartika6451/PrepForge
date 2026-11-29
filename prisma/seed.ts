@@ -1,10 +1,6 @@
 import { PrismaClient } from "@prisma/client";
 import { PATTERNS } from "../src/data/patterns";
-import { DSA_QUESTIONS } from "../src/data/questions";
 import { TECHNOLOGIES } from "../src/data/technologies";
-import { FREE_RESOURCES, PAID_COURSES } from "../src/data/resources";
-import { INTERVIEW_QUESTIONS } from "../src/data/interview-questions";
-import { PROJECTS } from "../src/data/projects";
 
 const prisma = new PrismaClient();
 

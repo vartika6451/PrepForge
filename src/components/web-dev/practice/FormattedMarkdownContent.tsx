@@ -1,7 +1,7 @@
 "use client";
 
-import React, { useState } from "react";
-import { Check, Copy, Code2, Calculator } from "lucide-react";
+import React from "react";
+import { Calculator } from "lucide-react";
 
 interface FormattedMarkdownContentProps {
   content?: string | null;

@@ -3,16 +3,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
-  Hash,
   ChevronRight,
   ArrowLeft,
   Clock,
-  Target,
   CheckCircle2,
   Terminal,
   Layers,
-  Compass,
-  ArrowRight
+  Compass
 } from "lucide-react";
 import {
   getRoadmaps,

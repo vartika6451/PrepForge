@@ -2,14 +2,7 @@
 
 import React from "react";
 import Link from "next/link";
-import {
-  ArrowLeft,
-  Bookmark,
-  CheckCircle2,
-  RotateCcw,
-  Clock,
-  Sparkles,
-} from "lucide-react";
+import { ArrowLeft, Bookmark, CheckCircle2, RotateCcw, Clock } from "lucide-react";
 import { WebDevQuestion, QuestionStatus } from "@/types/web-dev";
 import { toggleBookmark, useUserPracticeStore } from "@/lib/web-dev-progress";
 import { formatModeLabel, formatDifficultyLabel } from "../WebDevBadges";

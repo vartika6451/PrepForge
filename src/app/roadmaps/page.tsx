@@ -1,7 +1,7 @@
 import React from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Hash, ArrowRight, Layers, Clock, Target, CheckCircle2, Terminal, Sparkles } from "lucide-react";
+import { Hash, ArrowRight, Clock } from "lucide-react";
 import { getRoadmaps } from "@/lib/data";
 
 export const metadata: Metadata = {

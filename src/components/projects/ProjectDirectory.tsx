@@ -2,7 +2,7 @@
 
 import React, { useState, useMemo } from "react";
 import Link from "next/link";
-import { Search, Compass, ArrowRight, X, Layers, CheckCircle2 } from "lucide-react";
+import { Search, Compass, ArrowRight, X } from "lucide-react";
 import { Project } from "@/types";
 import { DifficultyBadge } from "@/components/ui/DifficultyBadge";
 

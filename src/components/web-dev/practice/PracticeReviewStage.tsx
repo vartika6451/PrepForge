@@ -16,9 +16,7 @@ import {
   ChevronDown,
   ChevronUp,
   RotateCcw,
-  Sparkles,
-  Columns,
-  Maximize2,
+  Sparkles
 } from "lucide-react";
 import {
   WebDevQuestion,
@@ -48,7 +46,6 @@ export function PracticeReviewStage({
   attempt,
   revision,
   nextQuestionSlug,
-  nextQuestionTitle,
   revisionDueCount,
   onRevealSolution,
   onToggleRubric,

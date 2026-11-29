@@ -7,7 +7,6 @@ import {
   BookOpen,
   ArrowRight,
   X,
-  Code2,
   CheckCircle2,
   Circle,
   Bookmark,
@@ -16,6 +15,11 @@ import {
 import { InterviewQuestion, Technology } from "@/types";
 import { DifficultyBadge } from "@/components/ui/DifficultyBadge";
 import { useAuth } from "@/context/AuthContext";
+
+interface UserProgress {
+  status?: string;
+  isBookmarked?: boolean;
+}
 
 interface InterviewDirectoryProps {
   questions: InterviewQuestion[];
@@ -31,7 +35,7 @@ export function InterviewDirectory({ questions, technologies }: InterviewDirecto
   const [selectedTopic, setSelectedTopic] = useState("all");
   const [selectedStatus, setSelectedStatus] = useState("all"); // all, mastered, learning
 
-  const [userProgressMap, setUserProgressMap] = useState<Record<string, any>>({});
+  const [userProgressMap, setUserProgressMap] = useState<Record<string, UserProgress>>({});
   const [updatingId, setUpdatingId] = useState<string | null>(null);
 
   useEffect(() => {
@@ -40,7 +44,7 @@ export function InterviewDirectory({ questions, technologies }: InterviewDirecto
         .then(res => res.json())
         .then(data => {
           if (data.questions) {
-            const map: Record<string, any> = {};
+            const map: Record<string, UserProgress> = {};
             for (const q of data.questions) {
               map[q.id] = {
                 status: q.user_status,

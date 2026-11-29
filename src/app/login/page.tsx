@@ -42,8 +42,8 @@ export default function LoginPage() {
       } else {
         router.push("/onboarding");
       }
-    } catch (err: any) {
-      setError(err.message || "Invalid email or password.");
+    } catch (err) {
+      setError((err instanceof Error && err.message) || "Invalid email or password.");
     } finally {
       setLoading(false);
     }
