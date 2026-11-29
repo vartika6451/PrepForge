@@ -111,3 +111,58 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* Intro page (/welcome). Content is fully visible by default; motion is only
+   applied when the user has not asked for reduced motion. transform and opacity
+   only, so there is no layout shift. */
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes pf-rise {
+    from {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes pf-drift {
+    0% {
+      transform: translate3d(0, 0, 0);
+    }
+    50% {
+      transform: translate3d(24px, -18px, 0);
+    }
+    100% {
+      transform: translate3d(0, 0, 0);
+    }
+  }
+
+  .pf-rise {
+    animation: pf-rise 0.9s ease-out both;
+  }
+  .pf-delay-1 {
+    animation-delay: 0.15s;
+  }
+  .pf-delay-2 {
+    animation-delay: 0.4s;
+  }
+  .pf-delay-3 {
+    animation-delay: 0.7s;
+  }
+  .pf-delay-4 {
+    animation-delay: 1s;
+  }
+  .pf-delay-5 {
+    animation-delay: 1.3s;
+  }
+
+  .pf-drift {
+    animation: pf-drift 36s ease-in-out infinite;
+  }
+  .pf-drift-slow {
+    animation-duration: 48s;
+    animation-direction: reverse;
+  }
+}

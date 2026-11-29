@@ -37,6 +37,10 @@ The app is a single Next.js application with no separate backend service.
 | Client state | `src/context/AuthContext.tsx` | Current user, profile, notifications, theme |
 | Practice store | `src/lib/web-dev-progress.ts` | localStorage-only web-dev practice progress (see "Known debt") |
 
+## Intro page
+
+`/welcome` is a standalone, pure-CSS animated intro. `src/proxy.ts` sends a first-time visitor from `/` to `/welcome` with a 307 and sets the `prepforge_intro` cookie (httpOnly, SameSite Lax, one year), so it shows once per browser with no client-side flash. The decision lives in `src/lib/intro.ts`: only GET requests for exactly `/`, with no intro cookie and no valid session, from a non-bot user agent that accepts `text/html`. Crawlers and link previews always get `/`, which stays the canonical, indexable page. `/welcome` is `noindex`, not in the sitemap and not a protected route. Header and Footer render nothing on it. No existing URL changes. Animations are disabled under `prefers-reduced-motion`, leaving a static page.
+
 ## Authorization model
 
 1. `getCurrentUser()` verifies the cookie JWT. It then loads the user and rejects the token if the user is gone or `token_version` changed.

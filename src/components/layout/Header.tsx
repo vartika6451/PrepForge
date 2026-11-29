@@ -110,6 +110,9 @@ export function Header() {
         { label: "Roadmaps", href: "/roadmaps" }
       ];
 
+  // The intro page is a full-screen brand moment without site chrome.
+  if (pathname === "/welcome") return null;
+
   return (
     <>
       <header className="sticky top-0 z-40 w-full border-b border-[#99958E] bg-[#A59B9F]/95 backdrop-blur-md text-[#272624] transition-colors">

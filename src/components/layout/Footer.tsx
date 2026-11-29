@@ -2,9 +2,13 @@
 
 import React from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { Flame, ExternalLink, ShieldCheck } from "lucide-react";
 
 export function Footer() {
+  const pathname = usePathname();
+  if (pathname === "/welcome") return null;
+
   return (
     <footer className="border-t border-[#99958E] bg-[#BBB7B0] text-[#383431] text-sm transition-colors">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 md:py-16">

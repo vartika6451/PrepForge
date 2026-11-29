@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { SESSION_COOKIE_NAME, verifySessionToken } from "@/lib/auth/session-token";
 import { isCrossOriginWrite } from "@/lib/security/origin";
 import { isAuthPage, isProtectedPage } from "@/lib/auth/routes";
+import { INTRO_COOKIE_NAME, INTRO_PATH, shouldRedirectToIntro } from "@/lib/intro";
 
 /**
  * Runs before every matched request.
@@ -13,6 +14,9 @@ import { isAuthPage, isProtectedPage } from "@/lib/auth/routes";
  *    API routes still re-validate the session against the database
  *    (token_version, deleted users) on every request.
  * 3. Auth pages: signed-in users visiting /login or /signup go to /dashboard.
+ * 4. Intro: first-time, signed-out, non-bot browsers requesting exactly "/" are
+ *    redirected (307) to /welcome once; a cookie records that they saw it. "/"
+ *    stays the canonical, indexable page for everyone else.
  */
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
@@ -37,6 +41,27 @@ export async function proxy(request: NextRequest) {
 
   if (isAuthPage(pathname) && session) {
     return NextResponse.redirect(new URL("/dashboard", request.url));
+  }
+
+  if (
+    shouldRedirectToIntro({
+      method: request.method,
+      pathname,
+      hasIntroCookie: request.cookies.has(INTRO_COOKIE_NAME),
+      hasSession: !!session,
+      userAgent: request.headers.get("user-agent"),
+      acceptHeader: request.headers.get("accept")
+    })
+  ) {
+    const response = NextResponse.redirect(new URL(INTRO_PATH, request.url), 307);
+    response.cookies.set(INTRO_COOKIE_NAME, "1", {
+      httpOnly: true,
+      sameSite: "lax",
+      path: "/",
+      maxAge: 60 * 60 * 24 * 365,
+      secure: process.env.NODE_ENV === "production"
+    });
+    return response;
   }
 
   return NextResponse.next();
