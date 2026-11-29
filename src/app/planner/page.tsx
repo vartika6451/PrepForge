@@ -203,15 +203,15 @@ export default function PlannerPage() {
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
       {/* 1. Header & Controls */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 p-6 sm:p-8 rounded-2xl border border-slate-800 bg-[#0f172a] shadow-xl">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 p-6 sm:p-8 rounded-2xl border border-border bg-surface shadow-sm">
         <div className="space-y-1">
           <div className="flex items-center gap-2">
-            <Layers className="w-5 h-5 text-orange-400" />
-            <h1 className="text-xl sm:text-2xl font-bold text-white tracking-tight">
+            <Layers className="w-5 h-5 text-accent-hover" />
+            <h1 className="text-xl sm:text-2xl font-bold text-heading tracking-tight">
               Personalized Study Planner
             </h1>
           </div>
-          <p className="text-xs text-slate-400">
+          <p className="text-xs text-body">
             Intelligently balances daily time blocks across DSA patterns, full-stack technologies, and systems topics.
           </p>
         </div>
@@ -222,7 +222,7 @@ export default function PlannerPage() {
             <button
               onClick={handleRescheduleMissed}
               disabled={rescheduling}
-              className="px-3.5 py-2 rounded-xl bg-amber-500/15 border border-amber-500/40 text-amber-300 text-xs font-semibold hover:bg-amber-500/25 transition flex items-center gap-1.5"
+              className="px-3.5 py-2 rounded-xl bg-surface-secondary border border-border text-status-warning text-xs font-semibold hover:bg-surface-secondary transition flex items-center gap-1.5"
             >
               <RotateCcw className="w-3.5 h-3.5" />
               <span>Reschedule Overdue ({overdueCount})</span>
@@ -232,15 +232,15 @@ export default function PlannerPage() {
           <button
             onClick={handleRegeneratePlan}
             disabled={regenerating}
-            className="px-3.5 py-2 rounded-xl bg-slate-900 border border-slate-700 text-slate-200 text-xs font-semibold hover:border-slate-600 transition flex items-center gap-1.5"
+            className="px-3.5 py-2 rounded-xl bg-surface border border-border text-heading text-xs font-semibold hover:border-accent transition flex items-center gap-1.5"
           >
-            <Sparkles className="w-3.5 h-3.5 text-amber-400" />
+            <Sparkles className="w-3.5 h-3.5 text-status-warning" />
             <span>{regenerating ? "Regenerating..." : "Regenerate Plan"}</span>
           </button>
 
           <button
             onClick={() => setShowAddModal(true)}
-            className="px-4 py-2 rounded-xl bg-orange-500 hover:bg-orange-600 text-white text-xs font-semibold transition flex items-center gap-1.5 shadow-md shadow-orange-500/20"
+            className="px-4 py-2 rounded-xl bg-accent hover:bg-accent-hover text-white text-xs font-semibold transition flex items-center gap-1.5 shadow-md"
           >
             <Plus className="w-4 h-4" />
             <span>Add Custom Task</span>
@@ -249,8 +249,8 @@ export default function PlannerPage() {
       </div>
 
       {message && (
-        <div className="p-4 rounded-xl bg-emerald-950/40 border border-emerald-800/60 text-xs text-emerald-300 flex items-center gap-2">
-          <Check className="w-4 h-4 text-emerald-400" />
+        <div className="p-4 rounded-xl bg-surface-secondary border border-border text-xs text-status-success flex items-center gap-2">
+          <Check className="w-4 h-4 text-status-success" />
           <span>{message}</span>
         </div>
       )}
@@ -262,7 +262,7 @@ export default function PlannerPage() {
           <button
             onClick={() => setStatusFilter("all")}
             className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
-              statusFilter === "all" ? "bg-orange-500 text-white" : "bg-slate-900 text-slate-400"
+              statusFilter === "all" ? "bg-accent text-white" : "bg-surface text-body"
             }`}
           >
             All Tasks ({tasks.length})
@@ -270,7 +270,7 @@ export default function PlannerPage() {
           <button
             onClick={() => setStatusFilter("pending")}
             className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
-              statusFilter === "pending" ? "bg-orange-500 text-white" : "bg-slate-900 text-slate-400"
+              statusFilter === "pending" ? "bg-accent text-white" : "bg-surface text-body"
             }`}
           >
             Pending ({tasks.length - completedCount})
@@ -278,7 +278,7 @@ export default function PlannerPage() {
           <button
             onClick={() => setStatusFilter("completed")}
             className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
-              statusFilter === "completed" ? "bg-orange-500 text-white" : "bg-slate-900 text-slate-400"
+              statusFilter === "completed" ? "bg-accent text-white" : "bg-surface text-body"
             }`}
           >
             Completed ({completedCount})
@@ -293,8 +293,8 @@ export default function PlannerPage() {
               onClick={() => setCategoryFilter(cat)}
               className={`px-2.5 py-1 rounded-lg text-[11px] font-mono uppercase transition ${
                 categoryFilter === cat
-                  ? "bg-slate-800 text-orange-400 border border-orange-500/40"
-                  : "bg-slate-900 text-slate-400 hover:text-white"
+                  ? "bg-surface-secondary text-accent-hover border border-border"
+                  : "bg-surface text-body hover:text-heading"
               }`}
             >
               {cat}
@@ -304,14 +304,14 @@ export default function PlannerPage() {
       </div>
 
       {/* 3. Task List Table / Cards */}
-      <div className="rounded-2xl border border-slate-800 bg-[#0f172a] shadow-xl p-4 sm:p-6 space-y-3">
+      <div className="rounded-2xl border border-border bg-surface shadow-sm p-4 sm:p-6 space-y-3">
         {tasks.length === 0 ? (
           <div className="py-16 text-center space-y-3">
-            <div className="w-12 h-12 rounded-full bg-slate-800/60 text-slate-400 flex items-center justify-center mx-auto">
+            <div className="w-12 h-12 rounded-full bg-surface-secondary text-body flex items-center justify-center mx-auto">
               <CheckCircle2 className="w-6 h-6" />
             </div>
-            <h3 className="text-sm font-semibold text-white">No tasks match your filter</h3>
-            <p className="text-xs text-slate-400 max-w-sm mx-auto">
+            <h3 className="text-sm font-semibold text-heading">No tasks match your filter</h3>
+            <p className="text-xs text-body max-w-sm mx-auto">
               Click &quot;Regenerate Plan&quot; to populate your study blocks, or add custom interview milestones.
             </p>
           </div>
@@ -324,22 +324,22 @@ export default function PlannerPage() {
                   key={task.id}
                   className={`p-4 rounded-xl border transition flex items-center justify-between gap-4 ${
                     task.is_completed
-                      ? "bg-slate-900/40 border-slate-800/60 opacity-75"
+                      ? "bg-surface-secondary border-border opacity-75"
                       : isPast
-                      ? "bg-rose-950/20 border-rose-900/40"
-                      : "bg-slate-900/80 border-slate-700/80 hover:border-slate-600"
+                      ? "bg-surface-secondary border-border"
+                      : "bg-surface-secondary border-border hover:border-accent"
                   }`}
                 >
                   <div className="flex items-start gap-3 flex-1 min-w-0">
                     <button
                       type="button"
                       onClick={() => handleToggleTask(task.id, task.is_completed)}
-                      className="mt-0.5 text-slate-400 hover:text-orange-400"
+                      className="mt-0.5 text-body hover:text-accent-hover"
                     >
                       {task.is_completed ? (
-                        <CheckCircle2 className="w-5 h-5 text-emerald-400" />
+                        <CheckCircle2 className="w-5 h-5 text-status-success" />
                       ) : (
-                        <Circle className="w-5 h-5 text-slate-400" />
+                        <Circle className="w-5 h-5 text-body" />
                       )}
                     </button>
 
@@ -347,7 +347,7 @@ export default function PlannerPage() {
                       <div className="flex items-center gap-2 flex-wrap">
                         <span
                           className={`text-xs sm:text-sm font-medium ${
-                            task.is_completed ? "line-through text-slate-400" : "text-white"
+                            task.is_completed ? "line-through text-body" : "text-heading"
                           }`}
                         >
                           {task.title}
@@ -356,10 +356,10 @@ export default function PlannerPage() {
                         <span
                           className={`text-[10px] font-mono px-1.5 py-0.2 rounded uppercase ${
                             task.category === "dsa"
-                              ? "bg-orange-500/15 text-orange-400 border border-orange-500/20"
+                              ? "bg-surface-secondary text-accent-hover border border-border"
                               : task.category === "development"
-                              ? "bg-blue-500/15 text-blue-400 border border-blue-500/20"
-                              : "bg-purple-500/15 text-purple-400 border border-purple-500/20"
+                              ? "bg-surface-secondary text-status-info border border-border"
+                              : "bg-surface-secondary text-accent-hover border border-border"
                           }`}
                         >
                           {task.category}
@@ -368,10 +368,10 @@ export default function PlannerPage() {
                         <span
                           className={`text-[10px] font-mono px-1.5 py-0.2 rounded capitalize ${
                             task.priority === "urgent"
-                              ? "bg-red-500/15 text-red-400 border border-red-500/20"
+                              ? "bg-surface-secondary text-status-danger border border-border"
                               : task.priority === "high"
-                              ? "bg-amber-500/15 text-amber-400 border border-amber-500/20"
-                              : "bg-slate-800 text-slate-400"
+                              ? "bg-surface-secondary text-status-warning border border-border"
+                              : "bg-surface-secondary text-body"
                           }`}
                         >
                           {task.priority}
@@ -379,14 +379,14 @@ export default function PlannerPage() {
                       </div>
 
                       {task.description && (
-                        <p className="text-xs text-slate-400 mt-1 line-clamp-1">
+                        <p className="text-xs text-body mt-1 line-clamp-1">
                           {task.description}
                         </p>
                       )}
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-4 text-xs font-mono text-slate-400 flex-shrink-0">
+                  <div className="flex items-center gap-4 text-xs font-mono text-body flex-shrink-0">
                     <span className="flex items-center gap-1">
                       <Clock className="w-3.5 h-3.5" />
                       <span>{task.estimated_minutes}m</span>
@@ -394,7 +394,7 @@ export default function PlannerPage() {
 
                     <span
                       className={`flex items-center gap-1 ${
-                        isPast && !task.is_completed ? "text-rose-400 font-bold" : ""
+                        isPast && !task.is_completed ? "text-status-danger font-bold" : ""
                       }`}
                     >
                       <Calendar className="w-3.5 h-3.5" />
@@ -404,7 +404,7 @@ export default function PlannerPage() {
                     <button
                       type="button"
                       onClick={() => handleDeleteTask(task.id)}
-                      className="p-1.5 text-slate-400 hover:text-red-400 transition"
+                      className="p-1.5 text-body hover:text-status-danger transition"
                       title="Delete"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
@@ -419,29 +419,29 @@ export default function PlannerPage() {
 
       {/* Add Custom Task Modal */}
       {showAddModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm animate-in fade-in-50">
-          <div className="w-full max-w-md rounded-2xl border border-slate-800 bg-[#0f172a] p-6 shadow-2xl space-y-4">
-            <h3 className="text-base font-bold text-white">Add Custom Task</h3>
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-heading/60 animate-in fade-in-50">
+          <div className="w-full max-w-md rounded-2xl border border-border bg-surface p-6 shadow-sm space-y-4">
+            <h3 className="text-base font-bold text-heading">Add Custom Task</h3>
             <form onSubmit={handleCreateTask} className="space-y-3.5">
               <div>
-                <label className="block text-xs font-medium text-slate-300 mb-1">Task Title</label>
+                <label className="block text-xs font-medium text-body mb-1">Task Title</label>
                 <input
                   type="text"
                   required
                   value={title}
                   onChange={e => setTitle(e.target.value)}
                   placeholder="e.g. Implement LRU Cache from scratch"
-                  className="w-full px-3 py-2 rounded-xl border border-slate-700 bg-slate-950 text-xs text-white focus:outline-none focus:border-orange-500"
+                  className="w-full px-3 py-2 rounded-xl border border-border bg-surface-secondary text-xs text-heading focus:outline-none focus:border-accent"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-medium text-slate-300 mb-1">Category</label>
+                  <label className="block text-xs font-medium text-body mb-1">Category</label>
                   <select
                     value={category}
                     onChange={e => setCategory(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl border border-slate-700 bg-slate-950 text-xs text-white focus:outline-none focus:border-orange-500"
+                    className="w-full px-3 py-2 rounded-xl border border-border bg-surface-secondary text-xs text-heading focus:outline-none focus:border-accent"
                   >
                     <option value="dsa">DSA</option>
                     <option value="development">Development</option>
@@ -453,11 +453,11 @@ export default function PlannerPage() {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-medium text-slate-300 mb-1">Priority</label>
+                  <label className="block text-xs font-medium text-body mb-1">Priority</label>
                   <select
                     value={priority}
                     onChange={e => setPriority(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl border border-slate-700 bg-slate-950 text-xs text-white focus:outline-none focus:border-orange-500"
+                    className="w-full px-3 py-2 rounded-xl border border-border bg-surface-secondary text-xs text-heading focus:outline-none focus:border-accent"
                   >
                     <option value="low">Low</option>
                     <option value="medium">Medium</option>
@@ -469,18 +469,18 @@ export default function PlannerPage() {
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-medium text-slate-300 mb-1">Due Date</label>
+                  <label className="block text-xs font-medium text-body mb-1">Due Date</label>
                   <input
                     type="date"
                     required
                     value={dueDate}
                     onChange={e => setDueDate(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl border border-slate-700 bg-slate-950 text-xs text-white focus:outline-none focus:border-orange-500"
+                    className="w-full px-3 py-2 rounded-xl border border-border bg-surface-secondary text-xs text-heading focus:outline-none focus:border-accent"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-medium text-slate-300 mb-1">
+                  <label className="block text-xs font-medium text-body mb-1">
                     Duration: {minutes}m
                   </label>
                   <input
@@ -490,7 +490,7 @@ export default function PlannerPage() {
                     step={15}
                     value={minutes}
                     onChange={e => setMinutes(Number(e.target.value))}
-                    className="w-full px-3 py-2 rounded-xl border border-slate-700 bg-slate-950 text-xs text-white focus:outline-none focus:border-orange-500"
+                    className="w-full px-3 py-2 rounded-xl border border-border bg-surface-secondary text-xs text-heading focus:outline-none focus:border-accent"
                   />
                 </div>
               </div>
@@ -499,13 +499,13 @@ export default function PlannerPage() {
                 <button
                   type="button"
                   onClick={() => setShowAddModal(false)}
-                  className="px-3.5 py-2 rounded-xl text-xs font-medium text-slate-400 hover:text-white"
+                  className="px-3.5 py-2 rounded-xl text-xs font-medium text-body hover:text-heading"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 rounded-xl bg-orange-500 hover:bg-orange-600 text-white text-xs font-semibold"
+                  className="px-4 py-2 rounded-xl bg-accent hover:bg-accent-hover text-white text-xs font-semibold"
                 >
                   Save Task
                 </button>

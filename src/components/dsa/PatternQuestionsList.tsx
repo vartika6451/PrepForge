@@ -133,22 +133,22 @@ export function PatternQuestionsList({ questions }: PatternQuestionsListProps) {
   return (
     <div className="space-y-6">
       {/* Question Filters Bar */}
-      <div className="p-4 rounded-xl border border-[#99958E] bg-[#CFCCC6] flex flex-wrap items-center justify-between gap-4 text-xs shadow-xs">
+      <div className="p-4 rounded-xl border border-border bg-[#CFCCC6] flex flex-wrap items-center justify-between gap-4 text-xs shadow-xs">
         {/* Search */}
         <div className="relative min-w-[200px] flex-1">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-[#383431]" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-body" />
           <input
             type="text"
             value={query}
             onChange={e => setQuery(e.target.value)}
             placeholder="Filter problems in this pattern..."
-            className="w-full pl-9 pr-3 py-1.5 rounded-lg bg-[#BBB7B0]/60 border border-[#99958E] text-xs text-[#272624] placeholder:text-[#5A5652] focus:outline-none focus:border-[#A34823]"
+            className="w-full pl-9 pr-3 py-1.5 rounded-lg bg-[#BBB7B0]/60 border border-border text-xs text-heading placeholder:text-[#5A5652] focus:outline-none focus:border-[#A34823]"
           />
         </div>
 
         {/* Status Filter */}
         <div className="flex items-center gap-1.5">
-          <span className="text-slate-400 font-mono">Status:</span>
+          <span className="text-body font-mono">Status:</span>
           {[
             { id: "all", label: "All" },
             { id: "solved", label: "Solved" },
@@ -159,8 +159,8 @@ export function PatternQuestionsList({ questions }: PatternQuestionsListProps) {
               onClick={() => setSelectedStatus(s.id)}
               className={`px-2.5 py-1 rounded-md transition ${
                 selectedStatus === s.id
-                  ? "bg-orange-500 text-white font-medium"
-                  : "bg-slate-900 text-slate-400 border border-slate-800"
+                  ? "bg-accent text-white font-medium"
+                  : "bg-surface text-body border border-border"
               }`}
             >
               {s.label}
@@ -170,7 +170,7 @@ export function PatternQuestionsList({ questions }: PatternQuestionsListProps) {
 
         {/* Difficulty Filter */}
         <div className="flex items-center gap-1.5">
-          <span className="text-[#383431] font-mono font-medium">Difficulty:</span>
+          <span className="text-body font-mono font-medium">Difficulty:</span>
           {difficulties.map((d) => (
             <button
               key={d}
@@ -178,7 +178,7 @@ export function PatternQuestionsList({ questions }: PatternQuestionsListProps) {
               className={`px-2.5 py-1 rounded-md transition cursor-pointer ${
                 selectedDifficulty === d
                   ? "bg-[#A34823] text-white font-medium shadow-xs"
-                  : "bg-[#BBB7B0] text-[#272624] hover:bg-[#AAA7A3] border border-[#99958E]"
+                  : "bg-[#BBB7B0] text-heading hover:bg-[#AAA7A3] border border-border"
               }`}
             >
               {d === "all" ? "All" : d}
@@ -188,7 +188,7 @@ export function PatternQuestionsList({ questions }: PatternQuestionsListProps) {
 
         {/* Platform Filter */}
         <div className="flex items-center gap-1.5">
-          <span className="text-[#383431] font-mono font-medium">Platform:</span>
+          <span className="text-body font-mono font-medium">Platform:</span>
           {platforms.map((p) => (
             <button
               key={p}
@@ -196,7 +196,7 @@ export function PatternQuestionsList({ questions }: PatternQuestionsListProps) {
               className={`px-2.5 py-1 rounded-md transition cursor-pointer ${
                 selectedPlatform === p
                   ? "bg-[#A34823] text-white font-medium shadow-xs"
-                  : "bg-[#BBB7B0] text-[#272624] hover:bg-[#AAA7A3] border border-[#99958E]"
+                  : "bg-[#BBB7B0] text-heading hover:bg-[#AAA7A3] border border-border"
               }`}
             >
               {p === "all" ? "All" : p}
@@ -207,7 +207,7 @@ export function PatternQuestionsList({ questions }: PatternQuestionsListProps) {
 
       {/* Questions Cards List */}
       {filtered.length === 0 ? (
-        <div className="py-12 text-center rounded-xl border border-[#99958E] bg-[#CFCCC6] text-[#383431] text-xs">
+        <div className="py-12 text-center rounded-xl border border-border bg-[#CFCCC6] text-body text-xs">
           No problems matched the selected filters.
         </div>
       ) : (
@@ -222,8 +222,8 @@ export function PatternQuestionsList({ questions }: PatternQuestionsListProps) {
                 key={question.id}
                 className={`p-5 rounded-xl border transition flex flex-col md:flex-row md:items-center justify-between gap-4 ${
                   isSolved
-                    ? "bg-emerald-950/10 border-emerald-800/40"
-                    : "bg-[#0f172a]/50 border-slate-800 hover:border-slate-700"
+                    ? "bg-surface-secondary border-border"
+                    : "bg-surface-secondary border-border hover:border-accent"
                 }`}
               >
                 <div className="flex items-start gap-3.5 flex-1 max-w-3xl">
@@ -233,35 +233,35 @@ export function PatternQuestionsList({ questions }: PatternQuestionsListProps) {
                     onClick={() => handleToggleSolved(question.id, userP?.status || "not_started")}
                     disabled={updatingId === question.id}
                     title={isSolved ? "Mark as unsolved" : "Mark as solved"}
-                    className="mt-1 text-slate-400 hover:text-emerald-400 transition"
+                    className="mt-1 text-body hover:text-status-success transition"
                   >
                     {isSolved ? (
-                      <CheckCircle2 className="w-5 h-5 text-emerald-400" />
+                      <CheckCircle2 className="w-5 h-5 text-status-success" />
                     ) : (
-                      <Circle className="w-5 h-5 text-slate-500 hover:text-slate-300" />
+                      <Circle className="w-5 h-5 text-body hover:text-body" />
                     )}
                   </button>
 
                   <div className="space-y-1.5 min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="px-2 py-0.5 rounded text-[10px] font-mono text-slate-400 bg-slate-900 border border-slate-800">
+                      <span className="px-2 py-0.5 rounded text-[10px] font-mono text-body bg-surface border border-border">
                         Step {question.recommendedOrder || index + 1}
                       </span>
                       <DifficultyBadge difficulty={question.difficulty} />
                       <PlatformBadge platform={question.platform} />
                       {isSolved && (
-                        <span className="px-1.5 py-0.2 rounded text-[10px] font-mono text-emerald-400 bg-emerald-950/40 border border-emerald-800/40">
+                        <span className="px-1.5 py-0.2 rounded text-[10px] font-mono text-status-success bg-surface-secondary border border-border">
                           Solved
                         </span>
                       )}
                     </div>
 
-                    <h4 className="text-sm sm:text-base font-bold text-white">
+                    <h4 className="text-sm sm:text-base font-bold text-heading">
                       {question.title}
                     </h4>
 
-                    <p className="text-xs text-slate-300 leading-relaxed">
-                      <strong className="text-slate-400 font-mono">Strategy Note: </strong>
+                    <p className="text-xs text-body leading-relaxed">
+                      <strong className="text-body font-mono">Strategy Note: </strong>
                       {question.editorialNote}
                     </p>
                   </div>
@@ -272,11 +272,11 @@ export function PatternQuestionsList({ questions }: PatternQuestionsListProps) {
                   <button
                     type="button"
                     onClick={() => handleToggleBookmark(question.id)}
-                    className="p-2 rounded-xl border border-slate-800 bg-slate-900/60 text-slate-400 hover:text-orange-400 hover:border-slate-700 transition"
+                    className="p-2 rounded-xl border border-border bg-surface-secondary text-body hover:text-accent-hover hover:border-accent transition"
                     title={isBookmarked ? "Remove bookmark" : "Bookmark question"}
                   >
                     {isBookmarked ? (
-                      <BookmarkCheck className="w-4 h-4 text-orange-400" />
+                      <BookmarkCheck className="w-4 h-4 text-accent-hover" />
                     ) : (
                       <Bookmark className="w-4 h-4" />
                     )}
@@ -286,10 +286,10 @@ export function PatternQuestionsList({ questions }: PatternQuestionsListProps) {
                     href={question.externalUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold text-white bg-slate-800 hover:bg-orange-500 hover:border-orange-500 border border-slate-700 transition group"
+                    className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold text-white bg-surface-secondary hover:bg-accent-hover hover:border-accent border border-border transition group"
                   >
                     <span>Solve on {question.platform}</span>
-                    <ExternalLink className="w-3.5 h-3.5 text-slate-400 group-hover:text-white" />
+                    <ExternalLink className="w-3.5 h-3.5 text-body group-hover:text-heading" />
                   </a>
                 </div>
               </div>

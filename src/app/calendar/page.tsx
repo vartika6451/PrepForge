@@ -294,26 +294,26 @@ export default function CalendarPage() {
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
       {/* 1. Header Toolbar */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 p-6 rounded-2xl border border-slate-800 bg-[#0f172a] shadow-xl">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 p-6 rounded-2xl border border-border bg-surface shadow-sm">
         <div className="space-y-1">
           <div className="flex items-center gap-2">
-            <CalendarIcon className="w-5 h-5 text-orange-400" />
-            <h1 className="text-xl sm:text-2xl font-bold text-white tracking-tight">
+            <CalendarIcon className="w-5 h-5 text-accent-hover" />
+            <h1 className="text-xl sm:text-2xl font-bold text-heading tracking-tight">
               Preparation Calendar
             </h1>
           </div>
-          <p className="text-xs text-slate-400">
+          <p className="text-xs text-body">
             Track daily study consistency, historical milestones, and schedule upcoming problem-solving.
           </p>
         </div>
 
         {/* View Mode & Month Switcher */}
         <div className="flex items-center gap-2 flex-wrap">
-          <div className="flex items-center rounded-xl bg-slate-900 border border-slate-800 p-1">
+          <div className="flex items-center rounded-xl bg-surface border border-border p-1">
             <button
               onClick={() => setViewMode("month")}
               className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
-                viewMode === "month" ? "bg-orange-500 text-white shadow-sm" : "text-slate-400 hover:text-white"
+                viewMode === "month" ? "bg-accent text-white shadow-sm" : "text-body hover:text-heading"
               }`}
             >
               Month
@@ -321,7 +321,7 @@ export default function CalendarPage() {
             <button
               onClick={() => setViewMode("week")}
               className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
-                viewMode === "week" ? "bg-orange-500 text-white shadow-sm" : "text-slate-400 hover:text-white"
+                viewMode === "week" ? "bg-accent text-white shadow-sm" : "text-body hover:text-heading"
               }`}
             >
               Week
@@ -329,38 +329,38 @@ export default function CalendarPage() {
             <button
               onClick={() => setViewMode("day")}
               className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
-                viewMode === "day" ? "bg-orange-500 text-white shadow-sm" : "text-slate-400 hover:text-white"
+                viewMode === "day" ? "bg-accent text-white shadow-sm" : "text-body hover:text-heading"
               }`}
             >
               Day
             </button>
           </div>
 
-          <div className="flex items-center gap-1 bg-slate-900 border border-slate-800 rounded-xl p-1">
+          <div className="flex items-center gap-1 bg-surface border border-border rounded-xl p-1">
             <button
               onClick={handlePrev}
               type="button"
-              className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800"
+              className="p-1.5 rounded-lg text-body hover:text-heading hover:bg-surface-secondary"
             >
               <ChevronLeft className="w-4 h-4" />
             </button>
             <button
               onClick={handleToday}
               type="button"
-              className="px-2.5 py-1 text-xs font-semibold text-slate-200 hover:text-white"
+              className="px-2.5 py-1 text-xs font-semibold text-heading hover:text-heading"
             >
               Today
             </button>
             <button
               onClick={handleNext}
               type="button"
-              className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800"
+              className="p-1.5 rounded-lg text-body hover:text-heading hover:bg-surface-secondary"
             >
               <ChevronRight className="w-4 h-4" />
             </button>
           </div>
 
-          <div className="text-sm font-bold text-white px-3 font-mono">
+          <div className="text-sm font-bold text-heading px-3 font-mono">
             {currentDate.toLocaleDateString("en-US", { month: "long", year: "numeric" })}
           </div>
         </div>
@@ -370,7 +370,7 @@ export default function CalendarPage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         {/* Category Filter */}
         <div className="flex items-center gap-1.5 flex-wrap">
-          <span className="text-xs text-slate-400 flex items-center gap-1 mr-1">
+          <span className="text-xs text-body flex items-center gap-1 mr-1">
             <Filter className="w-3.5 h-3.5" /> Filter:
           </span>
           {["all", "dsa", "development", "core_cs", "sql", "system_design", "custom"].map(cat => (
@@ -379,8 +379,8 @@ export default function CalendarPage() {
               onClick={() => setSelectedCategory(cat)}
               className={`px-2.5 py-1 rounded-lg text-xs font-medium uppercase font-mono transition ${
                 selectedCategory === cat
-                  ? "bg-orange-500 text-white"
-                  : "bg-slate-900 border border-slate-800 text-slate-400 hover:text-white"
+                  ? "bg-accent text-white"
+                  : "bg-surface border border-border text-body hover:text-heading"
               }`}
             >
               {cat}
@@ -389,18 +389,18 @@ export default function CalendarPage() {
         </div>
 
         {/* Legend */}
-        <div className="flex items-center gap-3 text-[11px] text-slate-400 font-mono">
+        <div className="flex items-center gap-3 text-[11px] text-body font-mono">
           <span className="flex items-center gap-1">
-            <span className="w-2 h-2 rounded-full bg-emerald-500" /> All Done
+            <span className="w-2 h-2 rounded-full bg-status-success" /> All Done
           </span>
           <span className="flex items-center gap-1">
-            <span className="w-2 h-2 rounded-full bg-amber-500" /> Partial
+            <span className="w-2 h-2 rounded-full bg-status-warning" /> Partial
           </span>
           <span className="flex items-center gap-1">
-            <span className="w-2 h-2 rounded-full bg-rose-500" /> Missed
+            <span className="w-2 h-2 rounded-full bg-status-danger" /> Missed
           </span>
           <span className="flex items-center gap-1">
-            <span className="w-2 h-2 rounded-full bg-slate-600" /> Scheduled
+            <span className="w-2 h-2 rounded-full bg-border" /> Scheduled
           </span>
         </div>
       </div>
@@ -409,9 +409,9 @@ export default function CalendarPage() {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         {/* Left Column (2 Cols): Calendar Grid */}
         <div className="lg:col-span-2 space-y-4">
-          <div className="rounded-2xl border border-slate-800 bg-[#0f172a] shadow-xl overflow-hidden p-4 sm:p-6">
+          <div className="rounded-2xl border border-border bg-surface shadow-sm overflow-hidden p-4 sm:p-6">
             {/* Day Header row */}
-            <div className="grid grid-cols-7 gap-2 text-center text-xs font-bold text-slate-400 mb-2 font-mono uppercase">
+            <div className="grid grid-cols-7 gap-2 text-center text-xs font-bold text-body mb-2 font-mono uppercase">
               {["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map(day => (
                 <div key={day} className="py-1">
                   {day}
@@ -433,19 +433,19 @@ export default function CalendarPage() {
                 if (dayData && dayData.planned > 0) {
                   if (dayData.status === "completed") {
                     statusBadge = (
-                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+                      <span className="w-1.5 h-1.5 rounded-full bg-status-success" />
                     );
                   } else if (dayData.status === "partial") {
                     statusBadge = (
-                      <span className="w-1.5 h-1.5 rounded-full bg-amber-400" />
+                      <span className="w-1.5 h-1.5 rounded-full bg-status-warning" />
                     );
                   } else if (dayData.status === "missed") {
                     statusBadge = (
-                      <span className="w-1.5 h-1.5 rounded-full bg-rose-500" />
+                      <span className="w-1.5 h-1.5 rounded-full bg-status-danger" />
                     );
                   } else {
                     statusBadge = (
-                      <span className="w-1.5 h-1.5 rounded-full bg-slate-500" />
+                      <span className="w-1.5 h-1.5 rounded-full bg-border" />
                     );
                   }
                 }
@@ -457,20 +457,20 @@ export default function CalendarPage() {
                     onClick={() => setSelectedDateStr(dStr)}
                     className={`min-h-[75px] sm:min-h-[90px] p-2 rounded-xl border text-left flex flex-col justify-between transition group ${
                       isSelected
-                        ? "bg-orange-500/15 border-orange-500 shadow-md shadow-orange-500/20"
+                        ? "bg-surface-secondary border-border shadow-md"
                         : isToday
-                        ? "bg-slate-900 border-orange-500/60"
-                        : "bg-slate-900/60 border-slate-800/80 hover:border-slate-700 hover:bg-slate-900"
+                        ? "bg-surface border-border"
+                        : "bg-surface-secondary border-border hover:border-accent hover:bg-surface-secondary"
                     }`}
                   >
                     <div className="flex items-center justify-between w-full">
                       <span
                         className={`text-xs font-bold font-mono ${
                           isToday
-                            ? "w-6 h-6 rounded-full bg-orange-500 text-white flex items-center justify-center -ml-1 -mt-1"
+                            ? "w-6 h-6 rounded-full bg-accent text-white flex items-center justify-center -ml-1 -mt-1"
                             : isSelected
-                            ? "text-orange-400 font-bold"
-                            : "text-slate-300"
+                            ? "text-accent-hover font-bold"
+                            : "text-body"
                         }`}
                       >
                         {dayNum}
@@ -481,18 +481,18 @@ export default function CalendarPage() {
                     {/* Task Count & Study Time */}
                     {dayData && dayData.planned > 0 ? (
                       <div className="mt-1 space-y-0.5">
-                        <div className="text-[10px] font-mono text-slate-300">
+                        <div className="text-[10px] font-mono text-body">
                           {dayData.completed}/{dayData.planned} done
                         </div>
                         {dayData.studyMinutes > 0 && (
-                          <div className="text-[9px] font-mono text-slate-400 flex items-center gap-0.5">
+                          <div className="text-[9px] font-mono text-body flex items-center gap-0.5">
                             <Clock className="w-2.5 h-2.5" />
                             <span>{dayData.studyMinutes}m</span>
                           </div>
                         )}
                       </div>
                     ) : (
-                      <div className="text-[10px] text-slate-400 font-mono">Rest</div>
+                      <div className="text-[10px] text-body font-mono">Rest</div>
                     )}
                   </button>
                 );
@@ -503,15 +503,15 @@ export default function CalendarPage() {
 
         {/* Right Column: Selected Date Activity Inspector */}
         <div className="space-y-6">
-          <div className="p-6 rounded-2xl border border-slate-800 bg-[#0f172a] shadow-xl space-y-6">
+          <div className="p-6 rounded-2xl border border-border bg-surface shadow-sm space-y-6">
             {/* Date Header & Summary Badge */}
-            <div className="pb-4 border-b border-slate-800">
+            <div className="pb-4 border-b border-border">
               <div className="flex items-center justify-between">
                 <div>
-                  <div className="text-xs font-mono text-orange-400 uppercase">
+                  <div className="text-xs font-mono text-accent-hover uppercase">
                     {selectedDateStr === todayStr ? "TODAY" : "SELECTED DATE"}
                   </div>
-                  <h2 className="text-lg font-bold text-white tracking-tight">
+                  <h2 className="text-lg font-bold text-heading tracking-tight">
                     {new Date(selectedDateStr + "T00:00:00").toLocaleDateString("en-US", {
                       weekday: "short",
                       month: "short",
@@ -523,7 +523,7 @@ export default function CalendarPage() {
 
                 <button
                   onClick={() => setShowAddModal(true)}
-                  className="p-2 rounded-xl bg-orange-500 hover:bg-orange-600 text-white text-xs font-semibold flex items-center gap-1 shadow-md shadow-orange-500/20"
+                  className="p-2 rounded-xl bg-accent hover:bg-accent-hover text-white text-xs font-semibold flex items-center gap-1 shadow-md"
                 >
                   <Plus className="w-4 h-4" />
                   <span className="hidden sm:inline">Add Task</span>
@@ -532,22 +532,22 @@ export default function CalendarPage() {
 
               {/* Progress Summary Cards */}
               <div className="grid grid-cols-2 gap-2 mt-4 text-xs font-mono">
-                <div className="p-2.5 rounded-xl bg-slate-900 border border-slate-800">
-                  <div className="text-[10px] text-slate-400">Progress</div>
-                  <div className="text-base font-bold text-white mt-0.5">
+                <div className="p-2.5 rounded-xl bg-surface border border-border">
+                  <div className="text-[10px] text-body">Progress</div>
+                  <div className="text-base font-bold text-heading mt-0.5">
                     {selectedDayInfo.completed}/{selectedDayInfo.planned}
                   </div>
-                  <div className="text-[10px] text-emerald-400">
+                  <div className="text-[10px] text-status-success">
                     {selectedDayInfo.completionRate || 0}% Complete
                   </div>
                 </div>
 
-                <div className="p-2.5 rounded-xl bg-slate-900 border border-slate-800">
-                  <div className="text-[10px] text-slate-400">Study Time</div>
-                  <div className="text-base font-bold text-white mt-0.5">
+                <div className="p-2.5 rounded-xl bg-surface border border-border">
+                  <div className="text-[10px] text-body">Study Time</div>
+                  <div className="text-base font-bold text-heading mt-0.5">
                     {selectedStudyHours}h {selectedStudyMins}m
                   </div>
-                  <div className="text-[10px] text-purple-400">
+                  <div className="text-[10px] text-accent-hover">
                     {selectedDayInfo.dsaSolved || 0} DSA Solved
                   </div>
                 </div>
@@ -556,12 +556,12 @@ export default function CalendarPage() {
 
             {/* Task Checklist */}
             <div className="space-y-3">
-              <div className="flex items-center justify-between text-xs font-semibold text-white">
+              <div className="flex items-center justify-between text-xs font-semibold text-heading">
                 <span>Day Tasks ({selectedDayInfo.tasks?.length || 0})</span>
               </div>
 
               {selectedDayInfo.tasks?.length === 0 ? (
-                <div className="py-6 text-center text-xs text-slate-400">
+                <div className="py-6 text-center text-xs text-body">
                   No tasks recorded for this date.
                 </div>
               ) : (
@@ -571,31 +571,31 @@ export default function CalendarPage() {
                       key={task.id}
                       className={`p-3 rounded-xl border transition flex items-start justify-between gap-2.5 ${
                         task.is_completed
-                          ? "bg-slate-900/40 border-slate-800 text-slate-400"
-                          : "bg-slate-900 border-slate-700/80 text-slate-100"
+                          ? "bg-surface-secondary border-border text-body"
+                          : "bg-surface border-border text-heading"
                       }`}
                     >
                       <div className="flex items-start gap-2.5 flex-1 min-w-0">
                         <button
                           type="button"
                           onClick={() => handleToggleTask(task.id, task.is_completed)}
-                          className="mt-0.5 text-slate-400 hover:text-orange-400 transition"
+                          className="mt-0.5 text-body hover:text-accent-hover transition"
                         >
                           {task.is_completed ? (
-                            <CheckCircle2 className="w-4 h-4 text-emerald-400" />
+                            <CheckCircle2 className="w-4 h-4 text-status-success" />
                           ) : (
-                            <Circle className="w-4 h-4 text-slate-400" />
+                            <Circle className="w-4 h-4 text-body" />
                           )}
                         </button>
                         <div className="min-w-0">
                           <div
                             className={`text-xs font-medium truncate ${
-                              task.is_completed ? "line-through text-slate-400" : "text-white"
+                              task.is_completed ? "line-through text-body" : "text-heading"
                             }`}
                           >
                             {task.title}
                           </div>
-                          <div className="flex items-center gap-2 mt-1 text-[10px] text-slate-400 font-mono">
+                          <div className="flex items-center gap-2 mt-1 text-[10px] text-body font-mono">
                             <span className="uppercase">{task.category}</span>
                             <span>•</span>
                             <span>{task.estimated_minutes}m</span>
@@ -606,7 +606,7 @@ export default function CalendarPage() {
                       <button
                         type="button"
                         onClick={() => handleDeleteTask(task.id)}
-                        className="text-slate-400 hover:text-red-400 p-1"
+                        className="text-body hover:text-status-danger p-1"
                         title="Delete task"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
@@ -618,14 +618,14 @@ export default function CalendarPage() {
             </div>
 
             {/* Daily Reflection & Notes */}
-            <div className="pt-4 border-t border-slate-800 space-y-2.5">
+            <div className="pt-4 border-t border-border space-y-2.5">
               <div className="flex items-center justify-between">
-                <label className="text-xs font-semibold text-white flex items-center gap-1.5">
-                  <FileText className="w-3.5 h-3.5 text-orange-400" />
+                <label className="text-xs font-semibold text-heading flex items-center gap-1.5">
+                  <FileText className="w-3.5 h-3.5 text-accent-hover" />
                   <span>Daily Reflection & Notes</span>
                 </label>
                 {notesSavedAlert && (
-                  <span className="text-[11px] text-emerald-400 animate-in fade-in">Saved!</span>
+                  <span className="text-[11px] text-status-success animate-in fade-in">Saved!</span>
                 )}
               </div>
 
@@ -634,14 +634,14 @@ export default function CalendarPage() {
                 value={reflectionNotes}
                 onChange={e => setReflectionNotes(e.target.value)}
                 placeholder="What went well today? What concepts or edge cases tripped you up? Notes persist across devices..."
-                className="w-full p-3 rounded-xl border border-slate-700 bg-slate-950 text-xs text-white placeholder-slate-400 focus:outline-none focus:border-orange-500 resize-none"
+                className="w-full p-3 rounded-xl border border-border bg-surface-secondary text-xs text-heading placeholder:text-[#5A5652] focus:outline-none focus:border-accent resize-none"
               />
 
               <button
                 type="button"
                 onClick={handleSaveReflection}
                 disabled={savingNotes}
-                className="w-full py-2 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 transition flex items-center justify-center gap-1.5"
+                className="w-full py-2 px-3 rounded-xl bg-surface-secondary hover:bg-border-subtle text-xs font-semibold text-heading transition flex items-center justify-center gap-1.5"
               >
                 <Save className="w-3.5 h-3.5" />
                 <span>{savingNotes ? "Saving..." : "Save Reflection"}</span>
@@ -653,29 +653,29 @@ export default function CalendarPage() {
 
       {/* Add Task Modal */}
       {showAddModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm animate-in fade-in-50">
-          <div className="w-full max-w-md rounded-2xl border border-slate-800 bg-[#0f172a] p-6 shadow-2xl space-y-4">
-            <h3 className="text-base font-bold text-white">Add Task for {selectedDateStr}</h3>
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-heading/60 animate-in fade-in-50">
+          <div className="w-full max-w-md rounded-2xl border border-border bg-surface p-6 shadow-sm space-y-4">
+            <h3 className="text-base font-bold text-heading">Add Task for {selectedDateStr}</h3>
             <form onSubmit={handleCreateTask} className="space-y-3.5">
               <div>
-                <label className="block text-xs font-medium text-slate-300 mb-1">Task Title</label>
+                <label className="block text-xs font-medium text-body mb-1">Task Title</label>
                 <input
                   type="text"
                   required
                   value={newTitle}
                   onChange={e => setNewTitle(e.target.value)}
                   placeholder="e.g. Master Monotonic Stack Pattern"
-                  className="w-full px-3 py-2 rounded-xl border border-slate-700 bg-slate-950 text-xs text-white focus:outline-none focus:border-orange-500"
+                  className="w-full px-3 py-2 rounded-xl border border-border bg-surface-secondary text-xs text-heading focus:outline-none focus:border-accent"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-medium text-slate-300 mb-1">Category</label>
+                  <label className="block text-xs font-medium text-body mb-1">Category</label>
                   <select
                     value={newCategory}
                     onChange={e => setNewCategory(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl border border-slate-700 bg-slate-950 text-xs text-white focus:outline-none focus:border-orange-500"
+                    className="w-full px-3 py-2 rounded-xl border border-border bg-surface-secondary text-xs text-heading focus:outline-none focus:border-accent"
                   >
                     <option value="dsa">DSA</option>
                     <option value="development">Development</option>
@@ -687,11 +687,11 @@ export default function CalendarPage() {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-medium text-slate-300 mb-1">Priority</label>
+                  <label className="block text-xs font-medium text-body mb-1">Priority</label>
                   <select
                     value={newPriority}
                     onChange={e => setNewPriority(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl border border-slate-700 bg-slate-950 text-xs text-white focus:outline-none focus:border-orange-500"
+                    className="w-full px-3 py-2 rounded-xl border border-border bg-surface-secondary text-xs text-heading focus:outline-none focus:border-accent"
                   >
                     <option value="low">Low</option>
                     <option value="medium">Medium</option>
@@ -702,7 +702,7 @@ export default function CalendarPage() {
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-slate-300 mb-1">
+                <label className="block text-xs font-medium text-body mb-1">
                   Estimated Minutes: {newMinutes}m
                 </label>
                 <input
@@ -712,7 +712,7 @@ export default function CalendarPage() {
                   step={15}
                   value={newMinutes}
                   onChange={e => setNewMinutes(Number(e.target.value))}
-                  className="w-full accent-orange-500"
+                  className="w-full accent-accent"
                 />
               </div>
 
@@ -720,14 +720,14 @@ export default function CalendarPage() {
                 <button
                   type="button"
                   onClick={() => setShowAddModal(false)}
-                  className="px-3.5 py-2 rounded-xl text-xs font-medium text-slate-400 hover:text-white"
+                  className="px-3.5 py-2 rounded-xl text-xs font-medium text-body hover:text-heading"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={addingTask}
-                  className="px-4 py-2 rounded-xl bg-orange-500 hover:bg-orange-600 text-white text-xs font-semibold"
+                  className="px-4 py-2 rounded-xl bg-accent hover:bg-accent-hover text-white text-xs font-semibold"
                 >
                   {addingTask ? "Saving..." : "Add Task"}
                 </button>

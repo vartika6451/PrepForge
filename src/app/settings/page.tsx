@@ -206,33 +206,33 @@ export default function SettingsPage() {
   return (
     <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
       {/* Header */}
-      <div className="p-6 sm:p-8 rounded-2xl border border-slate-800 bg-[#0f172a] shadow-xl space-y-2">
+      <div className="p-6 sm:p-8 rounded-2xl border border-border bg-surface shadow-sm space-y-2">
         <div className="flex items-center gap-2">
-          <Settings className="w-5 h-5 text-orange-400" />
-          <h1 className="text-xl sm:text-2xl font-bold text-white tracking-tight">
+          <Settings className="w-5 h-5 text-accent-hover" />
+          <h1 className="text-xl sm:text-2xl font-bold text-heading tracking-tight">
             Account & Preparation Settings
           </h1>
         </div>
-        <p className="text-xs text-slate-400">
+        <p className="text-xs text-body">
           Manage your personal profile, target goals, security credentials, and export your study history.
         </p>
       </div>
 
       {message && (
-        <div className="p-3.5 rounded-xl bg-emerald-950/40 border border-emerald-800 text-xs text-emerald-300 flex items-center gap-2">
-          <Check className="w-4 h-4 text-emerald-400" />
+        <div className="p-3.5 rounded-xl bg-surface-secondary border border-border text-xs text-status-success flex items-center gap-2">
+          <Check className="w-4 h-4 text-status-success" />
           <span>{message}</span>
         </div>
       )}
 
       {error && (
-        <div className="p-3.5 rounded-xl bg-red-950/40 border border-red-800 text-xs text-red-300">
+        <div className="p-3.5 rounded-xl bg-surface-secondary border border-border text-xs text-status-danger">
           {error}
         </div>
       )}
 
       {/* Tabs */}
-      <div className="flex items-center gap-2 border-b border-slate-800 pb-2">
+      <div className="flex items-center gap-2 border-b border-border pb-2">
         {[
           { id: "profile", label: "Profile & Targets", icon: User },
           { id: "preferences", label: "Preferences & Theme", icon: Bell },
@@ -250,8 +250,8 @@ export default function SettingsPage() {
               }}
               className={`px-3.5 py-2 rounded-xl text-xs font-semibold transition flex items-center gap-1.5 ${
                 activeTab === tab.id
-                  ? "bg-orange-500 text-white shadow-md shadow-orange-500/20"
-                  : "bg-slate-900 text-slate-400 hover:text-white"
+                  ? "bg-accent text-white shadow-md"
+                  : "bg-surface text-body hover:text-heading"
               }`}
             >
               <Icon className="w-3.5 h-3.5" />
@@ -263,56 +263,56 @@ export default function SettingsPage() {
 
       {/* Profile Form */}
       {activeTab === "profile" && (
-        <form onSubmit={handleSaveProfile} className="p-6 rounded-2xl border border-slate-800 bg-[#0f172a] shadow-xl space-y-6">
+        <form onSubmit={handleSaveProfile} className="p-6 rounded-2xl border border-border bg-surface shadow-sm space-y-6">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-medium text-slate-300 mb-1.5">Full Name</label>
+              <label className="block text-xs font-medium text-body mb-1.5">Full Name</label>
               <input
                 type="text"
                 value={fullName}
                 onChange={e => setFullName(e.target.value)}
-                className="w-full px-3.5 py-2 rounded-xl border border-slate-700 bg-slate-950 text-xs text-white focus:outline-none focus:border-orange-500"
+                className="w-full px-3.5 py-2 rounded-xl border border-border bg-surface-secondary text-xs text-heading focus:outline-none focus:border-accent"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-slate-300 mb-1.5">Target Engineering Role</label>
+              <label className="block text-xs font-medium text-body mb-1.5">Target Engineering Role</label>
               <input
                 type="text"
                 value={targetRole}
                 onChange={e => setTargetRole(e.target.value)}
-                className="w-full px-3.5 py-2 rounded-xl border border-slate-700 bg-slate-950 text-xs text-white focus:outline-none focus:border-orange-500"
+                className="w-full px-3.5 py-2 rounded-xl border border-border bg-surface-secondary text-xs text-heading focus:outline-none focus:border-accent"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-slate-300 mb-1.5">Target Placement / Interview Date</label>
+              <label className="block text-xs font-medium text-body mb-1.5">Target Placement / Interview Date</label>
               <input
                 type="date"
                 value={targetDate}
                 onChange={e => setTargetDate(e.target.value)}
-                className="w-full px-3.5 py-2 rounded-xl border border-slate-700 bg-slate-950 text-xs text-white focus:outline-none focus:border-orange-500"
+                className="w-full px-3.5 py-2 rounded-xl border border-border bg-surface-secondary text-xs text-heading focus:outline-none focus:border-accent"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-slate-300 mb-1.5">Daily Study Commitment (Hours)</label>
+              <label className="block text-xs font-medium text-body mb-1.5">Daily Study Commitment (Hours)</label>
               <input
                 type="number"
                 min={1}
                 max={12}
                 value={dailyHours}
                 onChange={e => setDailyHours(Number(e.target.value))}
-                className="w-full px-3.5 py-2 rounded-xl border border-slate-700 bg-slate-950 text-xs text-white focus:outline-none focus:border-orange-500"
+                className="w-full px-3.5 py-2 rounded-xl border border-border bg-surface-secondary text-xs text-heading focus:outline-none focus:border-accent"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-slate-300 mb-1.5">Primary Language</label>
+              <label className="block text-xs font-medium text-body mb-1.5">Primary Language</label>
               <select
                 value={preferredLanguage}
                 onChange={e => setPreferredLanguage(e.target.value)}
-                className="w-full px-3.5 py-2 rounded-xl border border-slate-700 bg-slate-950 text-xs text-white focus:outline-none focus:border-orange-500"
+                className="w-full px-3.5 py-2 rounded-xl border border-border bg-surface-secondary text-xs text-heading focus:outline-none focus:border-accent"
               >
                 <option value="Python">Python</option>
                 <option value="Java">Java</option>
@@ -322,25 +322,25 @@ export default function SettingsPage() {
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-slate-300 mb-1.5">Headline</label>
+              <label className="block text-xs font-medium text-body mb-1.5">Headline</label>
               <input
                 type="text"
                 value={headline}
                 onChange={e => setHeadline(e.target.value)}
                 placeholder="Aspiring Backend Engineer | System Design Enthusiast"
-                className="w-full px-3.5 py-2 rounded-xl border border-slate-700 bg-slate-950 text-xs text-white focus:outline-none focus:border-orange-500"
+                className="w-full px-3.5 py-2 rounded-xl border border-border bg-surface-secondary text-xs text-heading focus:outline-none focus:border-accent"
               />
             </div>
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-slate-300 mb-1.5">Bio</label>
+            <label className="block text-xs font-medium text-body mb-1.5">Bio</label>
             <textarea
               rows={3}
               value={bio}
               onChange={e => setBio(e.target.value)}
               placeholder="Tell us about your background and preparation targets..."
-              className="w-full p-3 rounded-xl border border-slate-700 bg-slate-950 text-xs text-white focus:outline-none focus:border-orange-500 resize-none"
+              className="w-full p-3 rounded-xl border border-border bg-surface-secondary text-xs text-heading focus:outline-none focus:border-accent resize-none"
             />
           </div>
 
@@ -348,7 +348,7 @@ export default function SettingsPage() {
             <button
               type="submit"
               disabled={saving}
-              className="px-5 py-2 rounded-xl bg-orange-500 hover:bg-orange-600 text-white text-xs font-semibold flex items-center gap-1.5"
+              className="px-5 py-2 rounded-xl bg-accent hover:bg-accent-hover text-white text-xs font-semibold flex items-center gap-1.5"
             >
               <Save className="w-3.5 h-3.5" />
               <span>{saving ? "Saving..." : "Save Profile"}</span>
@@ -359,45 +359,45 @@ export default function SettingsPage() {
 
       {/* Preferences Tab */}
       {activeTab === "preferences" && (
-        <div className="p-6 rounded-2xl border border-slate-800 bg-[#0f172a] shadow-xl space-y-6">
+        <div className="p-6 rounded-2xl border border-border bg-surface shadow-sm space-y-6">
           <div className="space-y-4">
-            <div className="flex items-center justify-between p-3.5 rounded-xl border border-slate-800 bg-slate-900/60">
+            <div className="flex items-center justify-between p-3.5 rounded-xl border border-border bg-surface-secondary">
               <div>
-                <div className="text-xs font-semibold text-white">Visual Theme</div>
-                <div className="text-[11px] text-slate-400">Toggle between Dark Mode and Light Mode</div>
+                <div className="text-xs font-semibold text-heading">Visual Theme</div>
+                <div className="text-[11px] text-body">Toggle between Dark Mode and Light Mode</div>
               </div>
               <button
                 type="button"
                 onClick={toggleTheme}
-                className="px-3.5 py-1.5 rounded-xl border border-slate-700 bg-slate-800 text-xs font-semibold text-white"
+                className="px-3.5 py-1.5 rounded-xl border border-border bg-surface-secondary text-xs font-semibold text-white"
               >
-                Current: <span className="capitalize text-orange-400">{theme}</span>
+                Current: <span className="capitalize text-accent-hover">{theme}</span>
               </button>
             </div>
 
-            <div className="flex items-center justify-between p-3.5 rounded-xl border border-slate-800 bg-slate-900/60">
+            <div className="flex items-center justify-between p-3.5 rounded-xl border border-border bg-surface-secondary">
               <div>
-                <div className="text-xs font-semibold text-white">Task Reminders</div>
-                <div className="text-[11px] text-slate-400">In-app notifications when scheduled tasks are due</div>
+                <div className="text-xs font-semibold text-heading">Task Reminders</div>
+                <div className="text-[11px] text-body">In-app notifications when scheduled tasks are due</div>
               </div>
               <input
                 type="checkbox"
                 checked={taskReminders}
                 onChange={e => setTaskReminders(e.target.checked)}
-                className="w-4 h-4 rounded text-orange-500"
+                className="w-4 h-4 rounded text-accent-hover"
               />
             </div>
 
-            <div className="flex items-center justify-between p-3.5 rounded-xl border border-slate-800 bg-slate-900/60">
+            <div className="flex items-center justify-between p-3.5 rounded-xl border border-border bg-surface-secondary">
               <div>
-                <div className="text-xs font-semibold text-white">Streak Milestone Alerts</div>
-                <div className="text-[11px] text-slate-400">Celebration popups for 7, 14, and 30-day consistency streaks</div>
+                <div className="text-xs font-semibold text-heading">Streak Milestone Alerts</div>
+                <div className="text-[11px] text-body">Celebration popups for 7, 14, and 30-day consistency streaks</div>
               </div>
               <input
                 type="checkbox"
                 checked={streakAlerts}
                 onChange={e => setStreakAlerts(e.target.checked)}
-                className="w-4 h-4 rounded text-orange-500"
+                className="w-4 h-4 rounded text-accent-hover"
               />
             </div>
           </div>
@@ -406,7 +406,7 @@ export default function SettingsPage() {
             <button
               onClick={handleSavePreferences}
               disabled={saving}
-              className="px-5 py-2 rounded-xl bg-orange-500 hover:bg-orange-600 text-white text-xs font-semibold"
+              className="px-5 py-2 rounded-xl bg-accent hover:bg-accent-hover text-white text-xs font-semibold"
             >
               Save Preferences
             </button>
@@ -416,45 +416,45 @@ export default function SettingsPage() {
 
       {/* Security Tab */}
       {activeTab === "security" && (
-        <form onSubmit={handleChangePassword} className="p-6 rounded-2xl border border-slate-800 bg-[#0f172a] shadow-xl space-y-4 max-w-md">
-          <h3 className="text-sm font-bold text-white mb-2">Change Account Password</h3>
+        <form onSubmit={handleChangePassword} className="p-6 rounded-2xl border border-border bg-surface shadow-sm space-y-4 max-w-md">
+          <h3 className="text-sm font-bold text-heading mb-2">Change Account Password</h3>
           <div>
-            <label className="block text-xs font-medium text-slate-300 mb-1">Current Password</label>
+            <label className="block text-xs font-medium text-body mb-1">Current Password</label>
             <input
               type="password"
               required
               value={currentPassword}
               onChange={e => setCurrentPassword(e.target.value)}
-              className="w-full px-3 py-2 rounded-xl border border-slate-700 bg-slate-950 text-xs text-white focus:outline-none focus:border-orange-500"
+              className="w-full px-3 py-2 rounded-xl border border-border bg-surface-secondary text-xs text-heading focus:outline-none focus:border-accent"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-slate-300 mb-1">New Password (8+ chars, Uppercase, Number)</label>
+            <label className="block text-xs font-medium text-body mb-1">New Password (8+ chars, Uppercase, Number)</label>
             <input
               type="password"
               required
               value={newPassword}
               onChange={e => setNewPassword(e.target.value)}
-              className="w-full px-3 py-2 rounded-xl border border-slate-700 bg-slate-950 text-xs text-white focus:outline-none focus:border-orange-500"
+              className="w-full px-3 py-2 rounded-xl border border-border bg-surface-secondary text-xs text-heading focus:outline-none focus:border-accent"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-slate-300 mb-1">Confirm New Password</label>
+            <label className="block text-xs font-medium text-body mb-1">Confirm New Password</label>
             <input
               type="password"
               required
               value={confirmPassword}
               onChange={e => setConfirmPassword(e.target.value)}
-              className="w-full px-3 py-2 rounded-xl border border-slate-700 bg-slate-950 text-xs text-white focus:outline-none focus:border-orange-500"
+              className="w-full px-3 py-2 rounded-xl border border-border bg-surface-secondary text-xs text-heading focus:outline-none focus:border-accent"
             />
           </div>
 
           <button
             type="submit"
             disabled={saving}
-            className="w-full py-2.5 rounded-xl bg-orange-500 hover:bg-orange-600 text-white text-xs font-semibold mt-2"
+            className="w-full py-2.5 rounded-xl bg-accent hover:bg-accent-hover text-white text-xs font-semibold mt-2"
           >
             {saving ? "Updating..." : "Update Password"}
           </button>
@@ -463,28 +463,28 @@ export default function SettingsPage() {
 
       {/* Data & Privacy Tab */}
       {activeTab === "data" && (
-        <div className="p-6 rounded-2xl border border-slate-800 bg-[#0f172a] shadow-xl space-y-6">
+        <div className="p-6 rounded-2xl border border-border bg-surface shadow-sm space-y-6">
           <div className="space-y-4">
-            <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/60 flex items-center justify-between">
+            <div className="p-4 rounded-xl border border-border bg-surface-secondary flex items-center justify-between">
               <div>
-                <div className="text-xs font-semibold text-white">Export Personal Preparation Data</div>
-                <div className="text-[11px] text-slate-400">Download all your solved problems, calendar logs, and notes as JSON</div>
+                <div className="text-xs font-semibold text-heading">Export Personal Preparation Data</div>
+                <div className="text-[11px] text-body">Download all your solved problems, calendar logs, and notes as JSON</div>
               </div>
               <button
                 type="button"
                 onClick={handleExportData}
-                className="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-semibold flex items-center gap-1.5"
+                className="px-4 py-2 rounded-xl bg-surface-secondary hover:bg-border-subtle text-white text-xs font-semibold flex items-center gap-1.5"
               >
                 <Download className="w-3.5 h-3.5" />
                 <span>Export JSON</span>
               </button>
             </div>
 
-            <div className="p-4 rounded-xl border border-red-900/40 bg-red-950/20 flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+            <div className="p-4 rounded-xl border border-border bg-surface-secondary flex flex-col sm:flex-row sm:items-end justify-between gap-3">
               <div className="space-y-2">
-                <div className="text-xs font-semibold text-red-300">Delete Account & Progress</div>
-                <div className="text-[11px] text-red-400/80">Permanently erase your account, calendar history, and solved progress</div>
-                <label htmlFor="delete-password" className="block text-[11px] text-red-300">
+                <div className="text-xs font-semibold text-status-danger">Delete Account & Progress</div>
+                <div className="text-[11px] text-status-danger">Permanently erase your account, calendar history, and solved progress</div>
+                <label htmlFor="delete-password" className="block text-[11px] text-status-danger">
                   Current password
                 </label>
                 <input
@@ -493,10 +493,10 @@ export default function SettingsPage() {
                   autoComplete="current-password"
                   value={deletePassword}
                   onChange={e => setDeletePassword(e.target.value)}
-                  className="w-full sm:w-64 px-3 py-1.5 rounded-lg bg-slate-900 border border-red-900/60 text-xs text-slate-200 focus:outline-none focus:border-red-500"
+                  className="w-full sm:w-64 px-3 py-1.5 rounded-lg bg-surface border border-border text-xs text-heading focus:outline-none focus:border-status-danger"
                 />
                 {deleteError && (
-                  <p role="alert" className="text-[11px] text-red-300">
+                  <p role="alert" className="text-[11px] text-status-danger">
                     {deleteError}
                   </p>
                 )}
@@ -504,7 +504,7 @@ export default function SettingsPage() {
               <button
                 type="button"
                 onClick={handleDeleteAccount}
-                className="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-semibold flex items-center gap-1.5"
+                className="px-4 py-2 rounded-xl bg-status-danger hover:bg-status-danger text-white text-xs font-semibold flex items-center gap-1.5"
               >
                 <Trash2 className="w-3.5 h-3.5" />
                 <span>Delete Account</span>

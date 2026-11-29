@@ -69,13 +69,13 @@ export default function AnalyticsPage() {
     return (
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <div className="space-y-6 animate-pulse">
-          <div className="h-28 bg-slate-900 rounded-2xl border border-slate-800" />
+          <div className="h-28 bg-surface rounded-2xl border border-border" />
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             {[1, 2, 3].map(i => (
-              <div key={i} className="h-32 bg-slate-900 rounded-2xl border border-slate-800" />
+              <div key={i} className="h-32 bg-surface rounded-2xl border border-border" />
             ))}
           </div>
-          <div className="h-64 bg-slate-900 rounded-2xl border border-slate-800" />
+          <div className="h-64 bg-surface rounded-2xl border border-border" />
         </div>
       </div>
     );
@@ -88,72 +88,72 @@ export default function AnalyticsPage() {
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
       {/* Header */}
-      <div className="p-6 sm:p-8 rounded-2xl border border-slate-800 bg-[#0f172a] shadow-xl space-y-2">
-        <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-orange-500/10 border border-orange-500/20 text-orange-400 text-xs font-medium">
+      <div className="p-6 sm:p-8 rounded-2xl border border-border bg-surface shadow-sm space-y-2">
+        <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-surface-secondary border border-border text-accent-hover text-xs font-medium">
           <BarChart2 className="w-3.5 h-3.5" />
           <span>Real Database Analytics</span>
         </div>
-        <h1 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
+        <h1 className="text-2xl sm:text-3xl font-extrabold text-heading tracking-tight">
           Performance & Consistency Insights
         </h1>
-        <p className="text-xs sm:text-sm text-slate-400 max-w-2xl">
+        <p className="text-xs sm:text-sm text-body max-w-2xl">
           Visual statistics calculated directly from your persistent activity logs, solved problems, and preparation schedule.
         </p>
       </div>
 
       {/* Top Level KPIs */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-        <div className="p-5 rounded-2xl border border-slate-800 bg-[#0f172a]">
-          <div className="text-xs text-slate-400">Total Active Days</div>
-          <div className="text-2xl font-black text-white font-mono mt-1">
-            {activeDays} <span className="text-xs font-normal text-slate-400 font-sans">days</span>
+        <div className="p-5 rounded-2xl border border-border bg-surface">
+          <div className="text-xs text-body">Total Active Days</div>
+          <div className="text-2xl font-black text-heading font-mono mt-1">
+            {activeDays} <span className="text-xs font-normal text-body font-sans">days</span>
           </div>
-          <div className="text-[11px] text-emerald-400 mt-1">Proven study routine</div>
+          <div className="text-[11px] text-status-success mt-1">Proven study routine</div>
         </div>
 
-        <div className="p-5 rounded-2xl border border-slate-800 bg-[#0f172a]">
-          <div className="text-xs text-slate-400">Task Completion Rate</div>
-          <div className="text-2xl font-black text-white font-mono mt-1">
+        <div className="p-5 rounded-2xl border border-border bg-surface">
+          <div className="text-xs text-body">Task Completion Rate</div>
+          <div className="text-2xl font-black text-heading font-mono mt-1">
             {tasks.overallCompletionRate}%
           </div>
-          <div className="text-[11px] text-slate-400 mt-1">
+          <div className="text-[11px] text-body mt-1">
             {tasks.totalCompleted} of {tasks.totalPlanned} tasks
           </div>
         </div>
 
-        <div className="p-5 rounded-2xl border border-slate-800 bg-[#0f172a]">
-          <div className="text-xs text-slate-400">DSA Solved</div>
-          <div className="text-2xl font-black text-white font-mono mt-1">
+        <div className="p-5 rounded-2xl border border-border bg-surface">
+          <div className="text-xs text-body">DSA Solved</div>
+          <div className="text-2xl font-black text-heading font-mono mt-1">
             {dsaByDifficulty.Easy + dsaByDifficulty.Medium + dsaByDifficulty.Hard}
           </div>
-          <div className="text-[10px] font-mono text-slate-400 mt-1">
+          <div className="text-[10px] font-mono text-body mt-1">
             E: {dsaByDifficulty.Easy} • M: {dsaByDifficulty.Medium} • H: {dsaByDifficulty.Hard}
           </div>
         </div>
 
-        <div className="p-5 rounded-2xl border border-slate-800 bg-[#0f172a]">
-          <div className="text-xs text-slate-400">Mastered Dev Topics</div>
-          <div className="text-2xl font-black text-white font-mono mt-1">
+        <div className="p-5 rounded-2xl border border-border bg-surface">
+          <div className="text-xs text-body">Mastered Dev Topics</div>
+          <div className="text-2xl font-black text-heading font-mono mt-1">
             {devCategories.reduce((acc, c) => acc + c.completed, 0)}
           </div>
-          <div className="text-[11px] text-blue-400 mt-1">Interview architecture</div>
+          <div className="text-[11px] text-status-info mt-1">Interview architecture</div>
         </div>
       </div>
 
       {/* 90-Day Activity Heatmap */}
-      <div className="p-6 rounded-2xl border border-slate-800 bg-[#0f172a] shadow-xl space-y-4">
+      <div className="p-6 rounded-2xl border border-border bg-surface shadow-sm space-y-4">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <Calendar className="w-4 h-4 text-orange-400" />
-            <h3 className="text-sm font-bold text-white">90-Day Activity Heatmap</h3>
+            <Calendar className="w-4 h-4 text-accent-hover" />
+            <h3 className="text-sm font-bold text-heading">90-Day Activity Heatmap</h3>
           </div>
-          <div className="flex items-center gap-1.5 text-[10px] font-mono text-slate-400">
+          <div className="flex items-center gap-1.5 text-[10px] font-mono text-body">
             <span>Less</span>
-            <span className="w-2.5 h-2.5 rounded-sm bg-slate-900 border border-slate-800" />
-            <span className="w-2.5 h-2.5 rounded-sm bg-orange-950/60" />
-            <span className="w-2.5 h-2.5 rounded-sm bg-orange-800/80" />
-            <span className="w-2.5 h-2.5 rounded-sm bg-orange-600" />
-            <span className="w-2.5 h-2.5 rounded-sm bg-orange-500" />
+            <span className="w-2.5 h-2.5 rounded-sm bg-surface border border-border" />
+            <span className="w-2.5 h-2.5 rounded-sm bg-surface-secondary" />
+            <span className="w-2.5 h-2.5 rounded-sm bg-surface-secondary" />
+            <span className="w-2.5 h-2.5 rounded-sm bg-accent" />
+            <span className="w-2.5 h-2.5 rounded-sm bg-accent" />
             <span>More</span>
           </div>
         </div>
@@ -161,11 +161,11 @@ export default function AnalyticsPage() {
         {/* Heatmap Grid */}
         <div className="grid grid-flow-col grid-rows-7 gap-1 overflow-x-auto py-2">
           {heatmap.map((cell) => {
-            let bgClass = "bg-slate-900/60 border border-slate-800/60";
-            if (cell.level === 1) bgClass = "bg-orange-950/80 border border-orange-900/60";
-            if (cell.level === 2) bgClass = "bg-orange-800/80 border border-orange-700/60";
-            if (cell.level === 3) bgClass = "bg-orange-600 border border-orange-500/80";
-            if (cell.level === 4) bgClass = "bg-orange-500 border border-amber-400";
+            let bgClass = "bg-surface-secondary border border-border";
+            if (cell.level === 1) bgClass = "bg-surface-secondary border border-border";
+            if (cell.level === 2) bgClass = "bg-surface-secondary border border-border";
+            if (cell.level === 3) bgClass = "bg-accent border border-border";
+            if (cell.level === 4) bgClass = "bg-accent border border-border";
 
             return (
               <div
@@ -181,13 +181,13 @@ export default function AnalyticsPage() {
       {/* Grid: Study Hours per Week & Topic Breakdown */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
         {/* Weekly Study Hours */}
-        <div className="p-6 rounded-2xl border border-slate-800 bg-[#0f172a] shadow-xl space-y-4">
-          <div className="flex items-center justify-between pb-3 border-b border-slate-800">
+        <div className="p-6 rounded-2xl border border-border bg-surface shadow-sm space-y-4">
+          <div className="flex items-center justify-between pb-3 border-b border-border">
             <div className="flex items-center gap-2">
-              <Clock className="w-4 h-4 text-purple-400" />
-              <h3 className="text-sm font-bold text-white">Study Hours by Week</h3>
+              <Clock className="w-4 h-4 text-accent-hover" />
+              <h3 className="text-sm font-bold text-heading">Study Hours by Week</h3>
             </div>
-            <span className="text-[10px] font-mono text-slate-400">Last 4 Weeks</span>
+            <span className="text-[10px] font-mono text-body">Last 4 Weeks</span>
           </div>
 
           <div className="flex items-end justify-between gap-4 h-48 pt-6 px-4">
@@ -195,14 +195,14 @@ export default function AnalyticsPage() {
               const heightPercent = Math.min(100, Math.max(10, (w.hours / 25) * 100));
               return (
                 <div key={w.label} className="flex-1 flex flex-col items-center gap-2">
-                  <div className="text-[11px] font-mono text-slate-300 font-bold">{w.hours}h</div>
-                  <div className="w-full bg-slate-800/60 rounded-t-xl h-32 flex items-end p-1">
+                  <div className="text-[11px] font-mono text-body font-bold">{w.hours}h</div>
+                  <div className="w-full bg-surface-secondary rounded-t-xl h-32 flex items-end p-1">
                     <div
-                      className="w-full bg-gradient-to-t from-purple-600 to-indigo-500 rounded-t-lg transition-all duration-300"
+                      className="w-full bg-accent rounded-t-lg transition-all duration-300"
                       style={{ height: `${heightPercent}%` }}
                     />
                   </div>
-                  <div className="text-xs font-mono text-slate-400">{w.label}</div>
+                  <div className="text-xs font-mono text-body">{w.label}</div>
                 </div>
               );
             })}
@@ -210,26 +210,26 @@ export default function AnalyticsPage() {
         </div>
 
         {/* Strongest & Weakest Topics Insight */}
-        <div className="p-6 rounded-2xl border border-slate-800 bg-[#0f172a] shadow-xl space-y-4">
-          <div className="flex items-center gap-2 pb-3 border-b border-slate-800">
-            <Award className="w-4 h-4 text-amber-400" />
-            <h3 className="text-sm font-bold text-white">Pattern Strengths & Areas to Target</h3>
+        <div className="p-6 rounded-2xl border border-border bg-surface shadow-sm space-y-4">
+          <div className="flex items-center gap-2 pb-3 border-b border-border">
+            <Award className="w-4 h-4 text-status-warning" />
+            <h3 className="text-sm font-bold text-heading">Pattern Strengths & Areas to Target</h3>
           </div>
 
           <div className="space-y-4 text-xs">
             <div>
-              <div className="font-semibold text-emerald-400 flex items-center gap-1.5 mb-2">
+              <div className="font-semibold text-status-success flex items-center gap-1.5 mb-2">
                 <CheckCircle2 className="w-3.5 h-3.5" />
                 <span>Strongest Patterns (Most Practice Logged)</span>
               </div>
               {insights.strongestTopics.length === 0 ? (
-                <div className="text-slate-400 pl-5">Solve more DSA problems to populate strength metrics.</div>
+                <div className="text-body pl-5">Solve more DSA problems to populate strength metrics.</div>
               ) : (
                 <div className="space-y-1.5 pl-5">
                   {insights.strongestTopics.map((t) => (
-                    <div key={t.topic} className="flex items-center justify-between text-slate-300 font-mono">
+                    <div key={t.topic} className="flex items-center justify-between text-body font-mono">
                       <span>{t.topic}</span>
-                      <span className="text-emerald-400 font-bold">{t.solved_count} solved</span>
+                      <span className="text-status-success font-bold">{t.solved_count} solved</span>
                     </div>
                   ))}
                 </div>
@@ -237,18 +237,18 @@ export default function AnalyticsPage() {
             </div>
 
             <div>
-              <div className="font-semibold text-amber-400 flex items-center gap-1.5 mb-2">
+              <div className="font-semibold text-status-warning flex items-center gap-1.5 mb-2">
                 <AlertCircle className="w-3.5 h-3.5" />
                 <span>Recommended Focus (Untackled Topics)</span>
               </div>
               {insights.weakestTopics.length === 0 ? (
-                <div className="text-slate-400 pl-5">All core patterns have at least one solved problem!</div>
+                <div className="text-body pl-5">All core patterns have at least one solved problem!</div>
               ) : (
                 <div className="space-y-1.5 pl-5">
                   {insights.weakestTopics.map((t) => (
-                    <div key={t.topic} className="flex items-center justify-between text-slate-300 font-mono">
+                    <div key={t.topic} className="flex items-center justify-between text-body font-mono">
                       <span>{t.topic}</span>
-                      <span className="text-slate-400">0 of {t.total_in_topic} done</span>
+                      <span className="text-body">0 of {t.total_in_topic} done</span>
                     </div>
                   ))}
                 </div>

@@ -118,28 +118,28 @@ export default function RevisionsPage() {
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
       {/* Header */}
-      <div className="p-6 sm:p-8 rounded-2xl border border-slate-800 bg-[#0f172a] shadow-xl space-y-2">
-        <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-purple-500/10 border border-purple-500/20 text-purple-400 text-xs font-medium">
+      <div className="p-6 sm:p-8 rounded-2xl border border-border bg-surface shadow-sm space-y-2">
+        <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-surface-secondary border border-border text-accent-hover text-xs font-medium">
           <RotateCcw className="w-3.5 h-3.5" />
           <span>Spaced Repetition & Bookmarks</span>
         </div>
-        <h1 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
+        <h1 className="text-2xl sm:text-3xl font-extrabold text-heading tracking-tight">
           Revision Queue & Saved Bank
         </h1>
-        <p className="text-xs sm:text-sm text-slate-400 max-w-2xl">
+        <p className="text-xs sm:text-sm text-body max-w-2xl">
           Cement your problem-solving memory with automated spaced repetition reminders (+3, +7, +14 days) and review bookmarked questions.
         </p>
       </div>
 
       {/* Tabs Switcher: Revisions vs Bookmarks */}
-      <div className="flex items-center justify-between border-b border-slate-800 pb-3 flex-wrap gap-4">
+      <div className="flex items-center justify-between border-b border-border pb-3 flex-wrap gap-4">
         <div className="flex items-center gap-2">
           <button
             onClick={() => setActiveTab("revisions")}
             className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center gap-2 ${
               activeTab === "revisions"
-                ? "bg-orange-500 text-white shadow-md shadow-orange-500/20"
-                : "bg-slate-900 text-slate-400 hover:text-white"
+                ? "bg-accent text-white shadow-md"
+                : "bg-surface text-body hover:text-heading"
             }`}
           >
             <RotateCcw className="w-4 h-4" />
@@ -150,8 +150,8 @@ export default function RevisionsPage() {
             onClick={() => setActiveTab("bookmarks")}
             className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center gap-2 ${
               activeTab === "bookmarks"
-                ? "bg-orange-500 text-white shadow-md shadow-orange-500/20"
-                : "bg-slate-900 text-slate-400 hover:text-white"
+                ? "bg-accent text-white shadow-md"
+                : "bg-surface text-body hover:text-heading"
             }`}
           >
             <Bookmark className="w-4 h-4" />
@@ -165,7 +165,7 @@ export default function RevisionsPage() {
             <button
               onClick={() => setFilter("all")}
               className={`px-2.5 py-1 rounded-lg text-xs font-semibold ${
-                filter === "all" ? "bg-slate-800 text-orange-400" : "text-slate-400 hover:text-white"
+                filter === "all" ? "bg-surface-secondary text-accent-hover" : "text-body hover:text-heading"
               }`}
             >
               All
@@ -173,7 +173,7 @@ export default function RevisionsPage() {
             <button
               onClick={() => setFilter("upcoming")}
               className={`px-2.5 py-1 rounded-lg text-xs font-semibold ${
-                filter === "upcoming" ? "bg-slate-800 text-orange-400" : "text-slate-400 hover:text-white"
+                filter === "upcoming" ? "bg-surface-secondary text-accent-hover" : "text-body hover:text-heading"
               }`}
             >
               Upcoming ({counts.upcoming_count})
@@ -181,7 +181,7 @@ export default function RevisionsPage() {
             <button
               onClick={() => setFilter("overdue")}
               className={`px-2.5 py-1 rounded-lg text-xs font-semibold ${
-                filter === "overdue" ? "bg-rose-950/40 text-rose-400" : "text-slate-400 hover:text-white"
+                filter === "overdue" ? "bg-surface-secondary text-status-danger" : "text-body hover:text-heading"
               }`}
             >
               Overdue ({counts.overdue_count})
@@ -189,7 +189,7 @@ export default function RevisionsPage() {
             <button
               onClick={() => setFilter("completed")}
               className={`px-2.5 py-1 rounded-lg text-xs font-semibold ${
-                filter === "completed" ? "bg-emerald-950/40 text-emerald-400" : "text-slate-400 hover:text-white"
+                filter === "completed" ? "bg-surface-secondary text-status-success" : "text-body hover:text-heading"
               }`}
             >
               Done ({counts.completed_count})
@@ -202,10 +202,10 @@ export default function RevisionsPage() {
       {activeTab === "revisions" ? (
         <div className="space-y-3">
           {revisions.length === 0 ? (
-            <div className="p-12 text-center rounded-2xl border border-slate-800 bg-[#0f172a] space-y-2">
-              <CheckCircle2 className="w-8 h-8 text-slate-400 mx-auto" />
-              <h3 className="text-sm font-semibold text-white">No revisions due in this filter</h3>
-              <p className="text-xs text-slate-400">
+            <div className="p-12 text-center rounded-2xl border border-border bg-surface space-y-2">
+              <CheckCircle2 className="w-8 h-8 text-body mx-auto" />
+              <h3 className="text-sm font-semibold text-heading">No revisions due in this filter</h3>
+              <p className="text-xs text-body">
                 When you solve DSA problems or technical questions, schedule a revision to review here!
               </p>
             </div>
@@ -217,35 +217,35 @@ export default function RevisionsPage() {
                   key={rev.id}
                   className={`p-4 rounded-xl border transition flex items-center justify-between gap-4 ${
                     rev.is_completed
-                      ? "bg-slate-900/40 border-slate-800/60 opacity-75"
+                      ? "bg-surface-secondary border-border opacity-75"
                       : isOverdue
-                      ? "bg-rose-950/20 border-rose-900/40"
-                      : "bg-[#0f172a] border-slate-800 hover:border-slate-700"
+                      ? "bg-surface-secondary border-border"
+                      : "bg-surface border-border hover:border-accent"
                   }`}
                 >
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-2 flex-wrap">
-                      <span className="text-xs sm:text-sm font-bold text-white">
+                      <span className="text-xs sm:text-sm font-bold text-heading">
                         {rev.question_title}
                       </span>
-                      <span className="text-[10px] font-mono px-1.5 py-0.2 rounded bg-purple-500/10 text-purple-400 border border-purple-500/20 uppercase">
+                      <span className="text-[10px] font-mono px-1.5 py-0.2 rounded bg-surface-secondary text-accent-hover border border-border uppercase">
                         {rev.question_type}
                       </span>
                       <span
                         className={`text-[10px] font-mono px-1.5 py-0.2 rounded ${
                           rev.question_difficulty === "Easy"
-                            ? "bg-emerald-950 text-emerald-400"
+                            ? "bg-surface-secondary text-status-success"
                             : rev.question_difficulty === "Medium"
-                            ? "bg-amber-950 text-amber-400"
-                            : "bg-rose-950 text-rose-400"
+                            ? "bg-surface-secondary text-status-warning"
+                            : "bg-surface-secondary text-status-danger"
                         }`}
                       >
                         {rev.question_difficulty}
                       </span>
                     </div>
 
-                    <div className="flex items-center gap-3 mt-1.5 text-xs text-slate-400 font-mono">
-                      <span className={isOverdue ? "text-rose-400 font-bold" : ""}>
+                    <div className="flex items-center gap-3 mt-1.5 text-xs text-body font-mono">
+                      <span className={isOverdue ? "text-status-danger font-bold" : ""}>
                         Due: {rev.scheduled_date}
                       </span>
                       <span>•</span>
@@ -253,7 +253,7 @@ export default function RevisionsPage() {
                       {rev.notes && (
                         <>
                           <span>•</span>
-                          <span className="truncate max-w-xs text-slate-400">{rev.notes}</span>
+                          <span className="truncate max-w-xs text-body">{rev.notes}</span>
                         </>
                       )}
                     </div>
@@ -265,7 +265,7 @@ export default function RevisionsPage() {
                         href={rev.question_url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="p-2 rounded-lg bg-slate-900 border border-slate-800 text-slate-300 hover:text-white"
+                        className="p-2 rounded-lg bg-surface border border-border text-body hover:text-heading"
                         title="Open external problem link"
                       >
                         <ExternalLink className="w-3.5 h-3.5" />
@@ -275,7 +275,7 @@ export default function RevisionsPage() {
                     {!rev.is_completed && (
                       <button
                         onClick={() => handleCompleteRevision(rev.id)}
-                        className="px-3 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-semibold flex items-center gap-1 shadow-sm"
+                        className="px-3 py-1.5 rounded-lg bg-status-success hover:bg-status-success text-white text-xs font-semibold flex items-center gap-1 shadow-sm"
                       >
                         <Check className="w-3.5 h-3.5" />
                         <span>Reviewed</span>
@@ -291,10 +291,10 @@ export default function RevisionsPage() {
         /* Bookmarks Tab */
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {bookmarks.length === 0 ? (
-            <div className="col-span-2 p-12 text-center rounded-2xl border border-slate-800 bg-[#0f172a] space-y-2">
-              <Bookmark className="w-8 h-8 text-slate-400 mx-auto" />
-              <h3 className="text-sm font-semibold text-white">No bookmarked questions yet</h3>
-              <p className="text-xs text-slate-400">
+            <div className="col-span-2 p-12 text-center rounded-2xl border border-border bg-surface space-y-2">
+              <Bookmark className="w-8 h-8 text-body mx-auto" />
+              <h3 className="text-sm font-semibold text-heading">No bookmarked questions yet</h3>
+              <p className="text-xs text-body">
                 Click the bookmark icon on any DSA pattern or interview question to save it to your personal library.
               </p>
             </div>
@@ -302,38 +302,38 @@ export default function RevisionsPage() {
             bookmarks.map(b => (
               <div
                 key={b.bookmark_id}
-                className="p-4 rounded-xl border border-slate-800 bg-[#0f172a] flex flex-col justify-between space-y-3"
+                className="p-4 rounded-xl border border-border bg-surface flex flex-col justify-between space-y-3"
               >
                 <div>
                   <div className="flex items-center justify-between mb-2">
-                    <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-orange-500/10 text-orange-400 uppercase">
+                    <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-surface-secondary text-accent-hover uppercase">
                       {b.type} • {b.category}
                     </span>
                     <button
                       onClick={() => handleRemoveBookmark(b.id)}
-                      className="text-slate-400 hover:text-red-400 p-1"
+                      className="text-body hover:text-status-danger p-1"
                       title="Remove bookmark"
                     >
                       ✕
                     </button>
                   </div>
-                  <h4 className="text-sm font-bold text-white">{b.title}</h4>
+                  <h4 className="text-sm font-bold text-heading">{b.title}</h4>
                 </div>
 
-                <div className="pt-2 border-t border-slate-800 flex items-center justify-between text-xs">
-                  <span className="font-mono text-slate-400 capitalize">Status: {b.user_status}</span>
+                <div className="pt-2 border-t border-border flex items-center justify-between text-xs">
+                  <span className="font-mono text-body capitalize">Status: {b.user_status}</span>
                   {b.external_url ? (
                     <a
                       href={b.external_url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-orange-400 hover:underline flex items-center gap-1"
+                      className="text-accent-hover hover:underline flex items-center gap-1"
                     >
                       <span>Problem Link</span>
                       <ExternalLink className="w-3 h-3" />
                     </a>
                   ) : (
-                    <Link href="/core-cs" className="text-orange-400 hover:underline">
+                    <Link href="/core-cs" className="text-accent-hover hover:underline">
                       View in Core CS
                     </Link>
                   )}

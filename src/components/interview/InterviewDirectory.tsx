@@ -164,23 +164,23 @@ export function InterviewDirectory({ questions, technologies }: InterviewDirecto
   return (
     <div className="space-y-8">
       {/* Search & Filter Bar */}
-      <div className="p-5 sm:p-6 rounded-2xl border border-[#99958E] bg-[#CFCCC6] space-y-4 shadow-xs">
+      <div className="p-5 sm:p-6 rounded-2xl border border-border bg-[#CFCCC6] space-y-4 shadow-xs">
         <div className="flex flex-col md:flex-row gap-4">
           {/* Search */}
           <div className="relative flex-1">
-            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#383431]" />
+            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-body" />
             <input
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search interview questions by title, keyword, or concept..."
-              className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[#BBB7B0]/60 border border-[#99958E] text-sm text-[#272624] placeholder:text-[#5A5652] focus:outline-none focus:border-[#A34823]"
+              className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[#BBB7B0]/60 border border-border text-sm text-heading placeholder:text-[#5A5652] focus:outline-none focus:border-[#A34823]"
             />
           </div>
 
           {/* Technology Filter Pills */}
           <div className="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0">
-            <span className="text-xs text-[#383431] font-mono shrink-0 font-medium">Tech:</span>
+            <span className="text-xs text-body font-mono shrink-0 font-medium">Tech:</span>
             <button
               onClick={() => {
                 setSelectedTech("all");
@@ -189,7 +189,7 @@ export function InterviewDirectory({ questions, technologies }: InterviewDirecto
               className={`px-3 py-1.5 rounded-lg text-xs font-medium shrink-0 transition cursor-pointer ${
                 selectedTech === "all"
                   ? "bg-[#A34823] text-white shadow-xs"
-                  : "bg-[#BBB7B0] border border-[#99958E] text-[#272624] hover:bg-[#AAA7A3]"
+                  : "bg-[#BBB7B0] border border-border text-heading hover:bg-[#AAA7A3]"
               }`}
             >
               All Tech
@@ -204,7 +204,7 @@ export function InterviewDirectory({ questions, technologies }: InterviewDirecto
                 className={`px-3 py-1.5 rounded-lg text-xs font-medium shrink-0 transition cursor-pointer ${
                   selectedTech === t.slug
                     ? "bg-[#A34823] text-white shadow-xs"
-                    : "bg-[#BBB7B0] border border-[#99958E] text-[#272624] hover:bg-[#AAA7A3]"
+                    : "bg-[#BBB7B0] border border-border text-heading hover:bg-[#AAA7A3]"
                 }`}
               >
                 {t.name}
@@ -214,11 +214,11 @@ export function InterviewDirectory({ questions, technologies }: InterviewDirecto
         </div>
 
         {/* Secondary Filters: Topics & Difficulty */}
-        <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-[#99958E]/60 text-xs">
+        <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-border/60 text-xs">
           <div className="flex flex-wrap items-center gap-4">
             {/* Status Filter */}
             <div className="flex items-center gap-1.5">
-              <span className="text-slate-500 font-mono">Status:</span>
+              <span className="text-body font-mono">Status:</span>
               {[
                 { id: "all", label: "All" },
                 { id: "mastered", label: "Mastered" },
@@ -229,8 +229,8 @@ export function InterviewDirectory({ questions, technologies }: InterviewDirecto
                   onClick={() => setSelectedStatus(s.id)}
                   className={`px-2.5 py-0.5 rounded-md transition ${
                     selectedStatus === s.id
-                      ? "bg-purple-600 text-white font-medium"
-                      : "bg-slate-900 text-slate-400 border border-slate-800"
+                      ? "bg-accent text-white font-medium"
+                      : "bg-surface text-body border border-border"
                   }`}
                 >
                   {s.label}
@@ -240,11 +240,11 @@ export function InterviewDirectory({ questions, technologies }: InterviewDirecto
 
             {/* Topic Filter */}
             <div className="flex items-center gap-2">
-              <span className="text-[#383431] font-mono font-medium">Topic:</span>
+              <span className="text-body font-mono font-medium">Topic:</span>
               <select
                 value={selectedTopic}
                 onChange={(e) => setSelectedTopic(e.target.value)}
-                className="bg-[#BBB7B0] border border-[#99958E] rounded-lg px-2.5 py-1 text-[#272624] text-xs focus:outline-none focus:border-[#A34823]"
+                className="bg-[#BBB7B0] border border-border rounded-lg px-2.5 py-1 text-heading text-xs focus:outline-none focus:border-[#A34823]"
               >
                 {topics.map((top) => (
                   <option key={top} value={top}>
@@ -256,15 +256,15 @@ export function InterviewDirectory({ questions, technologies }: InterviewDirecto
 
             {/* Difficulty Filter */}
             <div className="flex items-center gap-1.5">
-              <span className="text-[#383431] font-mono font-medium">Difficulty:</span>
+              <span className="text-body font-mono font-medium">Difficulty:</span>
               {["all", "Easy", "Medium", "Hard"].map((d) => (
                 <button
                   key={d}
                   onClick={() => setSelectedDifficulty(d)}
                   className={`px-2.5 py-0.5 rounded-md transition cursor-pointer ${
                     selectedDifficulty === d
-                      ? "text-[#A34823] font-bold bg-[#BBB7B0] border border-[#99958E]"
-                      : "text-[#383431] hover:text-[#272624]"
+                      ? "text-[#A34823] font-bold bg-[#BBB7B0] border border-border"
+                      : "text-body hover:text-heading"
                   }`}
                 >
                   {d === "all" ? "All" : d}
@@ -274,13 +274,13 @@ export function InterviewDirectory({ questions, technologies }: InterviewDirecto
           </div>
 
           <div className="flex items-center gap-3">
-            <span className="font-mono text-[#383431]">
+            <span className="font-mono text-body">
               Showing {filteredQuestions.length} of {questions.length} questions
             </span>
             {hasActiveFilters && (
               <button
                 onClick={clearFilters}
-                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-[#BBB7B0] border border-[#99958E] text-[#272624] hover:bg-[#AAA7A3] cursor-pointer"
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-[#BBB7B0] border border-border text-heading hover:bg-[#AAA7A3] cursor-pointer"
               >
                 <X className="w-3.5 h-3.5" />
                 <span>Reset</span>
@@ -292,10 +292,10 @@ export function InterviewDirectory({ questions, technologies }: InterviewDirecto
 
       {/* Questions Grid */}
       {filteredQuestions.length === 0 ? (
-        <div className="py-16 text-center rounded-2xl border border-[#99958E] bg-[#CFCCC6]">
-          <BookOpen className="w-10 h-10 text-[#383431] mx-auto mb-3 opacity-50" />
-          <h3 className="text-base font-semibold text-[#272624]">No interview questions matched</h3>
-          <p className="text-xs text-[#383431] mt-1 max-w-sm mx-auto">
+        <div className="py-16 text-center rounded-2xl border border-border bg-[#CFCCC6]">
+          <BookOpen className="w-10 h-10 text-body mx-auto mb-3 opacity-50" />
+          <h3 className="text-base font-semibold text-heading">No interview questions matched</h3>
+          <p className="text-xs text-body mt-1 max-w-sm mx-auto">
             Try adjusting your search terms or clearing technology and topic filters.
           </p>
           <button
@@ -318,17 +318,17 @@ export function InterviewDirectory({ questions, technologies }: InterviewDirecto
                 href={`/interview-questions/${q.technologySlug}/${q.slug}`}
                 className={`group p-6 rounded-2xl border transition flex flex-col justify-between space-y-4 shadow-sm ${
                   isMastered
-                    ? "bg-emerald-950/10 border-emerald-800/40"
-                    : "bg-[#0f172a]/40 border-slate-800 hover:bg-[#131d33] hover:border-purple-500/30"
+                    ? "bg-surface-secondary border-border"
+                    : "bg-surface-secondary border-border hover:bg-surface-secondary hover:border-accent"
                 }`}
               >
                 <div className="space-y-3">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
-                      <span className="text-[11px] font-mono uppercase px-2 py-0.5 rounded bg-slate-800 text-purple-400 border border-slate-700">
+                      <span className="text-[11px] font-mono uppercase px-2 py-0.5 rounded bg-surface-secondary text-accent-hover border border-border">
                         {q.technologySlug}
                       </span>
-                      <span className="text-xs font-mono text-slate-400">{q.topic}</span>
+                      <span className="text-xs font-mono text-body">{q.topic}</span>
                     </div>
 
                     <div className="flex items-center gap-2">
@@ -336,11 +336,11 @@ export function InterviewDirectory({ questions, technologies }: InterviewDirecto
                       <button
                         type="button"
                         onClick={(e) => handleToggleBookmark(q.id, e)}
-                        className="p-1 text-slate-400 hover:text-orange-400"
+                        className="p-1 text-body hover:text-accent-hover"
                         title={isBookmarked ? "Remove bookmark" : "Bookmark question"}
                       >
                         {isBookmarked ? (
-                          <BookmarkCheck className="w-4 h-4 text-orange-400" />
+                          <BookmarkCheck className="w-4 h-4 text-accent-hover" />
                         ) : (
                           <Bookmark className="w-4 h-4" />
                         )}
@@ -348,31 +348,31 @@ export function InterviewDirectory({ questions, technologies }: InterviewDirecto
                     </div>
                   </div>
 
-                  <h3 className="text-lg font-bold text-white group-hover:text-purple-300 transition">
+                  <h3 className="text-lg font-bold text-heading group-hover:text-accent-hover transition">
                     {q.title}
                   </h3>
 
-                  <p className="text-xs text-slate-300 line-clamp-3 leading-relaxed">
+                  <p className="text-xs text-body line-clamp-3 leading-relaxed">
                     {q.explanation}
                   </p>
                 </div>
 
-                <div className="pt-4 border-t border-slate-800/80 flex items-center justify-between text-xs text-slate-400 font-mono">
+                <div className="pt-4 border-t border-border flex items-center justify-between text-xs text-body font-mono">
                   <button
                     type="button"
                     onClick={(e) => handleToggleMastered(q.id, userP?.status || "not_started", e)}
                     disabled={updatingId === q.id}
-                    className="flex items-center gap-1.5 text-xs text-slate-300 hover:text-emerald-400 transition"
+                    className="flex items-center gap-1.5 text-xs text-body hover:text-status-success transition"
                   >
                     {isMastered ? (
-                      <CheckCircle2 className="w-4 h-4 text-emerald-400" />
+                      <CheckCircle2 className="w-4 h-4 text-status-success" />
                     ) : (
-                      <Circle className="w-4 h-4 text-slate-500" />
+                      <Circle className="w-4 h-4 text-body" />
                     )}
                     <span>{isMastered ? "Mastered" : "Mark Mastered"}</span>
                   </button>
 
-                  <span className="text-purple-400 group-hover:translate-x-1 transition flex items-center gap-1 font-sans font-medium">
+                  <span className="text-accent-hover group-hover:translate-x-1 transition flex items-center gap-1 font-sans font-medium">
                     Read Guide <ArrowRight className="w-3.5 h-3.5" />
                   </span>
                 </div>
