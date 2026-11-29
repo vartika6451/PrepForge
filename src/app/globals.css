@@ -15,6 +15,12 @@
   --color-accent-muted: #C9A28E;
   --color-code: #2D2C2A;
   --color-code-text: #EDEAE4;
+  /* Status text colours. AA (4.5:1) on surface and surface-secondary,
+     verified in tests/unit/contrast.test.ts. Do not use on canvas. */
+  --color-status-success: #14532D;
+  --color-status-warning: #78350F;
+  --color-status-danger: #7F1D1D;
+  --color-status-info: #1E3A8A;
 }
 
 @layer base {
@@ -33,19 +39,22 @@
     --ring: #A34823;
   }
 
+  /* V-2: the theme toggle in settings still adds .light, but the white/orange
+     palette clashed with the brand. .light is now a lighter variant of the
+     grey/rust palette (same hues, higher surface lightness). */
   .light {
-    --background: #f8fafc;
-    --foreground: #0f172a;
-    --card: #ffffff;
-    --card-foreground: #0f172a;
-    --card-border: #e2e8f0;
-    --primary: #f97316;
-    --primary-foreground: #ffffff;
-    --muted: #f1f5f9;
-    --muted-foreground: #64748b;
-    --accent: #ea580c;
-    --border: #e2e8f0;
-    --ring: #f97316;
+    --background: #BDBAB5;
+    --foreground: #272624;
+    --card: #DEDBD6;
+    --card-foreground: #272624;
+    --card-border: #A8A49D;
+    --primary: #A34823;
+    --primary-foreground: #FFFFFF;
+    --muted: #CBC8C2;
+    --muted-foreground: #383431;
+    --accent: #A34823;
+    --border: #A8A49D;
+    --ring: #A34823;
   }
 
   body {
@@ -84,4 +93,21 @@
 
 .glow-subtle {
   box-shadow: 0 4px 20px -2px rgba(39, 38, 36, 0.08);
+}
+
+/* Keyboard focus indicator for all interactive elements */
+:focus-visible {
+  outline: 2px solid #A34823;
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

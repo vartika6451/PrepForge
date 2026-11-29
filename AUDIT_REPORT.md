@@ -110,7 +110,7 @@ See `BUGS_AND_FIXES.md`. The two Critical problems are B-01 (the split branches)
 | # | Severity | Location | Issue | Status |
 |---|---|---|---|---|
 | V-1 | Medium | dashboard (116), calendar (81), onboarding (80), core-cs (76), settings (64), planner (60), analytics (52), revisions (49), signup (45), login (29), reset (20), forgot (17), `PatternQuestionsList` (30), `InterviewDirectory` (26) | Pages from `vartika` still use the dark navy/slate palette. Counts are palette-class occurrences. On the grey/rust shell, they look like a different product | Open. The Header was restyled |
-| V-2 | Low | `globals.css` `.light` block | The white/orange "light" theme conflicts with the brand palette and is reachable through the theme toggle in settings | Open |
+| V-2 | Low | `globals.css` `.light` block | The white/orange "light" theme conflicts with the brand palette and is reachable through the theme toggle in settings | Fixed: `.light` now remaps to a lighter grey/rust variant; toggle kept |
 
 ### Content claims
 
