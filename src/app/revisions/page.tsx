@@ -17,6 +17,7 @@ import {
   BookOpen
 } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
+import { toLocalDateString } from "@/lib/dates";
 
 export default function RevisionsPage() {
   const router = useRouter();
@@ -97,7 +98,7 @@ export default function RevisionsPage() {
     }
   }
 
-  const todayStr = new Date().toISOString().split("T")[0];
+  const todayStr = toLocalDateString();
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">

@@ -60,6 +60,9 @@ export function SearchModal({ isOpen, onClose }: SearchModalProps) {
       onClick={onClose}
     >
       <div
+        role="dialog"
+        aria-modal="true"
+        aria-label="Search PrepForge"
         className="w-full max-w-2xl rounded-2xl border border-[#99958E] bg-[#CFCCC6] shadow-2xl overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
@@ -68,7 +71,8 @@ export function SearchModal({ isOpen, onClose }: SearchModalProps) {
           <Search className="w-5 h-5 text-[#383431] shrink-0" />
           <input
             ref={inputRef}
-            type="text"
+            type="search"
+            aria-label="Search DSA patterns, interview questions, technologies and projects"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search DSA patterns, interview questions, technologies, projects..."
@@ -76,6 +80,8 @@ export function SearchModal({ isOpen, onClose }: SearchModalProps) {
           />
           {query ? (
             <button
+              type="button"
+              aria-label="Clear search"
               onClick={() => setQuery("")}
               className="p-1 rounded-md text-[#383431] hover:text-[#272624] hover:bg-[#BBB7B0]"
             >

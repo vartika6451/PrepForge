@@ -52,11 +52,26 @@ export function Header() {
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
-  // Listen for search toggle shortcut
+  // Search shortcut (Cmd/Ctrl+K) and Escape to close open overlays
   useEffect(() => {
     const handleToggle = () => setSearchModalOpen(prev => !prev);
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setSearchModalOpen(prev => !prev);
+      } else if (e.key === "Escape") {
+        setSearchModalOpen(false);
+        setUserDropdownOpen(false);
+        setNotifDropdownOpen(false);
+        setMobileMenuOpen(false);
+      }
+    };
     window.addEventListener("toggle-search-modal", handleToggle);
-    return () => window.removeEventListener("toggle-search-modal", handleToggle);
+    window.addEventListener("keydown", handleKeyDown);
+    return () => {
+      window.removeEventListener("toggle-search-modal", handleToggle);
+      window.removeEventListener("keydown", handleKeyDown);
+    };
   }, []);
 
   const [prevPathname, setPrevPathname] = useState(pathname);

@@ -23,6 +23,7 @@ import {
   AlertCircle
 } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
+import { toLocalDateString } from "@/lib/dates";
 
 export default function DashboardPage() {
   const router = useRouter();
@@ -95,7 +96,7 @@ export default function DashboardPage() {
     e.preventDefault();
     if (!newTitle.trim()) return;
     setAddingTask(true);
-    const todayStr = new Date().toISOString().split("T")[0];
+    const todayStr = toLocalDateString();
 
     try {
       const res = await fetch("/api/tasks", {

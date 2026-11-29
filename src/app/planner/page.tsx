@@ -17,6 +17,7 @@ import {
   Check
 } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
+import { toLocalDateString } from "@/lib/dates";
 
 export default function PlannerPage() {
   const router = useRouter();
@@ -42,11 +43,11 @@ export default function PlannerPage() {
   const [category, setCategory] = useState("dsa");
   const [priority, setPriority] = useState("medium");
   const [minutes, setMinutes] = useState(45);
-  const [todayStr, setTodayStr] = useState("2026-10-17");
-  const [dueDate, setDueDate] = useState("2026-10-17");
+  const [todayStr, setTodayStr] = useState(() => toLocalDateString());
+  const [dueDate, setDueDate] = useState(() => toLocalDateString());
 
   useEffect(() => {
-    const dStr = new Date().toISOString().split("T")[0];
+    const dStr = toLocalDateString();
     setTodayStr(dStr);
     setDueDate(dStr);
   }, []);

@@ -21,6 +21,7 @@ import {
   Save
 } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
+import { toLocalDateString } from "@/lib/dates";
 
 type ViewMode = "month" | "week" | "day";
 
@@ -28,20 +29,20 @@ export default function CalendarPage() {
   const router = useRouter();
   const { user, isLoading: authLoading } = useAuth();
 
-  const [currentDate, setCurrentDate] = useState<Date>(new Date("2026-10-17T00:00:00Z"));
+  const [currentDate, setCurrentDate] = useState<Date>(() => new Date());
   const [viewMode, setViewMode] = useState<ViewMode>("month");
   const [selectedCategory, setSelectedCategory] = useState("all");
   const [calendarData, setCalendarData] = useState<any>(null);
   const [loading, setLoading] = useState(true);
 
   // Selected Date state
-  const [selectedDateStr, setSelectedDateStr] = useState("2026-10-17");
-  const [todayStr, setTodayStr] = useState("2026-10-17");
+  const [selectedDateStr, setSelectedDateStr] = useState(() => toLocalDateString());
+  const [todayStr, setTodayStr] = useState(() => toLocalDateString());
 
   useEffect(() => {
     const now = new Date();
     setCurrentDate(now);
-    const dStr = now.toISOString().split("T")[0];
+    const dStr = toLocalDateString(now);
     setTodayStr(dStr);
     setSelectedDateStr(dStr);
   }, []);
@@ -79,8 +80,8 @@ export default function CalendarPage() {
       endDate.setDate(lastDay.getDate() + (6 - lastDay.getDay()));
 
       return {
-        startDate: startDate.toISOString().split("T")[0],
-        endDate: endDate.toISOString().split("T")[0]
+        startDate: toLocalDateString(startDate),
+        endDate: toLocalDateString(endDate)
       };
     } else if (viewMode === "week") {
       const start = new Date(currentDate);
@@ -88,12 +89,12 @@ export default function CalendarPage() {
       const end = new Date(start);
       end.setDate(start.getDate() + 6);
       return {
-        startDate: start.toISOString().split("T")[0],
-        endDate: end.toISOString().split("T")[0]
+        startDate: toLocalDateString(start),
+        endDate: toLocalDateString(end)
       };
     } else {
       // Day view
-      const dStr = currentDate.toISOString().split("T")[0];
+      const dStr = toLocalDateString(currentDate);
       return { startDate: dStr, endDate: dStr };
     }
   }, [currentDate, viewMode]);

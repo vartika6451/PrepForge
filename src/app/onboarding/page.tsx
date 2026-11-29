@@ -17,6 +17,7 @@ import {
   Briefcase
 } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
+import { toLocalDateString } from "@/lib/dates";
 
 const TARGET_ROLES = [
   "Software Engineer",
@@ -104,7 +105,7 @@ export default function OnboardingPage() {
   useEffect(() => {
     const d = new Date();
     d.setDate(d.getDate() + 90);
-    setTargetDate(d.toISOString().split("T")[0]);
+    setTargetDate(toLocalDateString(d));
   }, []);
 
   const [dailyStudyHours, setDailyStudyHours] = useState(3);
