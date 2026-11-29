@@ -47,6 +47,27 @@ interface SqlResult {
   rows?: Record<string, React.ReactNode>[];
 }
 
+async function loadQuestions(
+  subject: string,
+  difficulty: string,
+  search: string
+): Promise<CoreCSQuestion[]> {
+  const q = encodeURIComponent(search);
+  const res = await fetch(`/api/questions?type=core_cs&category=${subject}&difficulty=${difficulty}&search=${q}`);
+  const sqlRes = await fetch(`/api/questions?type=sql&difficulty=${difficulty}&search=${q}`);
+
+  const combined: CoreCSQuestion[] = [];
+  if (res.ok) {
+    const d = await res.json();
+    combined.push(...(d.questions || []));
+  }
+  if (sqlRes.ok && (subject === "all" || subject === "SQL")) {
+    const d = await sqlRes.json();
+    combined.push(...(d.questions || []));
+  }
+  return combined;
+}
+
 export default function CoreCSPage() {
   const { user } = useAuth();
 
@@ -68,22 +89,10 @@ export default function CoreCSPage() {
   const [questionsLoaded, setQuestionsLoaded] = useState(false);
   const [loadError, setLoadError] = useState<string | null>(null);
 
+  // Reloads the list from event handlers (bookmark, progress updates, retry).
   const fetchQuestions = useCallback(async () => {
     try {
-      const res = await fetch(`/api/questions?type=core_cs&category=${activeSubject}&difficulty=${activeDifficulty}&search=${encodeURIComponent(searchQuery)}`);
-      const sqlRes = await fetch(`/api/questions?type=sql&difficulty=${activeDifficulty}&search=${encodeURIComponent(searchQuery)}`);
-
-      const combined: CoreCSQuestion[] = [];
-      if (res.ok) {
-        const d = await res.json();
-        combined.push(...(d.questions || []));
-      }
-      if (sqlRes.ok && (activeSubject === "all" || activeSubject === "SQL")) {
-        const d = await sqlRes.json();
-        combined.push(...(d.questions || []));
-      }
-
-      setQuestions(combined);
+      setQuestions(await loadQuestions(activeSubject, activeDifficulty, searchQuery));
       setLoadError(null);
     } catch (err) {
       console.error(err);
@@ -94,8 +103,25 @@ export default function CoreCSPage() {
   }, [activeSubject, activeDifficulty, searchQuery]);
 
   useEffect(() => {
-    void fetchQuestions();
-  }, [fetchQuestions]);
+    let cancelled = false;
+    loadQuestions(activeSubject, activeDifficulty, searchQuery)
+      .then(combined => {
+        if (cancelled) return;
+        setQuestions(combined);
+        setLoadError(null);
+      })
+      .catch(err => {
+        if (cancelled) return;
+        console.error(err);
+        setLoadError("Unable to load questions. Please try again.");
+      })
+      .finally(() => {
+        if (!cancelled) setQuestionsLoaded(true);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [activeSubject, activeDifficulty, searchQuery]);
 
   function openQuestion(q: CoreCSQuestion) {
     setActiveQuestion(q);

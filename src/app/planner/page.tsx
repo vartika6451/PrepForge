@@ -38,6 +38,17 @@ interface PlannerTask {
   question_type?: string | null;
 }
 
+// Resolves to null when the session is no longer valid.
+async function loadTasks(status: string, category: string): Promise<PlannerTask[] | null> {
+  const res = await fetch(`/api/tasks?status=${status}&category=${category}`);
+  if (res.status === 401) return null;
+  if (!res.ok) {
+    throw new Error("Failed to load tasks");
+  }
+  const json = await res.json();
+  return (json.tasks || []) as PlannerTask[];
+}
+
 export default function PlannerPage() {
   const router = useRouter();
   const { user, profile, isLoading: authLoading } = useAuth();
@@ -66,20 +77,15 @@ export default function PlannerPage() {
   const [todayStr] = useState(() => toLocalDateString());
   const [dueDate, setDueDate] = useState(() => toLocalDateString());
 
+  // Reloads tasks from event handlers (mutations, retry).
   const fetchTasks = useCallback(async () => {
     try {
-      const res = await fetch(
-        `/api/tasks?status=${statusFilter}&category=${categoryFilter}`
-      );
-      if (res.status === 401) {
+      const tasksResult = await loadTasks(statusFilter, categoryFilter);
+      if (tasksResult === null) {
         router.push("/login");
         return;
       }
-      if (!res.ok) {
-        throw new Error("Failed to load tasks");
-      }
-      const json = await res.json();
-      setTasks(json.tasks || []);
+      setTasks(tasksResult);
       setLoadError(null);
     } catch (err) {
       console.error("Fetch planner tasks error:", err);
@@ -90,14 +96,34 @@ export default function PlannerPage() {
   }, [statusFilter, categoryFilter, router]);
 
   useEffect(() => {
-    if (!authLoading) {
-      if (!user) {
-        router.push("/login");
-      } else {
-        void fetchTasks();
-      }
+    if (authLoading) return;
+    if (!user) {
+      router.push("/login");
+      return;
     }
-  }, [user, authLoading, router, fetchTasks]);
+    let cancelled = false;
+    loadTasks(statusFilter, categoryFilter)
+      .then(result => {
+        if (cancelled) return;
+        if (result === null) {
+          router.push("/login");
+          return;
+        }
+        setTasks(result);
+        setLoadError(null);
+      })
+      .catch(err => {
+        if (cancelled) return;
+        console.error("Fetch planner tasks error:", err);
+        setLoadError("Unable to load your tasks. Please try again.");
+      })
+      .finally(() => {
+        if (!cancelled) setTasksLoaded(true);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [user, authLoading, router, statusFilter, categoryFilter]);
 
   // Regenerate plan (Preserves all historical completed tasks!)
   async function handleRegeneratePlan() {

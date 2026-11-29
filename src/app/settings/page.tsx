@@ -16,6 +16,29 @@ import { Skeleton } from "@/components/ui/Skeleton";
 import { StateMessage } from "@/components/ui/StateMessage";
 import { useAuth } from "@/context/AuthContext";
 
+interface ProfileResponse {
+  full_name?: string;
+  name?: string;
+  headline?: string;
+  target_role?: string;
+  target_companies?: string[];
+  target_date?: string;
+  daily_study_hours?: number;
+  preferred_language?: string;
+  bio?: string;
+}
+
+// Resolves to null when the session is no longer valid.
+async function loadProfile(): Promise<ProfileResponse | null> {
+  const res = await fetch("/api/profile");
+  if (res.status === 401) return null;
+  if (!res.ok) {
+    throw new Error("Failed to load profile");
+  }
+  const json = await res.json();
+  return json.profile as ProfileResponse;
+}
+
 export default function SettingsPage() {
   const router = useRouter();
   const { user, refreshUser, theme, toggleTheme, logout, isLoading: authLoading } = useAuth();
@@ -50,44 +73,63 @@ export default function SettingsPage() {
   const [profileLoaded, setProfileLoaded] = useState(false);
   const [loadError, setLoadError] = useState<string | null>(null);
 
+  const applyProfile = useCallback((p: ProfileResponse) => {
+    setFullName(p.full_name || p.name || "");
+    setHeadline(p.headline || "");
+    setTargetRole(p.target_role || "Software Engineer");
+    setTargetCompanies(p.target_companies || ["Google", "Amazon"]);
+    setTargetDate(p.target_date ? p.target_date.split("T")[0] : "");
+    setDailyHours(p.daily_study_hours || 3);
+    setPreferredLanguage(p.preferred_language || "Python");
+    setBio(p.bio || "");
+    setLoadError(null);
+  }, []);
+
+  // Reloads the profile from event handlers (retry).
   const fetchProfile = useCallback(async () => {
     try {
-      const res = await fetch("/api/profile");
-      if (res.status === 401) {
+      const p = await loadProfile();
+      if (p === null) {
         router.push("/login");
         return;
       }
-      if (!res.ok) {
-        throw new Error("Failed to load profile");
-      }
-      const json = await res.json();
-      const p = json.profile;
-      setFullName(p.full_name || p.name || "");
-      setHeadline(p.headline || "");
-      setTargetRole(p.target_role || "Software Engineer");
-      setTargetCompanies(p.target_companies || ["Google", "Amazon"]);
-      setTargetDate(p.target_date ? p.target_date.split("T")[0] : "");
-      setDailyHours(p.daily_study_hours || 3);
-      setPreferredLanguage(p.preferred_language || "Python");
-      setBio(p.bio || "");
-      setLoadError(null);
+      applyProfile(p);
     } catch (err) {
       console.error(err);
       setLoadError("Unable to load your profile. Please try again.");
     } finally {
       setProfileLoaded(true);
     }
-  }, [router]);
+  }, [router, applyProfile]);
 
   useEffect(() => {
-    if (!authLoading) {
-      if (!user) {
-        router.push("/login");
-      } else {
-        void fetchProfile();
-      }
+    if (authLoading) return;
+    if (!user) {
+      router.push("/login");
+      return;
     }
-  }, [user, authLoading, router, fetchProfile]);
+    let cancelled = false;
+    loadProfile()
+      .then(p => {
+        if (cancelled) return;
+        if (p === null) {
+          router.push("/login");
+          return;
+        }
+        applyProfile(p);
+      })
+      .catch(err => {
+        if (cancelled) return;
+        console.error(err);
+        setLoadError("Unable to load your profile. Please try again.");
+      })
+      .finally(() => {
+        if (!cancelled) setProfileLoaded(true);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [user, authLoading, router, applyProfile]);
 
   async function handleSaveProfile(e: React.FormEvent) {
     e.preventDefault();

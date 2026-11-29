@@ -48,6 +48,21 @@ interface CalendarData {
   days?: Record<string, CalendarDay>;
 }
 
+// Resolves to null when the session is no longer valid.
+async function loadCalendar(
+  startDate: string,
+  endDate: string,
+  category: string
+): Promise<CalendarData | null> {
+  const params = new URLSearchParams({ startDate, endDate, category });
+  const res = await fetch(`/api/calendar/summary?${params.toString()}`);
+  if (res.status === 401) return null;
+  if (!res.ok) {
+    throw new Error("Failed to load calendar");
+  }
+  return (await res.json()) as CalendarData;
+}
+
 export default function CalendarPage() {
   const router = useRouter();
   const { user, isLoading: authLoading } = useAuth();
@@ -116,20 +131,15 @@ export default function CalendarPage() {
     }
   }, [currentDate, viewMode]);
 
+  // Reloads the calendar from event handlers (mutations, retry).
   const fetchCalendar = useCallback(async () => {
     try {
       const { startDate, endDate } = getViewRange();
-      const res = await fetch(
-        `/api/calendar/summary?startDate=${startDate}&endDate=${endDate}&category=${selectedCategory}`
-      );
-      if (res.status === 401) {
+      const data = await loadCalendar(startDate, endDate, selectedCategory);
+      if (data === null) {
         router.push("/login");
         return;
       }
-      if (!res.ok) {
-        throw new Error("Failed to load calendar");
-      }
-      const data = await res.json();
       setCalendarData(data);
       setLoadError(null);
     } catch (err) {
@@ -139,14 +149,32 @@ export default function CalendarPage() {
   }, [getViewRange, selectedCategory, router]);
 
   useEffect(() => {
-    if (!authLoading) {
-      if (!user) {
-        router.push("/login");
-      } else {
-        void fetchCalendar();
-      }
+    if (authLoading) return;
+    if (!user) {
+      router.push("/login");
+      return;
     }
-  }, [user, authLoading, router, fetchCalendar]);
+    let cancelled = false;
+    const { startDate, endDate } = getViewRange();
+    loadCalendar(startDate, endDate, selectedCategory)
+      .then(data => {
+        if (cancelled) return;
+        if (data === null) {
+          router.push("/login");
+          return;
+        }
+        setCalendarData(data);
+        setLoadError(null);
+      })
+      .catch(err => {
+        if (cancelled) return;
+        console.error("Fetch calendar error:", err);
+        setLoadError("Unable to load your calendar. Please try again.");
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [user, authLoading, router, getViewRange, selectedCategory]);
 
   // Sync reflection notes when selected date or loaded data changes
   // (adjust state during render instead of in an effect)

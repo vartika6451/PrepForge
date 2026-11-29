@@ -30,6 +30,15 @@ interface AnalyticsData {
   insights: { strongestTopics: TopicStat[]; weakestTopics: TopicStat[] };
 }
 
+async function loadAnalytics(): Promise<AnalyticsData | null> {
+  const res = await fetch("/api/analytics");
+  if (res.status === 401) return null;
+  if (!res.ok) {
+    throw new Error("Failed to load analytics");
+  }
+  return (await res.json()) as AnalyticsData;
+}
+
 export default function AnalyticsPage() {
   const router = useRouter();
   const { user, isLoading: authLoading } = useAuth();
@@ -38,17 +47,14 @@ export default function AnalyticsPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  const fetchAnalytics = useCallback(async () => {
+  // Resolves to null when the session is no longer valid.
+  const refresh = useCallback(async () => {
     try {
-      const res = await fetch("/api/analytics");
-      if (res.status === 401) {
+      const json = await loadAnalytics();
+      if (json === null) {
         router.push("/login");
         return;
       }
-      if (!res.ok) {
-        throw new Error("Failed to load analytics");
-      }
-      const json = await res.json();
       setData(json);
       setError(null);
     } catch (err) {
@@ -60,14 +66,34 @@ export default function AnalyticsPage() {
   }, [router]);
 
   useEffect(() => {
-    if (!authLoading) {
-      if (!user) {
-        router.push("/login");
-      } else {
-        void fetchAnalytics();
-      }
+    if (authLoading) return;
+    if (!user) {
+      router.push("/login");
+      return;
     }
-  }, [user, authLoading, router, fetchAnalytics]);
+    let cancelled = false;
+    loadAnalytics()
+      .then(json => {
+        if (cancelled) return;
+        if (json === null) {
+          router.push("/login");
+          return;
+        }
+        setData(json);
+        setError(null);
+      })
+      .catch(err => {
+        if (cancelled) return;
+        console.error("Fetch analytics error:", err);
+        setError("Unable to load your analytics. Please try again.");
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [user, authLoading, router]);
 
   if (loading || authLoading) {
     return (
@@ -100,7 +126,7 @@ export default function AnalyticsPage() {
               type="button"
               onClick={() => {
                 setLoading(true);
-                void fetchAnalytics();
+                void refresh();
               }}
               className="px-4 py-2 rounded-xl bg-accent hover:bg-accent-hover text-white text-xs font-semibold"
             >

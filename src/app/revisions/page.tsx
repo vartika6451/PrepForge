@@ -42,6 +42,28 @@ interface RevisionCounts {
   completed_count?: number;
 }
 
+// Resolves to null when the session is no longer valid.
+async function loadRevisions(
+  filter: string
+): Promise<{ revisions: RevisionItem[]; counts: RevisionCounts } | null> {
+  const res = await fetch(`/api/revisions?filter=${filter}`);
+  if (res.status === 401) return null;
+  if (!res.ok) {
+    throw new Error("Failed to load revisions");
+  }
+  const json = await res.json();
+  return { revisions: json.revisions || [], counts: json.counts || {} };
+}
+
+async function loadBookmarks(): Promise<BookmarkItem[]> {
+  const res = await fetch("/api/bookmarks");
+  if (!res.ok) {
+    throw new Error("Failed to load bookmarks");
+  }
+  const json = await res.json();
+  return json.bookmarks || [];
+}
+
 export default function RevisionsPage() {
   const router = useRouter();
   const { user, isLoading: authLoading } = useAuth();
@@ -56,19 +78,16 @@ export default function RevisionsPage() {
   const [bookmarksLoaded, setBookmarksLoaded] = useState(false);
   const [loadError, setLoadError] = useState<string | null>(null);
 
+  // Reloaders for event handlers (mutations, retry).
   const fetchRevisions = useCallback(async () => {
     try {
-      const res = await fetch(`/api/revisions?filter=${filter}`);
-      if (res.status === 401) {
+      const result = await loadRevisions(filter);
+      if (result === null) {
         router.push("/login");
         return;
       }
-      if (!res.ok) {
-        throw new Error("Failed to load revisions");
-      }
-      const json = await res.json();
-      setRevisions(json.revisions || []);
-      setCounts(json.counts || {});
+      setRevisions(result.revisions);
+      setCounts(result.counts);
       setLoadError(null);
     } catch (err) {
       console.error(err);
@@ -80,12 +99,7 @@ export default function RevisionsPage() {
 
   const fetchBookmarks = useCallback(async () => {
     try {
-      const res = await fetch("/api/bookmarks");
-      if (!res.ok) {
-        throw new Error("Failed to load bookmarks");
-      }
-      const json = await res.json();
-      setBookmarks(json.bookmarks || []);
+      setBookmarks(await loadBookmarks());
       setLoadError(null);
     } catch (err) {
       console.error(err);
@@ -96,14 +110,52 @@ export default function RevisionsPage() {
   }, []);
 
   useEffect(() => {
-    if (!authLoading) {
-      if (!user) {
-        router.push("/login");
-      } else {
-        void (activeTab === "revisions" ? fetchRevisions() : fetchBookmarks());
-      }
+    if (authLoading) return;
+    if (!user) {
+      router.push("/login");
+      return;
     }
-  }, [user, authLoading, router, activeTab, fetchRevisions, fetchBookmarks]);
+    let cancelled = false;
+    if (activeTab === "revisions") {
+      loadRevisions(filter)
+        .then(result => {
+          if (cancelled) return;
+          if (result === null) {
+            router.push("/login");
+            return;
+          }
+          setRevisions(result.revisions);
+          setCounts(result.counts);
+          setLoadError(null);
+        })
+        .catch(err => {
+          if (cancelled) return;
+          console.error(err);
+          setLoadError("Unable to load your revisions. Please try again.");
+        })
+        .finally(() => {
+          if (!cancelled) setRevisionsLoaded(true);
+        });
+    } else {
+      loadBookmarks()
+        .then(items => {
+          if (cancelled) return;
+          setBookmarks(items);
+          setLoadError(null);
+        })
+        .catch(err => {
+          if (cancelled) return;
+          console.error(err);
+          setLoadError("Unable to load your bookmarks. Please try again.");
+        })
+        .finally(() => {
+          if (!cancelled) setBookmarksLoaded(true);
+        });
+    }
+    return () => {
+      cancelled = true;
+    };
+  }, [user, authLoading, router, activeTab, filter]);
 
   async function handleCompleteRevision(id: string) {
     try {

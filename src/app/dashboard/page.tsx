@@ -60,6 +60,16 @@ interface DashboardData {
   daysUntilInterview: number | null;
 }
 
+// Resolves to null when the session is no longer valid.
+async function loadDashboard(): Promise<DashboardData | null> {
+  const res = await fetch("/api/dashboard");
+  if (res.status === 401) return null;
+  if (!res.ok) {
+    throw new Error("Failed to load dashboard data");
+  }
+  return (await res.json()) as DashboardData;
+}
+
 export default function DashboardPage() {
   const router = useRouter();
   const { user, isLoading: authLoading } = useAuth();
@@ -77,17 +87,14 @@ export default function DashboardPage() {
   const [newMinutes, setNewMinutes] = useState(45);
   const [addingTask, setAddingTask] = useState(false);
 
+  // Reloads the dashboard from event handlers (mutations).
   const fetchDashboard = useCallback(async () => {
     try {
-      const res = await fetch("/api/dashboard");
-      if (res.status === 401) {
+      const json = await loadDashboard();
+      if (json === null) {
         router.push("/login");
         return;
       }
-      if (!res.ok) {
-        throw new Error("Failed to load dashboard data");
-      }
-      const json = await res.json();
       setData(json);
     } catch (err) {
       setError((err instanceof Error && err.message) || "An error occurred");
@@ -97,16 +104,36 @@ export default function DashboardPage() {
   }, [router]);
 
   useEffect(() => {
-    if (!authLoading) {
-      if (!user) {
-        router.push("/login");
-      } else if (!user.onboardingCompleted) {
-        router.push("/onboarding");
-      } else {
-        void fetchDashboard();
-      }
+    if (authLoading) return;
+    if (!user) {
+      router.push("/login");
+      return;
     }
-  }, [user, authLoading, router, fetchDashboard]);
+    if (!user.onboardingCompleted) {
+      router.push("/onboarding");
+      return;
+    }
+    let cancelled = false;
+    loadDashboard()
+      .then(json => {
+        if (cancelled) return;
+        if (json === null) {
+          router.push("/login");
+          return;
+        }
+        setData(json);
+      })
+      .catch(err => {
+        if (cancelled) return;
+        setError((err instanceof Error && err.message) || "An error occurred");
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [user, authLoading, router]);
 
   async function handleToggleTask(taskId: string, currentStatus: boolean) {
     setTaskUpdating(taskId);
