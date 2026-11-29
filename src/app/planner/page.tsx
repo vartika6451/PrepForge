@@ -15,6 +15,8 @@ import {
   Check
 } from "lucide-react";
 import { Modal } from "@/components/ui/Modal";
+import { Skeleton } from "@/components/ui/Skeleton";
+import { StateMessage } from "@/components/ui/StateMessage";
 import { useAuth } from "@/context/AuthContext";
 import { toLocalDateString } from "@/lib/dates";
 
@@ -41,6 +43,8 @@ export default function PlannerPage() {
   const { user, profile, isLoading: authLoading } = useAuth();
 
   const [tasks, setTasks] = useState<PlannerTask[]>([]);
+  const [tasksLoaded, setTasksLoaded] = useState(false);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [regenerating, setRegenerating] = useState(false);
   const [rescheduling, setRescheduling] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
@@ -59,17 +63,8 @@ export default function PlannerPage() {
   const [category, setCategory] = useState("dsa");
   const [priority, setPriority] = useState("medium");
   const [minutes, setMinutes] = useState(45);
-  const [todayStr, setTodayStr] = useState(() => toLocalDateString());
+  const [todayStr] = useState(() => toLocalDateString());
   const [dueDate, setDueDate] = useState(() => toLocalDateString());
-
-  useEffect(() => {
-    // Scheduled as a callback so state is not set synchronously in the effect body.
-    queueMicrotask(() => {
-      const dStr = toLocalDateString();
-      setTodayStr(dStr);
-      setDueDate(dStr);
-    });
-  }, []);
 
   const fetchTasks = useCallback(async () => {
     try {
@@ -80,12 +75,17 @@ export default function PlannerPage() {
         router.push("/login");
         return;
       }
-      if (res.ok) {
-        const json = await res.json();
-        setTasks(json.tasks || []);
+      if (!res.ok) {
+        throw new Error("Failed to load tasks");
       }
+      const json = await res.json();
+      setTasks(json.tasks || []);
+      setLoadError(null);
     } catch (err) {
       console.error("Fetch planner tasks error:", err);
+      setLoadError("Unable to load your tasks. Please try again.");
+    } finally {
+      setTasksLoaded(true);
     }
   }, [statusFilter, categoryFilter, router]);
 
@@ -94,8 +94,7 @@ export default function PlannerPage() {
       if (!user) {
         router.push("/login");
       } else {
-        // Scheduled as a callback so state is not set synchronously in the effect body.
-        queueMicrotask(fetchTasks);
+        void fetchTasks();
       }
     }
   }, [user, authLoading, router, fetchTasks]);
@@ -221,6 +220,7 @@ export default function PlannerPage() {
         <div className="flex items-center gap-2 flex-wrap">
           {overdueCount > 0 && (
             <button
+              type="button"
               onClick={handleRescheduleMissed}
               disabled={rescheduling}
               className="px-3.5 py-2 rounded-xl bg-surface-secondary border border-border text-status-warning text-xs font-semibold hover:bg-surface-secondary transition flex items-center gap-1.5"
@@ -231,6 +231,7 @@ export default function PlannerPage() {
           )}
 
           <button
+            type="button"
             onClick={handleRegeneratePlan}
             disabled={regenerating}
             className="px-3.5 py-2 rounded-xl bg-surface border border-border text-heading text-xs font-semibold hover:border-accent transition flex items-center gap-1.5"
@@ -240,6 +241,7 @@ export default function PlannerPage() {
           </button>
 
           <button
+            type="button"
             onClick={() => setShowAddModal(true)}
             className="px-4 py-2 rounded-xl bg-accent hover:bg-accent-hover text-white text-xs font-semibold transition flex items-center gap-1.5 shadow-md"
           >
@@ -250,7 +252,7 @@ export default function PlannerPage() {
       </div>
 
       {message && (
-        <div className="p-4 rounded-xl bg-surface-secondary border border-border text-xs text-status-success flex items-center gap-2">
+        <div role="status" className="p-4 rounded-xl bg-surface-secondary border border-border text-xs text-status-success flex items-center gap-2">
           <Check className="w-4 h-4 text-status-success" />
           <span>{message}</span>
         </div>
@@ -261,6 +263,8 @@ export default function PlannerPage() {
         {/* Status filters */}
         <div className="flex items-center gap-2">
           <button
+            type="button"
+            aria-pressed={statusFilter === "all"}
             onClick={() => setStatusFilter("all")}
             className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
               statusFilter === "all" ? "bg-accent text-white" : "bg-surface text-body"
@@ -269,6 +273,8 @@ export default function PlannerPage() {
             All Tasks ({tasks.length})
           </button>
           <button
+            type="button"
+            aria-pressed={statusFilter === "pending"}
             onClick={() => setStatusFilter("pending")}
             className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
               statusFilter === "pending" ? "bg-accent text-white" : "bg-surface text-body"
@@ -277,6 +283,8 @@ export default function PlannerPage() {
             Pending ({tasks.length - completedCount})
           </button>
           <button
+            type="button"
+            aria-pressed={statusFilter === "completed"}
             onClick={() => setStatusFilter("completed")}
             className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
               statusFilter === "completed" ? "bg-accent text-white" : "bg-surface text-body"
@@ -291,6 +299,8 @@ export default function PlannerPage() {
           {["all", "dsa", "development", "core_cs", "sql", "system_design", "custom"].map(cat => (
             <button
               key={cat}
+              type="button"
+              aria-pressed={categoryFilter === cat}
               onClick={() => setCategoryFilter(cat)}
               className={`px-2.5 py-1 rounded-lg text-[11px] font-mono uppercase transition ${
                 categoryFilter === cat
@@ -306,7 +316,28 @@ export default function PlannerPage() {
 
       {/* 3. Task List Table / Cards */}
       <div className="rounded-2xl border border-border bg-surface shadow-sm p-4 sm:p-6 space-y-3">
-        {tasks.length === 0 ? (
+        {!tasksLoaded ? (
+          <div role="status" aria-busy="true" aria-label="Loading tasks" className="space-y-2">
+            {[1, 2, 3, 4].map(i => (
+              <Skeleton key={i} className="h-16" />
+            ))}
+          </div>
+        ) : loadError ? (
+          <StateMessage
+            tone="error"
+            title="Unable to display tasks"
+            description={loadError}
+            action={
+              <button
+                type="button"
+                onClick={() => void fetchTasks()}
+                className="px-4 py-2 rounded-xl bg-accent hover:bg-accent-hover text-white text-xs font-semibold"
+              >
+                Retry
+              </button>
+            }
+          />
+        ) : tasks.length === 0 ? (
           <div className="py-16 text-center space-y-3">
             <div className="w-12 h-12 rounded-full bg-surface-secondary text-body flex items-center justify-center mx-auto">
               <CheckCircle2 className="w-6 h-6" />
@@ -335,6 +366,8 @@ export default function PlannerPage() {
                     <button
                       type="button"
                       onClick={() => handleToggleTask(task.id, task.is_completed)}
+                      aria-label={`${task.is_completed ? "Mark incomplete" : "Mark complete"}: ${task.title}`}
+                      aria-pressed={task.is_completed}
                       className="mt-0.5 text-body hover:text-accent-hover"
                     >
                       {task.is_completed ? (
@@ -406,7 +439,7 @@ export default function PlannerPage() {
                       type="button"
                       onClick={() => handleDeleteTask(task.id)}
                       className="p-1.5 text-body hover:text-status-danger transition"
-                      title="Delete"
+                      aria-label={`Delete task: ${task.title}`}
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                     </button>

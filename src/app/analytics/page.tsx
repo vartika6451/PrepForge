@@ -10,6 +10,8 @@ import {
   AlertCircle,
   Award
 } from "lucide-react";
+import { Skeleton } from "@/components/ui/Skeleton";
+import { StateMessage } from "@/components/ui/StateMessage";
 import { useAuth } from "@/context/AuthContext";
 
 interface TopicStat {
@@ -34,21 +36,24 @@ export default function AnalyticsPage() {
 
   const [data, setData] = useState<AnalyticsData | null>(null);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
   const fetchAnalytics = useCallback(async () => {
     try {
-      setLoading(true);
       const res = await fetch("/api/analytics");
       if (res.status === 401) {
         router.push("/login");
         return;
       }
-      if (res.ok) {
-        const json = await res.json();
-        setData(json);
+      if (!res.ok) {
+        throw new Error("Failed to load analytics");
       }
+      const json = await res.json();
+      setData(json);
+      setError(null);
     } catch (err) {
       console.error("Fetch analytics error:", err);
+      setError("Unable to load your analytics. Please try again.");
     } finally {
       setLoading(false);
     }
@@ -59,29 +64,53 @@ export default function AnalyticsPage() {
       if (!user) {
         router.push("/login");
       } else {
-        // Scheduled as a callback so state is not set synchronously in the effect body.
-        queueMicrotask(fetchAnalytics);
+        void fetchAnalytics();
       }
     }
   }, [user, authLoading, router, fetchAnalytics]);
 
   if (loading || authLoading) {
     return (
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        <div className="space-y-6 animate-pulse">
-          <div className="h-28 bg-surface rounded-2xl border border-border" />
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            {[1, 2, 3].map(i => (
-              <div key={i} className="h-32 bg-surface rounded-2xl border border-border" />
-            ))}
-          </div>
-          <div className="h-64 bg-surface rounded-2xl border border-border" />
+      <div
+        role="status"
+        aria-busy="true"
+        aria-label="Loading analytics"
+        className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-6"
+      >
+        <Skeleton className="h-28" />
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          {[1, 2, 3].map(i => (
+            <Skeleton key={i} className="h-32" />
+          ))}
         </div>
+        <Skeleton className="h-64" />
       </div>
     );
   }
 
-  if (!data) return null;
+  if (error || !data) {
+    return (
+      <div className="max-w-md mx-auto px-4 py-20">
+        <StateMessage
+          tone="error"
+          title="Unable to display analytics"
+          description={error ?? undefined}
+          action={
+            <button
+              type="button"
+              onClick={() => {
+                setLoading(true);
+                void fetchAnalytics();
+              }}
+              className="px-4 py-2 rounded-xl bg-accent hover:bg-accent-hover text-white text-xs font-semibold"
+            >
+              Retry
+            </button>
+          }
+        />
+      </div>
+    );
+  }
 
   const { activeDays, tasks, dsaByDifficulty, devCategories, weeklyHours, heatmap, insights } = data;
 
@@ -149,28 +178,32 @@ export default function AnalyticsPage() {
           </div>
           <div className="flex items-center gap-1.5 text-[10px] font-mono text-body">
             <span>Less</span>
-            <span className="w-2.5 h-2.5 rounded-sm bg-surface border border-border" />
-            <span className="w-2.5 h-2.5 rounded-sm bg-surface-secondary" />
-            <span className="w-2.5 h-2.5 rounded-sm bg-surface-secondary" />
+            <span className="w-2.5 h-2.5 rounded-sm bg-surface-secondary border border-border" />
+            <span className="w-2.5 h-2.5 rounded-sm bg-accent-muted" />
+            <span className="w-2.5 h-2.5 rounded-sm bg-accent/60" />
             <span className="w-2.5 h-2.5 rounded-sm bg-accent" />
-            <span className="w-2.5 h-2.5 rounded-sm bg-accent" />
+            <span className="w-2.5 h-2.5 rounded-sm bg-accent-hover" />
             <span>More</span>
           </div>
         </div>
 
         {/* Heatmap Grid */}
-        <div className="grid grid-flow-col grid-rows-7 gap-1 overflow-x-auto py-2">
+        <div
+          role="img"
+          aria-label={`Activity heatmap for the last 90 days. ${heatmap.filter(c => c.level > 0).length} active days.`}
+          className="grid grid-flow-col grid-rows-7 gap-1 overflow-x-auto py-2"
+        >
           {heatmap.map((cell) => {
             let bgClass = "bg-surface-secondary border border-border";
-            if (cell.level === 1) bgClass = "bg-surface-secondary border border-border";
-            if (cell.level === 2) bgClass = "bg-surface-secondary border border-border";
+            if (cell.level === 1) bgClass = "bg-accent-muted border border-border";
+            if (cell.level === 2) bgClass = "bg-accent/60 border border-border";
             if (cell.level === 3) bgClass = "bg-accent border border-border";
-            if (cell.level === 4) bgClass = "bg-accent border border-border";
+            if (cell.level === 4) bgClass = "bg-accent-hover border border-border";
 
             return (
               <div
                 key={cell.date}
-                className={`w-3.5 h-3.5 rounded-sm ${bgClass} cursor-pointer transition hover:scale-125`}
+                className={`w-3.5 h-3.5 rounded-sm ${bgClass} transition`}
                 title={`${cell.date}: ${cell.tasks} tasks done, ${cell.dsaSolved} DSA solved, ${cell.studyMinutes}m studied`}
               />
             );

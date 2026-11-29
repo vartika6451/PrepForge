@@ -6,10 +6,11 @@ import { useRouter } from "next/navigation";
 import {
   RotateCcw,
   Bookmark,
-  CheckCircle2,
   ExternalLink,
   Check
 } from "lucide-react";
+import { Skeleton } from "@/components/ui/Skeleton";
+import { StateMessage } from "@/components/ui/StateMessage";
 import { useAuth } from "@/context/AuthContext";
 import { toLocalDateString } from "@/lib/dates";
 
@@ -51,6 +52,10 @@ export default function RevisionsPage() {
   const [bookmarks, setBookmarks] = useState<BookmarkItem[]>([]);
   const [counts, setCounts] = useState<RevisionCounts>({ overdue_count: 0, upcoming_count: 0, completed_count: 0 });
 
+  const [revisionsLoaded, setRevisionsLoaded] = useState(false);
+  const [bookmarksLoaded, setBookmarksLoaded] = useState(false);
+  const [loadError, setLoadError] = useState<string | null>(null);
+
   const fetchRevisions = useCallback(async () => {
     try {
       const res = await fetch(`/api/revisions?filter=${filter}`);
@@ -58,25 +63,35 @@ export default function RevisionsPage() {
         router.push("/login");
         return;
       }
-      if (res.ok) {
-        const json = await res.json();
-        setRevisions(json.revisions || []);
-        setCounts(json.counts || {});
+      if (!res.ok) {
+        throw new Error("Failed to load revisions");
       }
+      const json = await res.json();
+      setRevisions(json.revisions || []);
+      setCounts(json.counts || {});
+      setLoadError(null);
     } catch (err) {
       console.error(err);
+      setLoadError("Unable to load your revisions. Please try again.");
+    } finally {
+      setRevisionsLoaded(true);
     }
   }, [filter, router]);
 
   const fetchBookmarks = useCallback(async () => {
     try {
       const res = await fetch("/api/bookmarks");
-      if (res.ok) {
-        const json = await res.json();
-        setBookmarks(json.bookmarks || []);
+      if (!res.ok) {
+        throw new Error("Failed to load bookmarks");
       }
+      const json = await res.json();
+      setBookmarks(json.bookmarks || []);
+      setLoadError(null);
     } catch (err) {
       console.error(err);
+      setLoadError("Unable to load your bookmarks. Please try again.");
+    } finally {
+      setBookmarksLoaded(true);
     }
   }, []);
 
@@ -85,8 +100,7 @@ export default function RevisionsPage() {
       if (!user) {
         router.push("/login");
       } else {
-        // Scheduled as a callback so state is not set synchronously in the effect body.
-        queueMicrotask(activeTab === "revisions" ? fetchRevisions : fetchBookmarks);
+        void (activeTab === "revisions" ? fetchRevisions() : fetchBookmarks());
       }
     }
   }, [user, authLoading, router, activeTab, fetchRevisions, fetchBookmarks]);
@@ -135,6 +149,8 @@ export default function RevisionsPage() {
       <div className="flex items-center justify-between border-b border-border pb-3 flex-wrap gap-4">
         <div className="flex items-center gap-2">
           <button
+            type="button"
+            aria-pressed={activeTab === "revisions"}
             onClick={() => setActiveTab("revisions")}
             className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center gap-2 ${
               activeTab === "revisions"
@@ -147,6 +163,8 @@ export default function RevisionsPage() {
           </button>
 
           <button
+            type="button"
+            aria-pressed={activeTab === "bookmarks"}
             onClick={() => setActiveTab("bookmarks")}
             className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center gap-2 ${
               activeTab === "bookmarks"
@@ -163,6 +181,8 @@ export default function RevisionsPage() {
         {activeTab === "revisions" && (
           <div className="flex items-center gap-2">
             <button
+              type="button"
+              aria-pressed={filter === "all"}
               onClick={() => setFilter("all")}
               className={`px-2.5 py-1 rounded-lg text-xs font-semibold ${
                 filter === "all" ? "bg-surface-secondary text-accent-hover" : "text-body hover:text-heading"
@@ -171,6 +191,8 @@ export default function RevisionsPage() {
               All
             </button>
             <button
+              type="button"
+              aria-pressed={filter === "upcoming"}
               onClick={() => setFilter("upcoming")}
               className={`px-2.5 py-1 rounded-lg text-xs font-semibold ${
                 filter === "upcoming" ? "bg-surface-secondary text-accent-hover" : "text-body hover:text-heading"
@@ -179,6 +201,8 @@ export default function RevisionsPage() {
               Upcoming ({counts.upcoming_count})
             </button>
             <button
+              type="button"
+              aria-pressed={filter === "overdue"}
               onClick={() => setFilter("overdue")}
               className={`px-2.5 py-1 rounded-lg text-xs font-semibold ${
                 filter === "overdue" ? "bg-surface-secondary text-status-danger" : "text-body hover:text-heading"
@@ -187,6 +211,8 @@ export default function RevisionsPage() {
               Overdue ({counts.overdue_count})
             </button>
             <button
+              type="button"
+              aria-pressed={filter === "completed"}
               onClick={() => setFilter("completed")}
               className={`px-2.5 py-1 rounded-lg text-xs font-semibold ${
                 filter === "completed" ? "bg-surface-secondary text-status-success" : "text-body hover:text-heading"
@@ -199,16 +225,34 @@ export default function RevisionsPage() {
       </div>
 
       {/* Content Area */}
-      {activeTab === "revisions" ? (
+      {authLoading || !(activeTab === "revisions" ? revisionsLoaded : bookmarksLoaded) ? (
+        <div role="status" aria-busy="true" aria-label="Loading" className="space-y-3">
+          {[1, 2, 3].map(i => (
+            <Skeleton key={i} className="h-20" />
+          ))}
+        </div>
+      ) : loadError ? (
+        <StateMessage
+          tone="error"
+          title="Unable to display this list"
+          description={loadError}
+          action={
+            <button
+              type="button"
+              onClick={() => void (activeTab === "revisions" ? fetchRevisions() : fetchBookmarks())}
+              className="px-4 py-2 rounded-xl bg-accent hover:bg-accent-hover text-white text-xs font-semibold"
+            >
+              Retry
+            </button>
+          }
+        />
+      ) : activeTab === "revisions" ? (
         <div className="space-y-3">
           {revisions.length === 0 ? (
-            <div className="p-12 text-center rounded-2xl border border-border bg-surface space-y-2">
-              <CheckCircle2 className="w-8 h-8 text-body mx-auto" />
-              <h3 className="text-sm font-semibold text-heading">No revisions due in this filter</h3>
-              <p className="text-xs text-body">
-                When you solve DSA problems or technical questions, schedule a revision to review here!
-              </p>
-            </div>
+            <StateMessage
+              title="No revisions due in this filter"
+              description="When you solve DSA problems or technical questions, schedule a revision to review here!"
+            />
           ) : (
             revisions.map(rev => {
               const isOverdue = !rev.is_completed && rev.scheduled_date < todayStr;
@@ -266,7 +310,7 @@ export default function RevisionsPage() {
                         target="_blank"
                         rel="noopener noreferrer"
                         className="p-2 rounded-lg bg-surface border border-border text-body hover:text-heading"
-                        title="Open external problem link"
+                        aria-label={`Open external problem link: ${rev.question_title}`}
                       >
                         <ExternalLink className="w-3.5 h-3.5" />
                       </a>
@@ -274,6 +318,7 @@ export default function RevisionsPage() {
 
                     {!rev.is_completed && (
                       <button
+                        type="button"
                         onClick={() => handleCompleteRevision(rev.id)}
                         className="px-3 py-1.5 rounded-lg bg-status-success hover:bg-status-success text-white text-xs font-semibold flex items-center gap-1 shadow-sm"
                       >
@@ -291,13 +336,11 @@ export default function RevisionsPage() {
         /* Bookmarks Tab */
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {bookmarks.length === 0 ? (
-            <div className="col-span-2 p-12 text-center rounded-2xl border border-border bg-surface space-y-2">
-              <Bookmark className="w-8 h-8 text-body mx-auto" />
-              <h3 className="text-sm font-semibold text-heading">No bookmarked questions yet</h3>
-              <p className="text-xs text-body">
-                Click the bookmark icon on any DSA pattern or interview question to save it to your personal library.
-              </p>
-            </div>
+            <StateMessage
+              className="col-span-2"
+              title="No bookmarked questions yet"
+              description="Click the bookmark icon on any DSA pattern or interview question to save it to your personal library."
+            />
           ) : (
             bookmarks.map(b => (
               <div
@@ -310,11 +353,12 @@ export default function RevisionsPage() {
                       {b.type} • {b.category}
                     </span>
                     <button
+                      type="button"
                       onClick={() => handleRemoveBookmark(b.id)}
                       className="text-body hover:text-status-danger p-1"
-                      title="Remove bookmark"
+                      aria-label={`Remove bookmark: ${b.title}`}
                     >
-                      ✕
+                      <span aria-hidden="true">✕</span>
                     </button>
                   </div>
                   <h4 className="text-sm font-bold text-heading">{b.title}</h4>

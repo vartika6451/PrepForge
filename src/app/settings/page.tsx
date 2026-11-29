@@ -12,6 +12,8 @@ import {
   Check,
   Save
 } from "lucide-react";
+import { Skeleton } from "@/components/ui/Skeleton";
+import { StateMessage } from "@/components/ui/StateMessage";
 import { useAuth } from "@/context/AuthContext";
 
 export default function SettingsPage() {
@@ -45,6 +47,9 @@ export default function SettingsPage() {
   const [deletePassword, setDeletePassword] = useState("");
   const [deleteError, setDeleteError] = useState<string | null>(null);
 
+  const [profileLoaded, setProfileLoaded] = useState(false);
+  const [loadError, setLoadError] = useState<string | null>(null);
+
   const fetchProfile = useCallback(async () => {
     try {
       const res = await fetch("/api/profile");
@@ -52,20 +57,25 @@ export default function SettingsPage() {
         router.push("/login");
         return;
       }
-      if (res.ok) {
-        const json = await res.json();
-        const p = json.profile;
-        setFullName(p.full_name || p.name || "");
-        setHeadline(p.headline || "");
-        setTargetRole(p.target_role || "Software Engineer");
-        setTargetCompanies(p.target_companies || ["Google", "Amazon"]);
-        setTargetDate(p.target_date ? p.target_date.split("T")[0] : "");
-        setDailyHours(p.daily_study_hours || 3);
-        setPreferredLanguage(p.preferred_language || "Python");
-        setBio(p.bio || "");
+      if (!res.ok) {
+        throw new Error("Failed to load profile");
       }
+      const json = await res.json();
+      const p = json.profile;
+      setFullName(p.full_name || p.name || "");
+      setHeadline(p.headline || "");
+      setTargetRole(p.target_role || "Software Engineer");
+      setTargetCompanies(p.target_companies || ["Google", "Amazon"]);
+      setTargetDate(p.target_date ? p.target_date.split("T")[0] : "");
+      setDailyHours(p.daily_study_hours || 3);
+      setPreferredLanguage(p.preferred_language || "Python");
+      setBio(p.bio || "");
+      setLoadError(null);
     } catch (err) {
       console.error(err);
+      setLoadError("Unable to load your profile. Please try again.");
+    } finally {
+      setProfileLoaded(true);
     }
   }, [router]);
 
@@ -74,8 +84,7 @@ export default function SettingsPage() {
       if (!user) {
         router.push("/login");
       } else {
-        // Scheduled as a callback so state is not set synchronously in the effect body.
-        queueMicrotask(fetchProfile);
+        void fetchProfile();
       }
     }
   }, [user, authLoading, router, fetchProfile]);
@@ -203,6 +212,42 @@ export default function SettingsPage() {
     }
   }
 
+  if (authLoading || !profileLoaded) {
+    return (
+      <div
+        role="status"
+        aria-busy="true"
+        aria-label="Loading settings"
+        className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6"
+      >
+        <Skeleton className="h-24" />
+        <Skeleton className="h-10" />
+        <Skeleton className="h-72" />
+      </div>
+    );
+  }
+
+  if (loadError) {
+    return (
+      <div className="max-w-md mx-auto px-4 py-20">
+        <StateMessage
+          tone="error"
+          title="Unable to display settings"
+          description={loadError}
+          action={
+            <button
+              type="button"
+              onClick={() => void fetchProfile()}
+              className="px-4 py-2 rounded-xl bg-accent hover:bg-accent-hover text-white text-xs font-semibold"
+            >
+              Retry
+            </button>
+          }
+        />
+      </div>
+    );
+  }
+
   return (
     <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
       {/* Header */}
@@ -219,14 +264,14 @@ export default function SettingsPage() {
       </div>
 
       {message && (
-        <div className="p-3.5 rounded-xl bg-surface-secondary border border-border text-xs text-status-success flex items-center gap-2">
+        <div role="status" className="p-3.5 rounded-xl bg-surface-secondary border border-border text-xs text-status-success flex items-center gap-2">
           <Check className="w-4 h-4 text-status-success" />
           <span>{message}</span>
         </div>
       )}
 
       {error && (
-        <div className="p-3.5 rounded-xl bg-surface-secondary border border-border text-xs text-status-danger">
+        <div role="alert" className="p-3.5 rounded-xl bg-surface-secondary border border-border text-xs text-status-danger">
           {error}
         </div>
       )}
@@ -243,6 +288,8 @@ export default function SettingsPage() {
           return (
             <button
               key={tab.id}
+              type="button"
+              aria-pressed={activeTab === tab.id}
               onClick={() => {
                 setActiveTab(tab.id as typeof activeTab);
                 setMessage(null);
@@ -254,7 +301,7 @@ export default function SettingsPage() {
                   : "bg-surface text-body hover:text-heading"
               }`}
             >
-              <Icon className="w-3.5 h-3.5" />
+              <Icon aria-hidden="true" className="w-3.5 h-3.5" />
               <span>{tab.label}</span>
             </button>
           );
@@ -266,8 +313,9 @@ export default function SettingsPage() {
         <form onSubmit={handleSaveProfile} className="p-6 rounded-2xl border border-border bg-surface shadow-sm space-y-6">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-medium text-body mb-1.5">Full Name</label>
+              <label htmlFor="settings-field-1" className="block text-xs font-medium text-body mb-1.5">Full Name</label>
               <input
+                id="settings-field-1"
                 type="text"
                 value={fullName}
                 onChange={e => setFullName(e.target.value)}
@@ -276,8 +324,9 @@ export default function SettingsPage() {
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-body mb-1.5">Target Engineering Role</label>
+              <label htmlFor="settings-field-2" className="block text-xs font-medium text-body mb-1.5">Target Engineering Role</label>
               <input
+                id="settings-field-2"
                 type="text"
                 value={targetRole}
                 onChange={e => setTargetRole(e.target.value)}
@@ -286,8 +335,9 @@ export default function SettingsPage() {
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-body mb-1.5">Target Placement / Interview Date</label>
+              <label htmlFor="settings-field-3" className="block text-xs font-medium text-body mb-1.5">Target Placement / Interview Date</label>
               <input
+                id="settings-field-3"
                 type="date"
                 value={targetDate}
                 onChange={e => setTargetDate(e.target.value)}
@@ -296,8 +346,9 @@ export default function SettingsPage() {
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-body mb-1.5">Daily Study Commitment (Hours)</label>
+              <label htmlFor="settings-field-4" className="block text-xs font-medium text-body mb-1.5">Daily Study Commitment (Hours)</label>
               <input
+                id="settings-field-4"
                 type="number"
                 min={1}
                 max={12}
@@ -308,8 +359,9 @@ export default function SettingsPage() {
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-body mb-1.5">Primary Language</label>
+              <label htmlFor="settings-field-5" className="block text-xs font-medium text-body mb-1.5">Primary Language</label>
               <select
+                id="settings-field-5"
                 value={preferredLanguage}
                 onChange={e => setPreferredLanguage(e.target.value)}
                 className="w-full px-3.5 py-2 rounded-xl border border-border bg-surface-secondary text-xs text-heading focus:outline-none focus:border-accent"
@@ -322,8 +374,9 @@ export default function SettingsPage() {
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-body mb-1.5">Headline</label>
+              <label htmlFor="settings-field-6" className="block text-xs font-medium text-body mb-1.5">Headline</label>
               <input
+                id="settings-field-6"
                 type="text"
                 value={headline}
                 onChange={e => setHeadline(e.target.value)}
@@ -334,8 +387,9 @@ export default function SettingsPage() {
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-body mb-1.5">Bio</label>
+            <label htmlFor="settings-field-7" className="block text-xs font-medium text-body mb-1.5">Bio</label>
             <textarea
+              id="settings-field-7"
               rows={3}
               value={bio}
               onChange={e => setBio(e.target.value)}
@@ -369,7 +423,7 @@ export default function SettingsPage() {
               <button
                 type="button"
                 onClick={toggleTheme}
-                className="px-3.5 py-1.5 rounded-xl border border-border bg-surface-secondary text-xs font-semibold text-white"
+                className="px-3.5 py-1.5 rounded-xl border border-border bg-surface-secondary text-xs font-semibold text-heading"
               >
                 Current: <span className="capitalize text-accent-hover">{theme}</span>
               </button>
@@ -382,6 +436,7 @@ export default function SettingsPage() {
               </div>
               <input
                 type="checkbox"
+                aria-label="Task reminders"
                 checked={taskReminders}
                 onChange={e => setTaskReminders(e.target.checked)}
                 className="w-4 h-4 rounded text-accent-hover"
@@ -395,6 +450,7 @@ export default function SettingsPage() {
               </div>
               <input
                 type="checkbox"
+                aria-label="Streak milestone alerts"
                 checked={streakAlerts}
                 onChange={e => setStreakAlerts(e.target.checked)}
                 className="w-4 h-4 rounded text-accent-hover"
@@ -404,6 +460,7 @@ export default function SettingsPage() {
 
           <div className="flex justify-end">
             <button
+              type="button"
               onClick={handleSavePreferences}
               disabled={saving}
               className="px-5 py-2 rounded-xl bg-accent hover:bg-accent-hover text-white text-xs font-semibold"
@@ -419,8 +476,9 @@ export default function SettingsPage() {
         <form onSubmit={handleChangePassword} className="p-6 rounded-2xl border border-border bg-surface shadow-sm space-y-4 max-w-md">
           <h3 className="text-sm font-bold text-heading mb-2">Change Account Password</h3>
           <div>
-            <label className="block text-xs font-medium text-body mb-1">Current Password</label>
+            <label htmlFor="settings-field-8" className="block text-xs font-medium text-body mb-1">Current Password</label>
             <input
+              id="settings-field-8"
               type="password"
               required
               value={currentPassword}
@@ -430,8 +488,9 @@ export default function SettingsPage() {
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-body mb-1">New Password (8+ chars, Uppercase, Number)</label>
+            <label htmlFor="settings-field-9" className="block text-xs font-medium text-body mb-1">New Password (8+ chars, Uppercase, Number)</label>
             <input
+              id="settings-field-9"
               type="password"
               required
               value={newPassword}
@@ -441,8 +500,9 @@ export default function SettingsPage() {
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-body mb-1">Confirm New Password</label>
+            <label htmlFor="settings-field-10" className="block text-xs font-medium text-body mb-1">Confirm New Password</label>
             <input
+              id="settings-field-10"
               type="password"
               required
               value={confirmPassword}
@@ -473,7 +533,7 @@ export default function SettingsPage() {
               <button
                 type="button"
                 onClick={handleExportData}
-                className="px-4 py-2 rounded-xl bg-surface-secondary hover:bg-border-subtle text-white text-xs font-semibold flex items-center gap-1.5"
+                className="px-4 py-2 rounded-xl bg-surface-secondary hover:bg-border-subtle text-heading text-xs font-semibold flex items-center gap-1.5"
               >
                 <Download className="w-3.5 h-3.5" />
                 <span>Export JSON</span>
