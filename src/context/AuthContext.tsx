@@ -1,6 +1,6 @@
 "use client";
 
-import React, { createContext, useContext, useState, useEffect, useCallback } from "react";
+import React, { createContext, useContext, useState, useEffect, useCallback, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
 
 export interface User {
@@ -65,34 +65,76 @@ const AuthContext = createContext<AuthContextType>({
   logout: async () => {}
 });
 
+const THEME_KEY = "prepforge_theme";
+const THEME_EVENT = "prepforge-theme-change";
+
+// The theme lives in localStorage, so it is read through an external store.
+// The server snapshot is "dark", which avoids a hydration mismatch.
+function subscribeTheme(onChange: () => void) {
+  window.addEventListener("storage", onChange);
+  window.addEventListener(THEME_EVENT, onChange);
+  return () => {
+    window.removeEventListener("storage", onChange);
+    window.removeEventListener(THEME_EVENT, onChange);
+  };
+}
+
+function getThemeSnapshot(): "dark" | "light" {
+  return localStorage.getItem(THEME_KEY) === "light" ? "light" : "dark";
+}
+
+function getServerThemeSnapshot(): "dark" | "light" {
+  return "dark";
+}
+
+async function fetchSession(): Promise<{ user: User | null; profile: Profile | null }> {
+  try {
+    const res = await fetch("/api/auth/me");
+    if (res.ok) {
+      const data = await res.json();
+      return { user: data.user, profile: data.profile };
+    }
+  } catch {
+    // Treated as signed out.
+  }
+  return { user: null, profile: null };
+}
+
+async function fetchNotifications(): Promise<{ notifications: AppNotification[]; unreadCount: number } | null> {
+  try {
+    const res = await fetch("/api/notifications");
+    if (res.ok) {
+      const data = await res.json();
+      return { notifications: data.notifications || [], unreadCount: data.unreadCount || 0 };
+    }
+  } catch (err) {
+    console.error("Failed to fetch notifications:", err);
+  }
+  return null;
+}
+
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [profile, setProfile] = useState<Profile | null>(null);
   const [isLoading, setIsLoading] = useState(true);
-  const [theme, setTheme] = useState<"dark" | "light">("dark");
   const [notifications, setNotifications] = useState<AppNotification[]>([]);
   const [unreadCount, setUnreadCount] = useState(0);
   const router = useRouter();
 
-  // Load theme preference
+  const theme = useSyncExternalStore(subscribeTheme, getThemeSnapshot, getServerThemeSnapshot);
+
+  // Apply a saved theme preference to the document.
   useEffect(() => {
-    const savedTheme = localStorage.getItem("prepforge_theme") as "dark" | "light" | null;
-    if (savedTheme) {
-      // Deferred: reading localStorage during render would mismatch SSR markup.
-      queueMicrotask(() => setTheme(savedTheme));
+    if (localStorage.getItem(THEME_KEY)) {
       document.documentElement.classList.remove("dark", "light");
-      document.documentElement.classList.add(savedTheme);
+      document.documentElement.classList.add(theme);
     }
-  }, []);
+  }, [theme]);
 
   const toggleTheme = useCallback(() => {
-    setTheme(prev => {
-      const next = prev === "dark" ? "light" : "dark";
-      localStorage.setItem("prepforge_theme", next);
-      document.documentElement.classList.remove("dark", "light");
-      document.documentElement.classList.add(next);
-      return next;
-    });
+    const next = getThemeSnapshot() === "dark" ? "light" : "dark";
+    localStorage.setItem(THEME_KEY, next);
+    window.dispatchEvent(new Event(THEME_EVENT));
   }, []);
 
   const refreshUser = useCallback(async () => {
@@ -153,15 +195,30 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, [router]);
 
   useEffect(() => {
-    // Scheduled as a callback so state is not set synchronously in the effect body.
-    queueMicrotask(refreshUser);
-  }, [refreshUser]);
+    let cancelled = false;
+    fetchSession().then(session => {
+      if (cancelled) return;
+      setUser(session.user);
+      setProfile(session.profile);
+      setIsLoading(false);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   useEffect(() => {
-    if (user) {
-      queueMicrotask(refreshNotifications);
-    }
-  }, [user, refreshNotifications]);
+    if (!user) return;
+    let cancelled = false;
+    fetchNotifications().then(result => {
+      if (cancelled || !result) return;
+      setNotifications(result.notifications);
+      setUnreadCount(result.unreadCount);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [user]);
 
   return (
     <AuthContext.Provider
