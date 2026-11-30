@@ -4,6 +4,7 @@ import React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Flame, ExternalLink } from "lucide-react";
+import { usesSlimFooter } from "@/lib/auth/routes";
 
 interface FooterLink {
   label: string;
@@ -63,6 +64,30 @@ const LINK_CLASSES =
 export function Footer() {
   const pathname = usePathname();
   if (pathname === "/welcome") return null;
+
+  if (usesSlimFooter(pathname)) {
+    return (
+      <footer className="border-t border-border bg-surface-secondary text-body">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-6 gap-y-2 px-4 py-4 text-xs sm:px-6 lg:px-8">
+          <p className="whitespace-nowrap">&copy; PrepForge</p>
+          <nav aria-label="Footer" className="flex flex-wrap items-center gap-x-4 gap-y-1">
+            <Link href="/dsa-patterns" className="whitespace-nowrap hover:text-accent-hover">
+              DSA Patterns
+            </Link>
+            <Link href="/roadmaps" className="whitespace-nowrap hover:text-accent-hover">
+              Roadmaps
+            </Link>
+            <Link href="/interview-questions" className="whitespace-nowrap hover:text-accent-hover">
+              Interview Prep
+            </Link>
+            <Link href="/projects" className="whitespace-nowrap hover:text-accent-hover">
+              Project Lab
+            </Link>
+          </nav>
+        </div>
+      </footer>
+    );
+  }
 
   return (
     <footer className="border-t border-border bg-surface-secondary text-body">

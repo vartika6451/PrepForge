@@ -25,3 +25,8 @@ export function isProtectedPage(pathname: string): boolean {
 export function isAuthPage(pathname: string): boolean {
   return AUTH_PAGES.some(prefix => matchesPrefix(pathname, prefix));
 }
+
+/** Signed-in app routes use a slim footer; public pages keep the full one. */
+export function usesSlimFooter(pathname: string): boolean {
+  return isProtectedPage(pathname);
+}
