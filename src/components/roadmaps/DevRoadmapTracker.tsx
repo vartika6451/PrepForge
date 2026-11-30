@@ -2,9 +2,8 @@
 
 import React from "react";
 import Link from "next/link";
-import { ExternalLink } from "lucide-react";
+import { Check, ExternalLink } from "lucide-react";
 import { Card } from "@/components/ui/Card";
-import { Badge } from "@/components/ui/Badge";
 import { Tabs, type TabItem } from "@/components/ui/Tabs";
 import {
   DEV_ROADMAP_LEVELS,
@@ -46,14 +45,21 @@ export function DevRoadmapTracker({ roadmap }: DevRoadmapTrackerProps) {
               <li key={topic.id}>
                 <Card padding="md" className="space-y-3">
                   <div className="flex items-start gap-3">
-                    <input
-                      id={inputId}
-                      type="checkbox"
-                      checked={checked}
-                      disabled={!signedIn || pending === `${roadmap.id}:${topic.id}`}
-                      onChange={event => void toggle(roadmap.id, topic.id, event.target.checked)}
-                      className="mt-1 h-4 w-4 shrink-0 accent-accent disabled:opacity-50"
-                    />
+                    <span className="relative mt-0.5 inline-flex h-5 w-5 shrink-0">
+                      <input
+                        id={inputId}
+                        type="checkbox"
+                        checked={checked}
+                        disabled={!signedIn || pending === `${roadmap.id}:${topic.id}`}
+                        onChange={event => void toggle(roadmap.id, topic.id, event.target.checked)}
+                        className="peer h-5 w-5 cursor-pointer appearance-none rounded border-2 border-heading/70 bg-surface checked:border-accent checked:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-60"
+                      />
+                      <Check
+                        aria-hidden="true"
+                        strokeWidth={3}
+                        className="pointer-events-none absolute inset-0 m-auto h-3.5 w-3.5 text-white opacity-0 peer-checked:opacity-100"
+                      />
+                    </span>
                     <div className="min-w-0 flex-1 space-y-1">
                       <label htmlFor={inputId} className="text-base font-semibold text-heading">
                         {topic.title}
@@ -66,7 +72,7 @@ export function DevRoadmapTracker({ roadmap }: DevRoadmapTrackerProps) {
                       label={topic.title}
                     />
                   </div>
-                  <ul className="flex flex-wrap gap-2 pl-7" aria-label={`Resources for ${topic.title}`}>
+                  <ul className="flex flex-wrap gap-2 pl-8" aria-label={`Resources for ${topic.title}`}>
                     {topic.resources.map(res => (
                       <li key={res.url}>
                         <a
@@ -76,7 +82,15 @@ export function DevRoadmapTracker({ roadmap }: DevRoadmapTrackerProps) {
                           className="inline-flex items-center gap-1.5 rounded-full border border-border bg-surface-secondary px-2.5 py-1 text-xs text-heading transition-colors hover:border-accent hover:text-accent-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                         >
                           {res.title}
-                          <Badge tone={res.pricing === "Paid" ? "warning" : "success"}>{res.pricing}</Badge>
+                          <span
+                            className={`rounded-full border bg-surface px-2 py-px text-[11px] font-semibold ${
+                              res.pricing === "Paid"
+                                ? "border-status-warning/50 text-status-warning"
+                                : "border-status-success/50 text-status-success"
+                            }`}
+                          >
+                            {res.pricing}
+                          </span>
                           <ExternalLink aria-hidden="true" className="h-3 w-3" />
                         </a>
                       </li>

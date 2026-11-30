@@ -34,7 +34,7 @@ export function DevRoadmapView({ roadmap }: DevRoadmapViewProps) {
         <span className="max-w-xs truncate font-semibold text-accent-hover">{roadmap.title}</span>
       </nav>
 
-      <Card padding="lg" className="space-y-4">
+      <Card padding="md" className="space-y-3">
         <div className="flex flex-wrap gap-2">
           <Badge tone="accent">{roadmap.topics.length} topics</Badge>
           <Badge>3 levels</Badge>
