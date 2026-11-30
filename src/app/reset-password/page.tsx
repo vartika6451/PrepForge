@@ -1,9 +1,12 @@
 "use client";
 
 import React, { useState, Suspense } from "react";
-import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Flame, Eye, EyeOff, ArrowRight, CheckCircle2, AlertCircle } from "lucide-react";
+import { AuthCard } from "@/components/auth/AuthCard";
+import { Button } from "@/components/ui/Button";
+import { CONTROL_CLASSES } from "@/components/ui/Field";
+import { Input } from "@/components/ui/Input";
+import { Eye, EyeOff, ArrowRight, CheckCircle2 } from "lucide-react";
 
 function ResetPasswordForm() {
   const router = useRouter();
@@ -60,30 +63,11 @@ function ResetPasswordForm() {
   }
 
   return (
-    <div className="w-full max-w-md">
-      <div className="text-center mb-8">
-        <Link href="/" className="inline-flex items-center gap-2 mb-4 group">
-          <div className="w-10 h-10 rounded-xl bg-accent flex items-center justify-center text-white shadow-lg group-hover:scale-105 transition transform">
-            <Flame className="w-6 h-6 text-white" />
-          </div>
-          <span className="text-2xl font-bold tracking-tight text-heading">
-            Prep<span className="text-accent-hover">Forge</span>
-          </span>
-        </Link>
-        <h1 className="text-2xl font-bold text-heading tracking-tight">Set new password</h1>
-        <p className="text-sm text-body mt-1">
-          Create a strong password for your PrepForge account.
-        </p>
-      </div>
-
-      <div className="rounded-2xl border border-border bg-surface p-6 sm:p-8 shadow-2xl">
-        {error && (
-          <div className="mb-6 p-3.5 rounded-xl bg-surface-secondary border border-status-danger/40 text-xs text-status-danger flex items-start gap-2.5">
-            <AlertCircle className="w-4 h-4 text-status-danger flex-shrink-0 mt-0.5" />
-            <span>{error}</span>
-          </div>
-        )}
-
+    <AuthCard
+      title="Set new password"
+      subtitle="Create a strong password for your PrepForge account."
+      error={error}
+    >
         {success ? (
           <div className="text-center py-4 space-y-3">
             <div className="w-12 h-12 rounded-full bg-surface-secondary border border-status-success/40 text-status-success flex items-center justify-center mx-auto">
@@ -114,7 +98,7 @@ function ResetPasswordForm() {
                 value={password}
                 onChange={e => setPassword(e.target.value)}
                 placeholder="••••••••"
-                className="w-full px-3.5 py-2.5 rounded-xl border border-border bg-surface-secondary text-sm text-heading placeholder-body focus:outline-none focus:border-accent focus:ring-1 focus:ring-accent transition"
+                className={CONTROL_CLASSES}
               />
             </div>
 
@@ -128,14 +112,14 @@ function ResetPasswordForm() {
                 value={confirmPassword}
                 onChange={e => setConfirmPassword(e.target.value)}
                 placeholder="••••••••"
-                className="w-full px-3.5 py-2.5 rounded-xl border border-border bg-surface-secondary text-sm text-heading placeholder-body focus:outline-none focus:border-accent focus:ring-1 focus:ring-accent transition"
+                className={CONTROL_CLASSES}
               />
             </div>
 
-            <button
+            <Button
               type="submit"
               disabled={loading}
-              className="w-full py-2.5 px-4 rounded-xl text-sm font-semibold text-white bg-accent hover:bg-accent-hover shadow-md transition disabled:opacity-50 flex items-center justify-center gap-2"
+              className="w-full mt-2"
             >
               {loading ? (
                 <span>Updating password...</span>
@@ -145,11 +129,10 @@ function ResetPasswordForm() {
                   <ArrowRight className="w-4 h-4" />
                 </>
               )}
-            </button>
+            </Button>
           </form>
         )}
-      </div>
-    </div>
+    </AuthCard>
   );
 }
 

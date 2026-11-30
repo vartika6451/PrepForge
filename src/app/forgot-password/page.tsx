@@ -2,7 +2,10 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { Flame, ArrowLeft, ArrowRight, Mail, CheckCircle2, AlertCircle } from "lucide-react";
+import { AuthCard } from "@/components/auth/AuthCard";
+import { Button } from "@/components/ui/Button";
+import { Input } from "@/components/ui/Input";
+import { ArrowLeft, ArrowRight, Mail, CheckCircle2 } from "lucide-react";
 
 export default function ForgotPasswordPage() {
   const [email, setEmail] = useState("");
@@ -37,30 +40,11 @@ export default function ForgotPasswordPage() {
 
   return (
     <div className="min-h-[calc(100vh-4rem)] flex items-center justify-center px-4 py-12">
-      <div className="w-full max-w-md">
-        <div className="text-center mb-8">
-          <Link href="/" className="inline-flex items-center gap-2 mb-4 group">
-            <div className="w-10 h-10 rounded-xl bg-accent flex items-center justify-center text-white shadow-lg group-hover:scale-105 transition transform">
-              <Flame className="w-6 h-6 text-white" />
-            </div>
-            <span className="text-2xl font-bold tracking-tight text-heading">
-              Prep<span className="text-accent-hover">Forge</span>
-            </span>
-          </Link>
-          <h1 className="text-2xl font-bold text-heading tracking-tight">Reset password</h1>
-          <p className="text-sm text-body mt-1">
-            Enter your account email to receive secure recovery instructions.
-          </p>
-        </div>
-
-        <div className="rounded-2xl border border-border bg-surface p-6 sm:p-8 shadow-2xl">
-          {error && (
-            <div className="mb-6 p-3.5 rounded-xl bg-surface-secondary border border-status-danger/40 text-xs text-status-danger flex items-start gap-2.5">
-              <AlertCircle className="w-4 h-4 text-status-danger flex-shrink-0 mt-0.5" />
-              <span>{error}</span>
-            </div>
-          )}
-
+      <AuthCard
+        title="Reset password"
+        subtitle="Enter your account email to receive secure recovery instructions."
+        error={error}
+      >
           {submitted ? (
             <div className="text-center py-4 space-y-4">
               <div className="w-12 h-12 rounded-full bg-surface-secondary border border-status-success/40 text-status-success flex items-center justify-center mx-auto">
@@ -82,27 +66,24 @@ export default function ForgotPasswordPage() {
             </div>
           ) : (
             <form onSubmit={handleSubmit} className="space-y-4">
-              <div>
-                <label htmlFor="fp-field-1" className="block text-xs font-medium text-body mb-1.5">
-                  Email Address
-                </label>
-                <div className="relative">
-                  <input id="fp-field-1"
-                    type="email"
-                    required
-                    value={email}
-                    onChange={e => setEmail(e.target.value)}
-                    placeholder="alex@example.com"
-                    className="w-full pl-9 pr-3.5 py-2.5 rounded-xl border border-border bg-surface-secondary text-sm text-heading placeholder-body focus:outline-none focus:border-accent focus:ring-1 focus:ring-accent transition"
-                  />
-                  <Mail className="w-4 h-4 text-body absolute left-3 top-3" />
-                </div>
+              <div className="relative">
+                <Input
+                  id="fp-field-1"
+                  label="Email Address"
+                  type="email"
+                  required
+                  value={email}
+                  onChange={e => setEmail(e.target.value)}
+                  placeholder="alex@example.com"
+                  className="pl-9"
+                />
+                <Mail className="w-4 h-4 text-body absolute left-3 top-[2.3rem]" aria-hidden="true" />
               </div>
 
-              <button
+              <Button
                 type="submit"
                 disabled={loading}
-                className="w-full py-2.5 px-4 rounded-xl text-sm font-semibold text-white bg-accent hover:bg-accent-hover shadow-md transition disabled:opacity-50 flex items-center justify-center gap-2"
+                className="w-full"
               >
                 {loading ? (
                   <span>Dispatching...</span>
@@ -112,7 +93,7 @@ export default function ForgotPasswordPage() {
                     <ArrowRight className="w-4 h-4" />
                   </>
                 )}
-              </button>
+              </Button>
 
               <div className="pt-2 text-center">
                 <Link
@@ -125,8 +106,7 @@ export default function ForgotPasswordPage() {
               </div>
             </form>
           )}
-        </div>
-      </div>
+      </AuthCard>
     </div>
   );
 }
