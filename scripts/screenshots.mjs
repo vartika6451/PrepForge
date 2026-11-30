@@ -65,13 +65,17 @@ async function shoot(page, vpName, name, pathOrNull, beforeShot) {
     if (msg.type() === "error") entry.consoleErrors.push(msg.text().slice(0, 300));
   };
   const onPageError = err => entry.consoleErrors.push(`pageerror: ${String(err.message).slice(0, 300)}`);
-  const onRequestFailed = req =>
+  const onRequestFailed = req => {
+    const errorText = (req.failure() && req.failure().errorText) || null;
+    // Requests cancelled by navigation are noise.
+    if (errorText && errorText.includes("net::ERR_ABORTED")) return;
     entry.failedRequests.push({
       url: req.url().slice(0, 300),
       method: req.method(),
       resourceType: req.resourceType(),
-      failure: (req.failure() && req.failure().errorText) || null
+      failure: errorText
     });
+  };
   page.on("console", onConsole);
   page.on("pageerror", onPageError);
   page.on("requestfailed", onRequestFailed);
@@ -83,6 +87,13 @@ async function shoot(page, vpName, name, pathOrNull, beforeShot) {
     await settle(page);
     if (beforeShot) await beforeShot();
     entry.finalUrl = page.url();
+    const widths = await page.evaluate(() => ({
+      scrollWidth: document.documentElement.scrollWidth,
+      innerWidth: window.innerWidth
+    }));
+    entry.scrollWidth = widths.scrollWidth;
+    entry.innerWidth = widths.innerWidth;
+    entry.horizontalOverflow = widths.scrollWidth > widths.innerWidth;
     await page.screenshot({ path: `${OUT_DIR}/${file}`, fullPage: true, type: "jpeg", quality: 70 });
     entry.file = file;
   } catch (err) {
@@ -221,6 +232,12 @@ async function main() {
     await writeFile(`${OUT_DIR}/report.json`, JSON.stringify(report, null, 2));
     const failed = report.filter(r => r.error || (typeof r.status === "number" && r.status >= 400 && r.file !== null && r.url.indexOf("not-exist") === -1));
     console.log(`Captured ${report.filter(r => r.file).length} screenshots, ${failed.length} problems`);
+    const overflowing = report.filter(r => r.horizontalOverflow);
+    console.log(
+      overflowing.length
+        ? `Horizontal overflow on ${overflowing.length} pages: ${overflowing.map(r => `${r.viewport} ${r.url} (${r.scrollWidth}>${r.innerWidth})`).join(", ")}`
+        : "No horizontal overflow detected"
+    );
   }
 }
 
