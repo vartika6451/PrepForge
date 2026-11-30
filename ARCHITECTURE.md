@@ -1,0 +1,108 @@
+# PrepForge Architecture
+
+This document describes the current state of the `prepforge-overhaul` branch.
+
+## Overview
+
+```
+Browser
+  │  HttpOnly cookie: prepforge_session (JWT: sub, ver)
+  ▼
+src/proxy.ts ──────────── API writes: reject cross-origin Origin
+  │                       Private pages: no valid JWT → /login
+  ▼
+Next.js App Router (single deployment)
+  ├── Server components ── public content from src/data/*.ts (no DB)
+  ├── Client pages ─────── dashboard, calendar, planner, … fetch /api/*
+  └── Route handlers ───── src/app/api/**  ──►  src/lib/auth  ──►  src/lib/db (pg Pool)
+                                                                       │
+                                                                       ▼
+                                                                  PostgreSQL
+```
+
+The app is a single Next.js application with no separate backend service.
+
+## Layers
+
+| Layer | Location | Responsibility |
+|---|---|---|
+| Edge of request | `src/proxy.ts` | Page gating (JWT check) and CSRF origin check. No DB access |
+| Session tokens | `src/lib/auth/session-token.ts` | Sign and verify HS256 JWTs (`iss`, `aud`, `exp`, `ver`). No DB, so it is safe to use in the proxy |
+| Auth service | `src/lib/auth/index.ts` | Password hashing (bcrypt 12), cookies, `getCurrentUser()` (DB re-check of user and `token_version`), `revokeAllSessions()` |
+| Route list | `src/lib/auth/routes.ts` | Which pages are private and which are auth-only |
+| Security helpers | `src/lib/security/*` | Password policy, rate limiter, origin check, reset-token hashing |
+| Validation | `src/lib/validation/*` and inline zod schemas | Every request body is parsed before use |
+| Data access | `src/lib/db/index.ts` | `query()` (parameterized, redacted logging) and `withTransaction()` |
+| Content | `src/data/*.ts` and `src/lib/data` | Static, typed catalogue (patterns, questions, roadmaps, projects) |
+| Client state | `src/context/AuthContext.tsx` | Current user, profile, notifications, theme |
+| Practice store | `src/lib/web-dev-progress.ts` | localStorage-only web-dev practice progress (see "Known debt") |
+
+## Intro page
+
+`/welcome` is a standalone, pure-CSS animated intro. `src/proxy.ts` sends a first-time visitor from `/` to `/welcome` with a 307 and sets the `prepforge_intro` cookie (httpOnly, SameSite Lax, one year), so it shows once per browser with no client-side flash. The decision lives in `src/lib/intro.ts`: only GET requests for exactly `/`, with no intro cookie and no valid session, from a non-bot user agent that accepts `text/html`. Crawlers and link previews always get `/`, which stays the canonical, indexable page. `/welcome` is `noindex`, not in the sitemap and not a protected route. Header and Footer render nothing on it. No existing URL changes. Animations are disabled under `prefers-reduced-motion`, leaving a static page.
+
+## Navigation
+
+The header menu comes from `src/lib/navigation.ts` (plain data plus `isNavActive`). Signed-in primary items: Dashboard, DSA Patterns, Roadmaps, Interview Prep, Project Lab, Calendar, Bookmarks, Profile. Planner, Analytics, Revisions, Core CS & SQL and Developer Hub sit under a More disclosure menu (desktop) and a labelled group in the mobile drawer. Active links carry `aria-current="page"`; Escape and outside click close the menu. `/bookmarks` is a thin client page over `GET /api/bookmarks` and the question bookmark toggle. `/profile` redirects to `/settings`, and Profile is also active on `/settings`. Both are protected routes.
+
+## DSA Patterns module
+
+- `src/data/patterns.ts`: 22 patterns plus `LEGACY_PATTERN_SLUGS` and `resolvePatternSlug()` (pure, no alias imports, covered by `tests/unit/dsa-data.test.ts`). `src/data/questions.ts`: curated LeetCode questions; `patternSlugs` may list several patterns and ids are stable.
+- `/dsa-patterns` is a minimal grid: name, short explanation, question count and, for signed-in users only, a completion bar built from `GET /api/questions?type=dsa`. Signed-out users see no progress.
+- `/dsa-patterns/[slug]` shows the explanation, recognition clues, when to use it, important concepts, approaches, pitfalls and the question list (search, difficulty, status and revision filters, completion toggle, bookmark, notes, revision scheduling). A legacy slug issues `permanentRedirect` to its new home; unknown slugs return 404.
+- Notes use `personalNotes` on `POST /api/questions/[id]/progress`; the client re-sends the current status so a notes-only save keeps it. Revision uses `scheduleRevision` and `revisionDays`, and the revision date comes from `has_revision_scheduled` and `next_revision_date` on `GET /api/questions`. No new tables or migrations.
+- `npm run db:seed` upserts DSA rows by id. `category` is the primary (first listed) pattern name, `pattern_or_topic` lists all pattern names, `tags` holds pattern slugs.
+
+## Authorization model
+
+1. `getCurrentUser()` verifies the cookie JWT. It then loads the user and rejects the token if the user is gone or `token_version` changed.
+2. Every user-data query includes `WHERE user_id = <session user id>`. Ids from the request body are never trusted for ownership.
+3. `proxy.ts` is a convenience gate for pages. It is **not** the security boundary for data. Route handlers are.
+4. Postgres RLS is enabled with no policies on user tables. That denies access to every role except the owner role the app uses. It protects against direct access through a hosted provider's REST API (for example Supabase `anon`). `questions` allows public read only.
+
+## Database
+
+- Migrations live in `db/migrations/NNNN_name.sql`. `npm run db:migrate` applies them in order, each in a transaction, and records them in `schema_migrations`.
+- Catalogue seed: `npm run db:seed` upserts `src/data` questions into `questions`.
+
+Main tables (from `0001_initial_schema.sql`):
+
+| Table | Key | Purpose |
+|---|---|---|
+| users | UUID | Credentials, `token_version`, hashed reset token |
+| profiles, user_preferences | `user_id` UNIQUE | Profile and goals, settings |
+| questions | VARCHAR id (`q-1`, `cs-os-1`, …) | Public catalogue of DSA, interview and core-CS/SQL questions |
+| user_question_progress | (user_id, question_id) UNIQUE | Status, notes, confidence |
+| bookmarks | (user_id, question_id) UNIQUE | Saved questions |
+| revision_schedules | UUID | Spaced-repetition items |
+| tasks, task_completions | UUID; (task_id, date) UNIQUE | Calendar tasks and completion history |
+| daily_activity | (user_id, date) UNIQUE | Aggregates for streaks and charts |
+| preparation_plans, study_sessions, notifications | UUID | Planner, logged time, in-app notices |
+
+All user tables reference `users(id) ON DELETE CASCADE`.
+
+## Environment
+
+The full list with descriptions is in `.env.example`.
+
+| Variable | Scope | Required |
+|---|---|---|
+| `DATABASE_URL` | Server | Yes |
+| `AUTH_SECRET` (≥ 32 chars) | Server | Yes. Session signing fails without it |
+| `NEXT_PUBLIC_APP_URL` | Public | Yes, for reset links, robots.txt and the sitemap |
+| `DATABASE_CA_CERT`, `DATABASE_POOL_MAX` | Server | No |
+
+## Deployment (Vercel + managed Postgres)
+
+1. Create the database, for example on Supabase or Neon. Run `npm run db:migrate` and then `npm run db:seed` against it.
+2. Set the environment variables above in Vercel for Production and Preview. Use a different `AUTH_SECRET` for each.
+3. Deploy. CI (`.github/workflows/ci.yml`) runs unit tests, typecheck, lint, build and `npm audit` on every PR.
+4. Before launch, see the deployment checklist in `IMPROVEMENT_ROADMAP.md`. Email delivery (S-21) is required for password reset to work.
+
+## Known debt
+
+The full list is in `AUDIT_REPORT.md`.
+
+- **Two progress stores.** localStorage holds web-dev practice. Postgres holds everything else.
+- **Large client pages from `vartika`.** They use their own dark palette.
+- **The search modal bundles all content data on every page.**

@@ -1,0 +1,168 @@
+@import "tailwindcss";
+
+@theme {
+  --color-canvas: #AAA7A3;
+  --color-nav: #A59B9F;
+  --color-surface: #CFCCC6;
+  --color-surface-secondary: #BBB7B0;
+  --color-heading: #272624;
+  --color-body: #383431;
+  --color-accent: #A34823;
+  --color-accent-hover: #8F3D1C;
+  --color-accent-text: #FFFFFF;
+  --color-border: #99958E;
+  --color-border-subtle: #B3AFA8;
+  --color-accent-muted: #C9A28E;
+  --color-code: #2D2C2A;
+  --color-code-text: #EDEAE4;
+  /* Status text colours. AA (4.5:1) on surface and surface-secondary,
+     verified in tests/unit/contrast.test.ts. Do not use on canvas. */
+  --color-status-success: #14532D;
+  --color-status-warning: #78350F;
+  --color-status-danger: #7F1D1D;
+  --color-status-info: #1E3A8A;
+}
+
+@layer base {
+  :root {
+    --background: #AAA7A3;
+    --foreground: #272624;
+    --card: #CFCCC6;
+    --card-foreground: #272624;
+    --card-border: #99958E;
+    --primary: #A34823;
+    --primary-foreground: #FFFFFF;
+    --muted: #BBB7B0;
+    --muted-foreground: #383431;
+    --accent: #A34823;
+    --border: #99958E;
+    --ring: #A34823;
+  }
+
+  /* V-2: the theme toggle in settings still adds .light, but the white/orange
+     palette clashed with the brand. .light is now a lighter variant of the
+     grey/rust palette (same hues, higher surface lightness). */
+  .light {
+    --background: #BDBAB5;
+    --foreground: #272624;
+    --card: #DEDBD6;
+    --card-foreground: #272624;
+    --card-border: #A8A49D;
+    --primary: #A34823;
+    --primary-foreground: #FFFFFF;
+    --muted: #CBC8C2;
+    --muted-foreground: #383431;
+    --accent: #A34823;
+    --border: #A8A49D;
+    --ring: #A34823;
+  }
+
+  body {
+    background-color: #AAA7A3;
+    color: #272624;
+    font-feature-settings: "rlig" 1, "calt" 1;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    transition: background-color 0.2s ease, color 0.2s ease;
+  }
+
+  /* Custom scrollbars */
+  ::-webkit-scrollbar {
+    width: 7px;
+    height: 7px;
+  }
+  ::-webkit-scrollbar-track {
+    background: #AAA7A3;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #99958E;
+    border-radius: 4px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: #A34823;
+  }
+
+  pre, code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+  }
+}
+
+.glow-tangerine {
+  box-shadow: 0 0 30px -8px rgba(163, 72, 35, 0.3);
+}
+
+.glow-subtle {
+  box-shadow: 0 4px 20px -2px rgba(39, 38, 36, 0.08);
+}
+
+/* Keyboard focus indicator for all interactive elements */
+:focus-visible {
+  outline: 2px solid #A34823;
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Intro page (/welcome). Content is fully visible by default; motion is only
+   applied when the user has not asked for reduced motion. transform and opacity
+   only, so there is no layout shift. */
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes pf-rise {
+    from {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes pf-drift {
+    0% {
+      transform: translate3d(0, 0, 0);
+    }
+    50% {
+      transform: translate3d(24px, -18px, 0);
+    }
+    100% {
+      transform: translate3d(0, 0, 0);
+    }
+  }
+
+  .pf-rise {
+    animation: pf-rise 0.9s ease-out both;
+  }
+  .pf-delay-1 {
+    animation-delay: 0.15s;
+  }
+  .pf-delay-2 {
+    animation-delay: 0.4s;
+  }
+  .pf-delay-3 {
+    animation-delay: 0.7s;
+  }
+  .pf-delay-4 {
+    animation-delay: 1s;
+  }
+  .pf-delay-5 {
+    animation-delay: 1.3s;
+  }
+
+  .pf-drift {
+    animation: pf-drift 36s ease-in-out infinite;
+  }
+  .pf-drift-slow {
+    animation-duration: 48s;
+    animation-direction: reverse;
+  }
+}

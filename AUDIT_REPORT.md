@@ -1,0 +1,131 @@
+# PrepForge Audit Report
+
+Audit of `vartika6451/PrepForge`, 2026-11-29. Work branch: `prepforge-overhaul`.
+
+Related documents:
+- `SECURITY_AUDIT.md`: security findings S-01 to S-25.
+- `BUGS_AND_FIXES.md`: functional bugs B-01 to B-12.
+- `ARCHITECTURE.md`: how the system fits together.
+- `IMPROVEMENT_ROADMAP.md`: what remains, in priority order.
+
+## 1. Repository state found
+
+| Branch | Last commit | Contents |
+|---|---|---|
+| `main` | 2026-10-12 | `README.md` only |
+| `imp-d` | 2026-10-19 "redesign" | Grey/rust UI, web-dev practice mode (localStorage), interview rounds, insights. No auth |
+| `vartika` | 2026-10-17 "build home page" | Custom auth (bcrypt + JWT), Postgres schema, 31 API routes, dashboard, calendar, planner, analytics, settings, onboarding. Dark navy UI |
+
+Both branches split from `02373b4` and differ in 120 files. The work branch merges them. See `BUGS_AND_FIXES.md` B-01.
+
+## 2. Technology stack found
+
+| Area | In use | Notes |
+|---|---|---|
+| Framework | Next.js 16.4 App Router, React 19.3, TypeScript (`strict: true`) | No `loading.tsx` or `error.tsx` anywhere |
+| Styling | Tailwind CSS 4, lucide-react | No component library. There is no shadcn/ui |
+| Data (runtime) | `pg` Pool, raw parameterized SQL | `src/lib/db` |
+| Auth | bcryptjs + jose JWT in an HttpOnly cookie | Custom, not Supabase Auth |
+| Validation | zod in 9 route files | Gaps fixed in S-11 |
+| Content | Typed TS modules in `src/data` | Rendered by server components |
+| Tests / CI | None | Added: Node test runner and a GitHub Actions workflow |
+
+**Dependencies never imported in `src`:**
+- `@supabase/supabase-js`
+- `recharts`
+- `react-hook-form`
+- `@hookform/resolvers`
+- `tsx` was referenced by no script. It is now used by `npm run db:seed`.
+
+They are **not removed yet**. Changing `package.json` requires regenerating `package-lock.json`, and the audit environment had no registry access.
+
+## 3. Routes
+
+28 pages, 31 API route handlers, one root layout and `not-found.tsx`. A static check of every internal `href` and `router.push` found no broken links.
+
+| Group | Routes | Rendering |
+|---|---|---|
+| Public content | `/`, `/dsa-patterns[/slug]`, `/roadmaps[/slug]`, `/interview-questions[/tech/slug]`, `/projects[/slug]`, `/developer/**` | Server components |
+| Auth | `/login`, `/signup`, `/forgot-password`, `/reset-password` | Client |
+| Private | `/dashboard`, `/calendar`, `/planner`, `/analytics`, `/revisions`, `/settings`, `/onboarding` | Client, now gated by `src/proxy.ts` |
+| Mixed | `/core-cs` | Client, public with progress for signed-in users |
+
+## 4. Content inventory (`src/data`)
+
+| Content | Count | Notes |
+|---|---|---|
+| DSA patterns | 22 | All 22 brief categories, each with explanation, recognition clues, when to use it and important concepts. Legacy slugs `arrays-and-hashing`, `stacks-and-queues`, `trees-and-bst`, `graphs-and-traversal`, `union-find`, `fast-and-slow-pointers`, `intervals` and `topological-sorting` redirect (308) to `hashing`, `stacks`, `trees`, `graphs`, `disjoint-set-union`, `two-pointers`, `arrays-and-strings` and `graphs`. `fast-and-slow-pointers`, `intervals` and `topological-sorting` are not in the brief list, so they were merged rather than kept as extra patterns. Their questions are tagged with the new homes |
+| DSA questions | 134 | All LeetCode, unique ids, slugs and URLs. 3 to 9 per pattern; a question can belong to several patterns. Every slug and difficulty was verified against doocs/leetcode (see `IMPROVEMENT_ROADMAP.md`). The `Platform` type allows HackerRank and Codeforces, but there is no verified data for them |
+| Interview questions | 13 | javascript 5, nodejs 3, react 2, nextjs 1, postgresql 1, system-design 1 |
+| Web-dev practice questions | 36 | 6 topics |
+| Core CS / SQL questions | 11 | |
+| Projects | 16 | |
+| Roadmaps | 4 | full-stack, frontend, backend, DSA |
+| Resources | 16 free, 5 paid | 47 URLs, all `https://`, no placeholders. Liveness not checked (no network) |
+
+## 5. Findings by area
+
+Severity uses Critical, High, Medium, Low. "Fixed" means changed on this branch.
+
+### Security
+See `SECURITY_AUDIT.md`. There were 1 Critical, 2 High and 10 Medium issues. All Critical and High issues are fixed. Open items are S-21 to S-25.
+
+### Correctness
+See `BUGS_AND_FIXES.md`. The two Critical problems are B-01 (the split branches) and B-02 (the schema never applied and the catalogue never seeded). Both are fixed.
+
+### Duplication and architecture
+
+| # | Severity | Location | Issue | Status |
+|---|---|---|---|---|
+| A-1 | Medium | `src/lib/web-dev-progress.ts` vs `/api/questions/*` | Two progress, bookmark and revision systems (B-07) | Open |
+| A-2 | Medium | `/revisions` vs `/developer/revision`; `/analytics` vs `/developer/progress`; `/interview-questions` vs `/developer/interview` vs `/core-cs` | Overlapping pages built on the two systems | Open |
+| A-3 | Low | `dashboard`, `calendar`, `planner` pages | Each has its own copy of the add-task form state and fetch logic | Open |
+| A-4 | Low | `prisma/` | Unused second schema (B-10) | Fixed: Prisma removed |
+| A-5 | Low | `/api/search` vs `SearchModal` | The API route exists, but the modal searches an in-bundle copy of all data | Open |
+
+### Performance
+
+| # | Severity | Location | Issue | Status |
+|---|---|---|---|---|
+| P-1 | Medium | `SearchModal.tsx` → `@/lib/data` | The Header, rendered on every page, pulls about 140 KB of raw content data into the client bundle | Open |
+| P-2 | Medium | `components/web-dev/*` | Client components import all web-dev question files, about 221 KB raw | Open |
+| P-3 | Low | `dashboard`, `calendar`, `onboarding`, `core-cs` pages | Large monolithic client pages of 22-28 KB each, with no code splitting | Open |
+| P-4 | Low | All private pages | No `loading.tsx`. The list components fetch progress with no loading or error state | Partly fixed: root `loading.tsx`, `error.tsx`, `global-error.tsx` and `not-found.tsx` added. Client pages use `Skeleton` and `StateMessage` for loading and error states. No per-route `loading.tsx` |
+| P-5 | Low | `api/auth/me` | Ran two sequential profile queries | Fixed (parallel) |
+
+### Accessibility
+
+| # | Severity | Location | Issue | Status |
+|---|---|---|---|---|
+| X-1 | Medium | `InterviewDirectory.tsx:312-375` | `<button>` nested inside `<Link>`, which is invalid interactive nesting | Fixed |
+| X-2 | Medium | `SearchModal.tsx` | No dialog role, no labels, no Escape handling | Fixed (role, labels, Escape, Tab focus trap, focus restored to the opener on close) |
+| X-3 | Medium | Whole app | Zero `focus-visible` styles. Zero `prefers-reduced-motion` handling across about 358 transition and animation uses | Fixed: global `focus-visible` ring and a `prefers-reduced-motion` block in `globals.css` |
+| X-4 | Medium | 181 buttons, 34 `aria-label`s | Many icon-only buttons are unlabelled | Mostly fixed: labels added on the audited pages (65 `aria-label` attributes now, from 34). Not re-audited exhaustively across all 190 buttons |
+| X-5 | Low | `PatternDirectory`, `InterviewDirectory`, `ProjectDirectory` | Search and filter inputs have no label | Fixed |
+| X-6 | Low | `Header.tsx` user menu | No `aria-expanded` or `aria-haspopup` | Fixed: user menu and notifications button have `aria-expanded`, `aria-haspopup`, `aria-controls`. Escape closes and returns focus to the trigger. The mobile menu toggle has `aria-expanded` |
+| X-7 | Low | Add-task modals in `dashboard` and `calendar` | No dialog semantics | Fixed: shared `ui/Modal.tsx` with `role="dialog"`, focus trap, Escape and focus restore |
+
+### Visual consistency
+
+| # | Severity | Location | Issue | Status |
+|---|---|---|---|---|
+| V-1 | Medium | dashboard (116), calendar (81), onboarding (80), core-cs (76), settings (64), planner (60), analytics (52), revisions (49), signup (45), login (29), reset (20), forgot (17), `PatternQuestionsList` (30), `InterviewDirectory` (26) | Pages from `vartika` still use the dark navy/slate palette. Counts are palette-class occurrences. On the grey/rust shell, they look like a different product | Fixed for all listed pages. A grep finds no remaining slate, navy or zinc palette classes in `src` |
+| V-2 | Low | `globals.css` `.light` block | The white/orange "light" theme conflicts with the brand palette and is reachable through the theme toggle in settings | Fixed: `.light` now remaps to a lighter grey/rust variant; toggle kept |
+
+### Content claims
+
+| # | Severity | Location | Issue | Status |
+|---|---|---|---|---|
+| C-1 | Low | `src/app/page.tsx` stats block | Static marketing numbers ("16+ projects", "9 tech deep dives") that are not derived from data | Open |
+
+## 6. What was changed in this pass
+
+The details are in the two linked documents. In short:
+- Merged the branches.
+- Fixed every Critical and High security issue and most Medium ones.
+- Made the database bootstrappable.
+- Fixed the client-side timezone bug and the hardcoded dates.
+- Wired the search shortcut.
+- Added security unit tests, `.env.example` and CI.
+
+The UI redesign and new feature modules from the brief are **not** done. See `IMPROVEMENT_ROADMAP.md`.
