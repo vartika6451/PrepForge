@@ -3,7 +3,6 @@
 import React, { useState, useEffect, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import {
-  BarChart2,
   CheckCircle2,
   Clock,
   Calendar,
@@ -12,6 +11,8 @@ import {
 } from "lucide-react";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { Button } from "@/components/ui/Button";
+import { Container } from "@/components/ui/Container";
+import { PageHeader } from "@/components/ui/PageHeader";
 import { StateMessage } from "@/components/ui/StateMessage";
 import { useAuth } from "@/context/AuthContext";
 
@@ -98,11 +99,12 @@ export default function AnalyticsPage() {
 
   if (loading || authLoading) {
     return (
+      <Container className="py-8 md:py-10">
       <div
         role="status"
         aria-busy="true"
         aria-label="Loading analytics"
-        className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-6"
+        className="space-y-6"
       >
         <Skeleton className="h-28" />
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
@@ -112,12 +114,13 @@ export default function AnalyticsPage() {
         </div>
         <Skeleton className="h-64" />
       </div>
+      </Container>
     );
   }
 
   if (error || !data) {
     return (
-      <div className="max-w-md mx-auto px-4 py-20">
+      <Container size="prose" className="py-20">
         <StateMessage
           tone="error"
           title="Unable to display analytics"
@@ -135,27 +138,30 @@ export default function AnalyticsPage() {
             </Button>
           }
         />
-      </div>
+      </Container>
     );
   }
 
   const { activeDays, tasks, dsaByDifficulty, devCategories, weeklyHours, heatmap, insights } = data;
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+    <Container className="py-8 md:py-10 space-y-8">
       {/* Header */}
-      <div className="p-6 sm:p-8 rounded-card border border-border bg-surface shadow-sm space-y-2">
-        <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-surface-secondary border border-border text-accent-hover text-xs font-medium">
-          <BarChart2 className="w-3.5 h-3.5" />
-          <span>Real Database Analytics</span>
-        </div>
-        <h1 className="text-2xl sm:text-3xl font-extrabold text-heading tracking-tight">
-          Performance & Consistency Insights
-        </h1>
-        <p className="text-xs sm:text-sm text-body max-w-2xl">
-          Visual statistics calculated directly from your persistent activity logs, solved problems, and preparation schedule.
-        </p>
-      </div>
+      <PageHeader
+        eyebrow="Performance analytics"
+        title="Performance & Consistency Insights"
+        description="Visual statistics calculated directly from your persistent activity logs, solved problems, and preparation schedule."
+        actions={
+          <>
+            <Button href="/revisions" variant="secondary" size="sm">
+              Revisions
+            </Button>
+            <Button href="/calendar" variant="secondary" size="sm">
+              Calendar
+            </Button>
+          </>
+        }
+      />
 
       {/* Top Level KPIs */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
@@ -317,6 +323,6 @@ export default function AnalyticsPage() {
           </div>
         </div>
       </div>
-    </div>
+    </Container>
   );
 }

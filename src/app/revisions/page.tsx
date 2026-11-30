@@ -11,6 +11,8 @@ import {
 } from "lucide-react";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { Button } from "@/components/ui/Button";
+import { Container } from "@/components/ui/Container";
+import { PageHeader } from "@/components/ui/PageHeader";
 import { StateMessage } from "@/components/ui/StateMessage";
 import { useAuth } from "@/context/AuthContext";
 import { toLocalDateString } from "@/lib/dates";
@@ -183,20 +185,23 @@ export default function RevisionsPage() {
   const todayStr = toLocalDateString();
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+    <Container className="py-8 md:py-10 space-y-8">
       {/* Header */}
-      <div className="p-6 sm:p-8 rounded-card border border-border bg-surface shadow-sm space-y-2">
-        <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-surface-secondary border border-border text-accent-hover text-xs font-medium">
-          <RotateCcw className="w-3.5 h-3.5" />
-          <span>Spaced Repetition & Bookmarks</span>
-        </div>
-        <h1 className="text-2xl sm:text-3xl font-extrabold text-heading tracking-tight">
-          Revision Queue & Saved Bank
-        </h1>
-        <p className="text-xs sm:text-sm text-body max-w-2xl">
-          Cement your problem-solving memory with automated spaced repetition reminders (+3, +7, +14 days) and review bookmarked questions.
-        </p>
-      </div>
+      <PageHeader
+        eyebrow="Spaced repetition & bookmarks"
+        title="Revision Queue & Saved Bank"
+        description="Cement your problem-solving memory with automated spaced repetition reminders (+3, +7, +14 days) and review bookmarked questions."
+        actions={
+          <>
+            <Button href="/planner" variant="secondary" size="sm">
+              Planner
+            </Button>
+            <Button href="/analytics" variant="secondary" size="sm">
+              Analytics
+            </Button>
+          </>
+        }
+      />
 
       {/* Tabs Switcher: Revisions vs Bookmarks */}
       <div className="flex items-center justify-between border-b border-border pb-3 flex-wrap gap-4">
@@ -440,6 +445,6 @@ export default function RevisionsPage() {
           )}
         </div>
       )}
-    </div>
+    </Container>
   );
 }

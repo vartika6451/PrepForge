@@ -6,6 +6,9 @@ import { useRouter } from "next/navigation";
 import { Bookmark, ExternalLink } from "lucide-react";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { Button } from "@/components/ui/Button";
+import { EmptyState } from "@/components/ui/EmptyState";
+import { Container } from "@/components/ui/Container";
+import { PageHeader } from "@/components/ui/PageHeader";
 import { StateMessage } from "@/components/ui/StateMessage";
 import { useAuth } from "@/context/AuthContext";
 
@@ -92,17 +95,17 @@ export default function BookmarksPage() {
   }
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
-      <div className="p-6 sm:p-8 rounded-card border border-border bg-surface shadow-sm space-y-2">
-        <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-surface-secondary border border-border text-accent-hover text-xs font-medium">
-          <Bookmark className="w-3.5 h-3.5" aria-hidden="true" />
-          <span>Saved questions</span>
-        </div>
-        <h1 className="text-2xl sm:text-3xl font-extrabold text-heading tracking-tight">Bookmarks</h1>
-        <p className="text-xs sm:text-sm text-body max-w-2xl">
-          Questions and patterns you saved for later. Remove a bookmark any time.
-        </p>
-      </div>
+    <Container className="py-8 md:py-10 space-y-8">
+      <PageHeader
+        eyebrow="Saved questions"
+        title="Bookmarks"
+        description="Questions and patterns you saved for later. Remove a bookmark any time."
+        actions={
+          <Button href="/revisions" variant="secondary" size="sm">
+            Revisions
+          </Button>
+        }
+      />
 
       {authLoading || !loaded ? (
         <div role="status" aria-busy="true" aria-label="Loading" className="space-y-3">
@@ -136,10 +139,16 @@ export default function BookmarksPage() {
             </p>
           )}
           {bookmarks.length === 0 ? (
-            <StateMessage
+            <EmptyState
               className="md:col-span-2"
+              icon={<Bookmark className="h-8 w-8" />}
               title="No bookmarked questions yet"
               description="Click the bookmark icon on any DSA pattern or interview question to save it to your personal library."
+              action={
+                <Button href="/interview-questions" variant="secondary" size="sm">
+                  Browse interview questions
+                </Button>
+              }
             />
           ) : (
             bookmarks.map(b => (
@@ -187,6 +196,6 @@ export default function BookmarksPage() {
           )}
         </div>
       )}
-    </div>
+    </Container>
   );
 }

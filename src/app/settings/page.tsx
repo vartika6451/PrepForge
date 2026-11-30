@@ -14,6 +14,8 @@ import {
 } from "lucide-react";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { Button } from "@/components/ui/Button";
+import { Container } from "@/components/ui/Container";
+import { PageHeader } from "@/components/ui/PageHeader";
 import { StateMessage } from "@/components/ui/StateMessage";
 import { useAuth } from "@/context/AuthContext";
 
@@ -257,22 +259,24 @@ export default function SettingsPage() {
 
   if (authLoading || !profileLoaded) {
     return (
+      <Container className="py-8 md:py-10">
       <div
         role="status"
         aria-busy="true"
         aria-label="Loading settings"
-        className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6"
+        className="space-y-6"
       >
         <Skeleton className="h-24" />
         <Skeleton className="h-10" />
         <Skeleton className="h-72" />
       </div>
+      </Container>
     );
   }
 
   if (loadError) {
     return (
-      <div className="max-w-md mx-auto px-4 py-20">
+      <Container size="prose" className="py-20">
         <StateMessage
           tone="error"
           title="Unable to display settings"
@@ -287,24 +291,24 @@ export default function SettingsPage() {
             </Button>
           }
         />
-      </div>
+      </Container>
     );
   }
 
   return (
-    <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+    <Container className="py-8 md:py-10">
+    <div className="mx-auto max-w-5xl space-y-8">
       {/* Header */}
-      <div className="p-6 sm:p-8 rounded-card border border-border bg-surface shadow-sm space-y-2">
-        <div className="flex items-center gap-2">
-          <Settings className="w-5 h-5 text-accent-hover" />
-          <h1 className="text-xl sm:text-2xl font-bold text-heading tracking-tight">
-            Account & Preparation Settings
-          </h1>
-        </div>
-        <p className="text-xs text-body">
-          Manage your personal profile, target goals, security credentials, and export your study history.
-        </p>
-      </div>
+      <PageHeader
+        eyebrow="Account"
+        title="Account & Preparation Settings"
+        description="Manage your personal profile, target goals, security credentials, and export your study history."
+        actions={
+          <Button href="/analytics" variant="secondary" size="sm">
+            Analytics
+          </Button>
+        }
+      />
 
       {message && (
         <div role="status" className="p-3.5 rounded-xl bg-surface-secondary border border-border text-xs text-status-success flex items-center gap-2">
@@ -617,5 +621,6 @@ export default function SettingsPage() {
         </div>
       )}
     </div>
+    </Container>
   );
 }
