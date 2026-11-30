@@ -13,6 +13,10 @@ import {
 import { getPatterns, getPatternBySlug, getQuestionsForPattern } from "@/lib/data";
 import { resolvePatternSlug } from "@/data/patterns";
 import { DifficultyBadge } from "@/components/ui/DifficultyBadge";
+import { Container } from "@/components/ui/Container";
+import { Card } from "@/components/ui/Card";
+import { Badge } from "@/components/ui/Badge";
+import { Button } from "@/components/ui/Button";
 import { PatternQuestionsList } from "@/components/dsa/PatternQuestionsList";
 
 interface PageProps {
@@ -35,8 +39,13 @@ export async function generateMetadata(props: PageProps): Promise<Metadata> {
   }
 
   return {
-    title: `${pattern.name} — DSA Pattern Deep Dive`,
+    title: `${pattern.name}: DSA Pattern Deep Dive`,
     description: pattern.description,
+    openGraph: {
+      title: `${pattern.name}: DSA Pattern Deep Dive | PrepForge`,
+      description: pattern.description,
+      type: "article",
+    },
   };
 }
 
@@ -55,173 +64,129 @@ export default async function PatternDetailPage(props: PageProps) {
 
   const questions = getQuestionsForPattern(slug);
 
+  const bullets = (items: string[]) => (
+    <ul className="space-y-2.5 text-sm leading-relaxed text-body">
+      {items.map((item, idx) => (
+        <li key={idx} className="flex items-start gap-2">
+          <span aria-hidden="true" className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-accent" />
+          <span>{item}</span>
+        </li>
+      ))}
+    </ul>
+  );
+
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 md:py-16 space-y-12">
-      {/* Breadcrumb Navigation */}
-      <nav className="flex items-center gap-2 text-xs font-mono text-[#383431]" aria-label="Breadcrumb">
-        <Link href="/" className="hover:text-[#272624] transition">
+    <Container className="space-y-10 py-10 md:py-14">
+      <nav className="flex flex-wrap items-center gap-2 text-xs font-mono text-body" aria-label="Breadcrumb">
+        <Link href="/" className="hover:text-heading transition-colors">
           Home
         </Link>
-        <ChevronRight className="w-3.5 h-3.5 text-[#99958E]" />
-        <Link href="/dsa-patterns" className="hover:text-[#272624] transition">
+        <ChevronRight aria-hidden="true" className="h-3.5 w-3.5 text-border" />
+        <Link href="/dsa-patterns" className="hover:text-heading transition-colors">
           DSA Patterns
         </Link>
-        <ChevronRight className="w-3.5 h-3.5 text-[#99958E]" />
-        <span className="text-[#A34823] font-semibold">{pattern.name}</span>
+        <ChevronRight aria-hidden="true" className="h-3.5 w-3.5 text-border" />
+        <span aria-current="page" className="font-semibold text-accent-hover">
+          {pattern.name}
+        </span>
       </nav>
 
-      {/* Pattern Header Banner */}
-      <div className="p-8 rounded-3xl border border-[#99958E] bg-[#CFCCC6] relative overflow-hidden space-y-6 shadow-xs">
+      <Card padding="lg" className="space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-4">
-          <div className="flex items-center gap-2">
-            <span className="px-2.5 py-1 rounded-md text-xs font-mono font-medium text-[#272624] bg-[#BBB7B0] border border-[#99958E]">
-              Pattern #{String(pattern.sortOrder).padStart(2, "0")}
-            </span>
-            <span className="text-[#99958E]">•</span>
-            <span className="text-xs font-mono text-[#383431] uppercase tracking-wider font-semibold">
-              {pattern.category}
-            </span>
+          <div className="flex flex-wrap items-center gap-2">
+            <Badge>Pattern #{String(pattern.sortOrder).padStart(2, "0")}</Badge>
+            <Badge tone="accent">{pattern.category}</Badge>
           </div>
           <DifficultyBadge difficulty={pattern.difficultyLevel} />
         </div>
 
-        <div>
-          <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-[#272624] tracking-tight">
-            {pattern.name}
-          </h1>
-          <p className="text-base text-[#383431] mt-3 max-w-4xl leading-relaxed">
-            {pattern.description}
-          </p>
+        <div className="space-y-3">
+          <h1 className="text-title font-bold text-heading sm:text-display">{pattern.name}</h1>
+          <p className="max-w-4xl text-base leading-relaxed text-body">{pattern.description}</p>
         </div>
 
-        {/* Tags */}
-        <div className="flex flex-wrap gap-2 pt-2 border-t border-[#99958E]/60">
+        <div className="flex flex-wrap items-center gap-2 border-t border-border/60 pt-4">
+          <Badge>{questions.length} curated problems</Badge>
           {pattern.tags.map((tag) => (
-            <span
-              key={tag}
-              className="px-2.5 py-1 rounded-lg text-xs font-mono bg-[#BBB7B0] text-[#272624] border border-[#99958E]"
-            >
+            <Badge key={tag} className="font-mono">
               #{tag}
-            </span>
+            </Badge>
           ))}
         </div>
-      </div>
+      </Card>
 
-      {/* Structured Conceptual Grid: Recognition, Approaches, Mistakes */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* 1. Recognition Clues */}
-        <div className="p-6 rounded-2xl border border-[#99958E] bg-[#CFCCC6] space-y-4 shadow-xs">
-          <div className="flex items-center gap-2 text-sm font-bold text-[#A34823]">
-            <Sparkles className="w-4 h-4" />
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+        <Card className="space-y-4">
+          <h2 className="flex items-center gap-2 text-base font-bold text-heading">
+            <Sparkles aria-hidden="true" className="h-4 w-4 text-accent-hover" />
             <span>How to Recognize This Pattern</span>
-          </div>
-          <p className="text-xs text-[#383431] leading-relaxed">
-            Watch for these specific cues and problem phrasings in interview statements:
-          </p>
-          <ul className="space-y-2.5 text-xs text-[#383431] leading-relaxed">
-            {pattern.recognitionHints.map((hint, idx) => (
-              <li key={idx} className="flex items-start gap-2">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#A34823] mt-1.5 shrink-0" />
-                <span>{hint}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
+          </h2>
+          <p className="text-sm text-body">Watch for these cues and phrasings in interview statements:</p>
+          {bullets(pattern.recognitionHints)}
+        </Card>
 
-        {/* 2. Common Approaches */}
-        <div className="p-6 rounded-2xl border border-[#99958E] bg-[#CFCCC6] space-y-4 shadow-xs">
-          <div className="flex items-center gap-2 text-sm font-bold text-[#272624]">
-            <Lightbulb className="w-4 h-4 text-[#A34823]" />
+        <Card className="space-y-4">
+          <h2 className="flex items-center gap-2 text-base font-bold text-heading">
+            <Lightbulb aria-hidden="true" className="h-4 w-4 text-accent-hover" />
             <span>Standard Approaches &amp; Templates</span>
-          </div>
-          <p className="text-xs text-[#383431] leading-relaxed">
-            Proven algorithms and invariants to structure your solution:
-          </p>
-          <ul className="space-y-2.5 text-xs text-[#383431] leading-relaxed">
+          </h2>
+          <p className="text-sm text-body">Proven algorithms and invariants to structure your solution:</p>
+          <ul className="space-y-2.5 text-sm leading-relaxed text-body">
             {pattern.commonApproaches.map((approach, idx) => (
               <li key={idx} className="flex items-start gap-2">
-                <CheckCircle2 className="w-3.5 h-3.5 text-[#A34823] mt-0.5 shrink-0" />
+                <CheckCircle2 aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-accent-hover" />
                 <span>{approach}</span>
               </li>
             ))}
           </ul>
-        </div>
+        </Card>
 
-        {/* 3. Common Mistakes & Pitfalls */}
-        <div className="p-6 rounded-2xl border border-[#99958E] bg-[#CFCCC6] space-y-4 shadow-xs">
-          <div className="flex items-center gap-2 text-sm font-bold text-[#272624]">
-            <AlertTriangle className="w-4 h-4 text-[#A34823]" />
+        <Card className="space-y-4">
+          <h2 className="flex items-center gap-2 text-base font-bold text-heading">
+            <AlertTriangle aria-hidden="true" className="h-4 w-4 text-accent-hover" />
             <span>Common Pitfalls &amp; Edge Cases</span>
-          </div>
-          <p className="text-xs text-[#383431] leading-relaxed">
-            Mistakes candidates commonly make during coding interviews:
+          </h2>
+          <p className="text-sm text-body">Mistakes candidates commonly make during coding interviews:</p>
+          {bullets(pattern.commonMistakes)}
+        </Card>
+      </div>
+
+      <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+        <Card className="space-y-4">
+          <h2 className="text-base font-bold text-heading">When to Use It</h2>
+          {bullets(pattern.whenToUse)}
+        </Card>
+        <Card className="space-y-4">
+          <h2 className="text-base font-bold text-heading">Important Concepts</h2>
+          {bullets(pattern.importantConcepts)}
+        </Card>
+      </div>
+
+      <section className="space-y-6 pt-2" aria-labelledby="practice-heading">
+        <div className="space-y-1 border-b border-border/60 pb-4">
+          <p className="font-mono text-xs font-semibold uppercase tracking-wider text-accent-hover">
+            Practice progression
           </p>
-          <ul className="space-y-2.5 text-xs text-[#383431] leading-relaxed">
-            {pattern.commonMistakes.map((mistake, idx) => (
-              <li key={idx} className="flex items-start gap-2">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#A34823] mt-1.5 shrink-0" />
-                <span>{mistake}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </div>
-
-      {/* When to use and important concepts */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <div className="p-6 rounded-2xl border border-[#99958E] bg-[#CFCCC6] space-y-4 shadow-xs">
-          <h2 className="text-sm font-bold text-[#272624]">When to Use It</h2>
-          <ul className="space-y-2.5 text-xs text-[#383431] leading-relaxed">
-            {pattern.whenToUse.map((item, idx) => (
-              <li key={idx} className="flex items-start gap-2">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#A34823] mt-1.5 shrink-0" />
-                <span>{item}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
-        <div className="p-6 rounded-2xl border border-[#99958E] bg-[#CFCCC6] space-y-4 shadow-xs">
-          <h2 className="text-sm font-bold text-[#272624]">Important Concepts</h2>
-          <ul className="space-y-2.5 text-xs text-[#383431] leading-relaxed">
-            {pattern.importantConcepts.map((item, idx) => (
-              <li key={idx} className="flex items-start gap-2">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#A34823] mt-1.5 shrink-0" />
-                <span>{item}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </div>
-
-      {/* Curated Questions Section */}
-      <section className="space-y-6 pt-4">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 border-b border-[#99958E]/60 pb-4">
-          <div>
-            <span className="text-xs font-mono text-[#A34823] uppercase font-semibold tracking-wider">
-              Practice Progression
-            </span>
-            <h2 className="text-2xl font-bold text-[#272624] mt-1">
-              Curated Practice Problems ({questions.length})
-            </h2>
-            <p className="text-xs text-[#383431] mt-1 leading-relaxed">
-              Ordered from easier to harder. Each problem reinforces a specific nuance of the {pattern.name} pattern.
-            </p>
-          </div>
+          <h2 id="practice-heading" className="text-2xl font-bold text-heading">
+            Curated Practice Problems ({questions.length})
+          </h2>
+          <p className="text-sm text-body">
+            Ordered from easier to harder. Each problem reinforces a specific nuance of the {pattern.name} pattern.
+          </p>
         </div>
 
         <PatternQuestionsList questions={questions} />
       </section>
 
-      {/* Footer Navigation */}
-      <div className="pt-8 border-t border-[#99958E]/60 flex justify-between items-center text-xs">
-        <Link
-          href="/dsa-patterns"
-          className="inline-flex items-center gap-1.5 text-[#383431] hover:text-[#A34823] transition font-medium"
-        >
-          <ArrowLeft className="w-4 h-4" />
-          <span>Back to All Patterns</span>
-        </Link>
+      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border/60 pt-6">
+        <Button href="/dsa-patterns" variant="ghost" size="sm">
+          <ArrowLeft aria-hidden="true" className="h-4 w-4" />
+          Back to all patterns
+        </Button>
+        <Button href="/interview-questions" variant="secondary" size="sm">
+          Interview questions
+        </Button>
       </div>
-    </div>
+    </Container>
   );
 }
