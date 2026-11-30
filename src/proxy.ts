@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { SESSION_COOKIE_NAME, verifySessionToken } from "@/lib/auth/session-token";
 import { isCrossOriginWrite } from "@/lib/security/origin";
 import { isAuthPage, isProtectedPage } from "@/lib/auth/routes";
-import { INTRO_COOKIE_NAME, INTRO_PATH, shouldRedirectToIntro } from "@/lib/intro";
+import { INTRO_COOKIE_NAME, INTRO_PATH, hasIntroDoneMarker, shouldRedirectToIntro } from "@/lib/intro";
 
 /**
  * Runs before every matched request.
@@ -43,24 +43,38 @@ export async function proxy(request: NextRequest) {
     return NextResponse.redirect(new URL("/dashboard", request.url));
   }
 
+  const introDone = hasIntroDoneMarker(request.nextUrl.searchParams);
+  const introCookieOptions = {
+    httpOnly: true,
+    sameSite: "lax" as const,
+    path: "/",
+    maxAge: 60 * 60 * 24 * 365,
+    secure: process.env.NODE_ENV === "production"
+  };
+
   if (
     shouldRedirectToIntro({
       method: request.method,
       pathname,
       hasIntroCookie: request.cookies.has(INTRO_COOKIE_NAME),
       hasSession: !!session,
+      introDone,
       userAgent: request.headers.get("user-agent"),
       acceptHeader: request.headers.get("accept")
     })
   ) {
     const response = NextResponse.redirect(new URL(INTRO_PATH, request.url), 307);
-    response.cookies.set(INTRO_COOKIE_NAME, "1", {
-      httpOnly: true,
-      sameSite: "lax",
-      path: "/",
-      maxAge: 60 * 60 * 24 * 365,
-      secure: process.env.NODE_ENV === "production"
-    });
+    response.cookies.set(INTRO_COOKIE_NAME, "1", introCookieOptions);
+    // The redirect depends on a cookie, so shared caches must not store it.
+    response.headers.set("Cache-Control", "private, no-store");
+    response.headers.set("Vary", "Cookie");
+    return response;
+  }
+
+  if (pathname === "/" && introDone && !request.cookies.has(INTRO_COOKIE_NAME)) {
+    // Remember the choice when cookies work; the marker covers when they don't.
+    const response = NextResponse.next();
+    response.cookies.set(INTRO_COOKIE_NAME, "1", introCookieOptions);
     return response;
   }
 

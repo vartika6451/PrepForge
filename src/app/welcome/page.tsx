@@ -3,6 +3,7 @@ import Link from "next/link";
 import { cookies } from "next/headers";
 import { ArrowRight } from "lucide-react";
 import { SESSION_COOKIE_NAME, verifySessionToken } from "@/lib/auth/session-token";
+import { INTRO_DONE_HREF } from "@/lib/intro";
 
 export const metadata: Metadata = {
   title: "Welcome",
@@ -14,7 +15,7 @@ export default async function WelcomePage() {
   const cookieStore = await cookies();
   const token = cookieStore.get(SESSION_COOKIE_NAME)?.value;
   const session = token ? await verifySessionToken(token) : null;
-  const ctaHref = session ? "/dashboard" : "/";
+  const ctaHref = session ? "/dashboard" : INTRO_DONE_HREF;
 
   return (
     <section

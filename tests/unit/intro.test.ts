@@ -2,7 +2,7 @@
 import { test, describe } from "node:test";
 import assert from "node:assert/strict";
 
-import { isBotUserAgent, shouldRedirectToIntro } from "../../src/lib/intro.ts";
+import { hasIntroDoneMarker, isBotUserAgent, shouldRedirectToIntro } from "../../src/lib/intro.ts";
 
 const CHROME =
   "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36";
@@ -32,6 +32,20 @@ describe("isBotUserAgent", () => {
 describe("shouldRedirectToIntro", () => {
   test("redirects a first-time browser GET /", () => {
     assert.equal(shouldRedirectToIntro(base), true);
+  });
+
+  test("does not redirect when the intro=done marker is present", () => {
+    assert.equal(shouldRedirectToIntro({ ...base, introDone: true }), false);
+  });
+
+  test("redirects when the marker is absent and there is no cookie", () => {
+    assert.equal(shouldRedirectToIntro({ ...base, introDone: false }), true);
+  });
+
+  test("hasIntroDoneMarker only matches intro=done", () => {
+    assert.equal(hasIntroDoneMarker(new URLSearchParams("intro=done")), true);
+    assert.equal(hasIntroDoneMarker(new URLSearchParams("intro=1")), false);
+    assert.equal(hasIntroDoneMarker(new URLSearchParams("")), false);
   });
 
   test("does not redirect non-GET requests", () => {
