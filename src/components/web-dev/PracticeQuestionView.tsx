@@ -15,7 +15,6 @@ import {
   markQuestionVisited,
   getRevisionQueue,
 } from "@/lib/web-dev-progress";
-import { getAllWebDevQuestions } from "@/lib/data/web-dev";
 import { PracticeWorkspaceHeader } from "./practice/PracticeWorkspaceHeader";
 import { PracticeStageNav, PracticeStage } from "./practice/PracticeStageNav";
 import { PracticeUnderstandStage } from "./practice/PracticeUnderstandStage";
@@ -25,7 +24,7 @@ import { MistakeJournalModal } from "./practice/MistakeJournalModal";
 
 interface PracticeQuestionViewProps {
   question: WebDevQuestion;
-  allQuestions?: WebDevQuestion[];
+  allQuestions: WebDevQuestion[];
 }
 
 export function PracticeQuestionView({
@@ -37,7 +36,7 @@ export function PracticeQuestionView({
   const revision = store.revisions[question.slug];
   const mistakes = store.mistakeJournal || [];
 
-  const catalog = allQuestions || getAllWebDevQuestions();
+  const catalog = allQuestions;
   const revisionQueue = getRevisionQueue(store);
 
   // Determine smart initial stage

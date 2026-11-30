@@ -5,12 +5,15 @@ import Link from "next/link";
 import { BarChart2, ArrowRight, CheckCircle2, RotateCcw, BookOpen } from "lucide-react";
 import { useUserPracticeStore } from "@/lib/web-dev-progress";
 import { computeLearningInsights } from "@/lib/web-dev-insights";
-import { getAllWebDevQuestions } from "@/lib/data/web-dev";
+import type { WebDevQuestionSummary } from "@/types/web-dev";
 
-export function ProgressInsightsSnippet() {
+interface ProgressInsightsSnippetProps {
+  questions: WebDevQuestionSummary[];
+}
+
+export function ProgressInsightsSnippet({ questions }: ProgressInsightsSnippetProps) {
   const store = useUserPracticeStore();
-  const allQuestions = getAllWebDevQuestions();
-  const insights = computeLearningInsights(store, allQuestions);
+  const insights = computeLearningInsights(store, questions);
 
   const hasProgress =
     insights.totalAttempted > 0 ||

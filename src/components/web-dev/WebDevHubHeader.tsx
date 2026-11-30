@@ -13,17 +13,23 @@ import {
   useUserPracticeStore,
   getRevisionQueue,
 } from "@/lib/web-dev-progress";
-import { getWebDevQuestionBySlug } from "@/lib/data/web-dev";
+import type { WebDevQuestionSummary } from "@/types/web-dev";
 import { PageHeader } from "@/components/ui/PageHeader";
 
-export function WebDevHubHeader() {
+interface WebDevHubHeaderProps {
+  questions: WebDevQuestionSummary[];
+}
+
+export function WebDevHubHeader({ questions }: WebDevHubHeaderProps) {
   const store = useUserPracticeStore();
   const queue = getRevisionQueue(store);
   const dueCount = queue.dueNow.length;
 
   const unfinishedQuestion = useMemo(() => {
+    const findQuestion = (slug: string) => questions.find((q) => q.slug === slug);
+
     if (store.lastUnfinishedSlug) {
-      const q = getWebDevQuestionBySlug(store.lastUnfinishedSlug);
+      const q = findQuestion(store.lastUnfinishedSlug);
       if (q) return { question: q, isUnfinished: true };
     }
 
@@ -31,17 +37,17 @@ export function WebDevHubHeader() {
       (slug) => store.attempts[slug].status === "in_progress"
     );
     if (inProgressSlug) {
-      const q = getWebDevQuestionBySlug(inProgressSlug);
+      const q = findQuestion(inProgressSlug);
       if (q) return { question: q, isUnfinished: true };
     }
 
     if (store.lastVisitedSlug) {
-      const q = getWebDevQuestionBySlug(store.lastVisitedSlug);
+      const q = findQuestion(store.lastVisitedSlug);
       if (q) return { question: q, isUnfinished: false };
     }
 
     return null;
-  }, [store.lastUnfinishedSlug, store.lastVisitedSlug, store.attempts]);
+  }, [questions, store.lastUnfinishedSlug, store.lastVisitedSlug, store.attempts]);
 
   return (
     <div className="space-y-4">

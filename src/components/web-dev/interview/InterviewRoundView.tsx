@@ -37,7 +37,6 @@ import {
   completeInterviewRound,
   abandonInterviewRound,
 } from "@/lib/web-dev-interview";
-import { getAllWebDevQuestions } from "@/lib/data/web-dev";
 import {
   ModeBadge,
   WebDevDifficultyBadge,
@@ -51,9 +50,12 @@ import { SolutionReview } from "../practice/SolutionReview";
 import { ConfidenceAssessment } from "../practice/ConfidenceAssessment";
 import { MistakeJournalModal } from "../practice/MistakeJournalModal";
 
-export function InterviewRoundView() {
+interface InterviewRoundViewProps {
+  questions: WebDevQuestion[];
+}
+
+export function InterviewRoundView({ questions: allQuestions }: InterviewRoundViewProps) {
   const store = useUserPracticeStore();
-  const allQuestions = getAllWebDevQuestions();
 
   const [activeSession, setActiveSession] = useState<InterviewRoundSession | null>(
     () => getActiveInterviewSession()

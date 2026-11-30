@@ -2,6 +2,7 @@ import { WEB_DEV_QUESTIONS } from "@/data/web-dev-questions";
 import { WEB_DEV_TOPICS } from "@/data/web-dev-topics";
 import {
   WebDevQuestion,
+  WebDevQuestionSummary,
   WebDevTopicMeta,
   WebDevTopicId,
   PracticeMode,
@@ -17,6 +18,18 @@ export interface QuestionFilter {
 
 export function getAllWebDevQuestions(): WebDevQuestion[] {
   return [...WEB_DEV_QUESTIONS];
+}
+
+export function getWebDevQuestionSummaries(): WebDevQuestionSummary[] {
+  return WEB_DEV_QUESTIONS.map(({ id, slug, title, summary, topic, mode, difficulty }) => ({
+    id,
+    slug,
+    title,
+    summary,
+    topic,
+    mode,
+    difficulty,
+  }));
 }
 
 export function getWebDevQuestionBySlug(slug: string): WebDevQuestion | undefined {

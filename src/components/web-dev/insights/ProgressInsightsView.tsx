@@ -14,16 +14,19 @@ import {
 } from "lucide-react";
 import { useUserPracticeStore } from "@/lib/web-dev-progress";
 import { computeLearningInsights } from "@/lib/web-dev-insights";
-import { getAllWebDevQuestions } from "@/lib/data/web-dev";
+import type { WebDevQuestionSummary } from "@/types/web-dev";
 import {
   ModeBadge,
   TopicBadge,
 } from "../WebDevBadges";
 
-export function ProgressInsightsView() {
+interface ProgressInsightsViewProps {
+  questions: WebDevQuestionSummary[];
+}
+
+export function ProgressInsightsView({ questions }: ProgressInsightsViewProps) {
   const store = useUserPracticeStore();
-  const allQuestions = getAllWebDevQuestions();
-  const insights = computeLearningInsights(store, allQuestions);
+  const insights = computeLearningInsights(store, questions);
 
   const hasAnyProgress =
     insights.totalAttempted > 0 ||

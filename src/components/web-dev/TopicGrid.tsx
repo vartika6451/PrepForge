@@ -2,19 +2,20 @@
 
 import React from "react";
 import { Check, CheckCircle2 } from "lucide-react";
-import { WebDevTopicId } from "@/types/web-dev";
-import { WebDevTopicWithCount, getAllWebDevQuestions } from "@/lib/data/web-dev";
+import type { WebDevQuestionSummary, WebDevTopicId } from "@/types/web-dev";
+import type { WebDevTopicWithCount } from "@/lib/data/web-dev";
 import { useUserPracticeStore } from "@/lib/web-dev-progress";
 
 interface TopicGridProps {
   topics: WebDevTopicWithCount[];
+  questions: WebDevQuestionSummary[];
   activeTopic: WebDevTopicId | "all";
   onSelectTopic: (topicId: WebDevTopicId | "all") => void;
 }
 
-export function TopicGrid({ topics, activeTopic, onSelectTopic }: TopicGridProps) {
+export function TopicGrid({ topics, questions, activeTopic, onSelectTopic }: TopicGridProps) {
   const store = useUserPracticeStore();
-  const allQuestions = getAllWebDevQuestions();
+  const allQuestions = questions;
 
   const handleToggle = (topicId: WebDevTopicId | "all") => {
     onSelectTopic(topicId);

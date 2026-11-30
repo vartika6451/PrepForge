@@ -1,13 +1,20 @@
 "use client";
 
-import React, { useState, useEffect, useRef, useMemo } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { Search, X, ExternalLink, ArrowRight, BookOpen, Code, Terminal, Layers, Compass, Hash } from "lucide-react";
-import { searchGlobal } from "@/lib/data";
-import { SearchResultItem } from "@/types";
+import type { SearchResultItem } from "@/types";
 
 const FOCUSABLE =
   'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+const SEARCH_DEBOUNCE_MS = 200;
+
+interface ResolvedSearch {
+  query: string;
+  results: SearchResultItem[];
+  failed: boolean;
+}
 
 interface SearchModalProps {
   isOpen: boolean;
@@ -27,10 +34,36 @@ export function SearchModal({ isOpen, onClose }: SearchModalProps) {
     }
   }
 
-  const results = useMemo(() => {
-    if (!query.trim()) return [];
-    return searchGlobal(query);
-  }, [query]);
+  const [resolved, setResolved] = useState<ResolvedSearch | null>(null);
+  const trimmedQuery = query.trim();
+
+  // Debounced server search. State is only set from async callbacks.
+  useEffect(() => {
+    if (!isOpen || !trimmedQuery) return;
+    const controller = new AbortController();
+    const timer = setTimeout(async () => {
+      try {
+        const res = await fetch(`/api/search?q=${encodeURIComponent(trimmedQuery)}`, {
+          signal: controller.signal,
+        });
+        if (!res.ok) throw new Error(`Search failed with status ${res.status}`);
+        const data: { results?: SearchResultItem[] } = await res.json();
+        setResolved({ query: trimmedQuery, results: data.results ?? [], failed: false });
+      } catch (err) {
+        if (err instanceof DOMException && err.name === "AbortError") return;
+        setResolved({ query: trimmedQuery, results: [], failed: true });
+      }
+    }, SEARCH_DEBOUNCE_MS);
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, [isOpen, trimmedQuery]);
+
+  const isCurrent = resolved !== null && resolved.query === trimmedQuery;
+  const isLoading = trimmedQuery !== "" && !isCurrent;
+  const results = isCurrent ? resolved.results : [];
+  const failed = isCurrent && resolved.failed;
 
   useEffect(() => {
     if (isOpen) {
@@ -138,13 +171,22 @@ export function SearchModal({ isOpen, onClose }: SearchModalProps) {
 
         {/* Results Container */}
         <div className="max-h-[60vh] overflow-y-auto p-2 divide-y divide-[#99958E]/40">
-          {!query.trim() ? (
+          {!trimmedQuery ? (
             <div className="py-12 text-center text-[#383431]">
               <Search className="w-8 h-8 mx-auto mb-2 opacity-40 text-[#272624]" />
               <p className="text-sm font-semibold text-[#272624]">Search PrepForge Knowledge Base</p>
               <p className="text-xs text-[#383431] mt-1 max-w-sm mx-auto">
                 Type a pattern (e.g. &ldquo;sliding window&rdquo;), technology (&ldquo;nodejs&rdquo;), question (&ldquo;event loop&rdquo;), or project idea.
               </p>
+            </div>
+          ) : isLoading ? (
+            <div role="status" className="py-12 text-center text-[#383431]">
+              <p className="text-sm font-semibold text-[#272624]">Searching&hellip;</p>
+            </div>
+          ) : failed ? (
+            <div role="alert" className="py-12 text-center text-[#383431]">
+              <p className="text-sm font-semibold text-[#272624]">Search is unavailable right now</p>
+              <p className="text-xs text-[#383431] mt-1">Check your connection and try again.</p>
             </div>
           ) : results.length === 0 ? (
             <div className="py-12 text-center text-[#383431]">

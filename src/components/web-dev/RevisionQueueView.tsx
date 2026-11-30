@@ -21,13 +21,12 @@ import {
   deleteMistakeEntry,
   toggleBookmark,
 } from "@/lib/web-dev-progress";
-import { getAllWebDevQuestions } from "@/lib/data/web-dev";
 import {
   ModeBadge,
   WebDevDifficultyBadge,
   TopicBadge,
 } from "./WebDevBadges";
-import { WebDevQuestion } from "@/types/web-dev";
+import type { WebDevQuestionSummary } from "@/types/web-dev";
 
 let currentTimestamp = 0;
 
@@ -61,9 +60,12 @@ function useCurrentTime(): number {
   );
 }
 
-export function RevisionQueueView() {
+interface RevisionQueueViewProps {
+  questions: WebDevQuestionSummary[];
+}
+
+export function RevisionQueueView({ questions }: RevisionQueueViewProps) {
   const store = useUserPracticeStore();
-  const allQuestions = getAllWebDevQuestions();
   const queue = getRevisionQueue(store);
   const currentTime = useCurrentTime();
 
@@ -72,14 +74,14 @@ export function RevisionQueueView() {
   >("due");
 
   // Map slugs to full question objects for easy rendering
-  const questionMap = new Map<string, WebDevQuestion>();
-  allQuestions.forEach((q) => questionMap.set(q.slug, q));
+  const questionMap = new Map<string, WebDevQuestionSummary>();
+  questions.forEach((q) => questionMap.set(q.slug, q));
 
   const dueItems = queue.dueNow;
   const upcomingItems = queue.upcoming;
   const bookmarkedQuestions = (store.bookmarks || [])
     .map((slug) => questionMap.get(slug))
-    .filter((q): q is WebDevQuestion => q !== undefined);
+    .filter((q): q is WebDevQuestionSummary => q !== undefined);
   const mistakes = store.mistakeJournal || [];
 
   const formatDueText = (dueDateStr: string) => {

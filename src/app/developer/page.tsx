@@ -2,7 +2,7 @@ import React, { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import { getAllWebDevQuestions, getWebDevTopicsWithCounts } from "@/lib/data/web-dev";
+import { getAllWebDevQuestions, getFeaturedQuestion, getWebDevTopicsWithCounts } from "@/lib/data/web-dev";
 import { WebDevHubClient } from "@/components/web-dev/WebDevHubClient";
 import { Container } from "@/components/ui/Container";
 import { Card } from "@/components/ui/Card";
@@ -43,6 +43,12 @@ function WebDevHubSkeleton() {
 export default function DeveloperPage() {
   const questions = getAllWebDevQuestions();
   const topicsWithCounts = getWebDevTopicsWithCounts();
+  const featuredByMode = {
+    all: getFeaturedQuestion("all"),
+    explain: getFeaturedQuestion("explain"),
+    debug: getFeaturedQuestion("debug"),
+    build: getFeaturedQuestion("build"),
+  };
 
   return (
     <div className="min-h-screen bg-canvas text-heading">
@@ -50,6 +56,7 @@ export default function DeveloperPage() {
         <WebDevHubClient
           initialQuestions={questions}
           topicsWithCounts={topicsWithCounts}
+          featuredByMode={featuredByMode}
         />
       </Suspense>
 
