@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useCallback } from "react";
 import { useRouter } from "next/navigation";
+import dynamic from "next/dynamic";
 import {
   CheckCircle2,
   Clock,
@@ -9,12 +10,26 @@ import {
   AlertCircle,
   Award
 } from "lucide-react";
+import { EmptyState } from "@/components/ui/EmptyState";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { Button } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { StateMessage } from "@/components/ui/StateMessage";
 import { useAuth } from "@/context/AuthContext";
+
+const AnalyticsCharts = dynamic(() => import("@/components/analytics/AnalyticsCharts"), {
+  ssr: false,
+  loading: () => <Skeleton className="h-64" />
+});
+
+const DISTRIBUTION_LABELS: Record<string, string> = {
+  dsa: "DSA problems",
+  core_cs: "Core CS and SQL",
+  interview: "Interview questions revised",
+  roadmap: "Roadmap topics",
+  projects: "Projects completed"
+};
 
 interface TopicStat {
   topic: string;
@@ -24,6 +39,16 @@ interface TopicStat {
 
 interface AnalyticsData {
   activeDays: number;
+  currentStreak: number;
+  longestStreak: number;
+  questionsCompleted: number;
+  completedByType: Record<string, number>;
+  topics: { completed: number; total: number };
+  interview: { revised: number; total: number; percent: number };
+  projects: { completed: number; total: number };
+  learningDistribution: { key: string; count: number; percent: number }[];
+  monthlyConsistency: { month: string; activeDays: number; elapsedDays: number; percent: number }[];
+  weeklyActivity: { date: string; day: string; tasks: number; dsa: number; minutes: number }[];
   tasks: { totalPlanned: number; totalCompleted: number; overallCompletionRate: number };
   dsaByDifficulty: { Easy: number; Medium: number; Hard: number };
   devCategories: { category: string; total: number; completed: number }[];
@@ -142,7 +167,7 @@ export default function AnalyticsPage() {
     );
   }
 
-  const { activeDays, tasks, dsaByDifficulty, devCategories, weeklyHours, heatmap, insights } = data;
+  const { activeDays, tasks, dsaByDifficulty, weeklyHours, heatmap, insights } = data;
 
   return (
     <Container className="py-8 md:py-10 space-y-8">
@@ -164,43 +189,57 @@ export default function AnalyticsPage() {
       />
 
       {/* Top Level KPIs */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <div className="p-5 rounded-card border border-border bg-surface">
-          <div className="text-xs text-body">Total Active Days</div>
-          <div className="text-2xl font-black text-heading font-mono mt-1">
-            {activeDays} <span className="text-xs font-normal text-body font-sans">days</span>
+          <div className="text-xs text-body">Questions completed</div>
+          <div className="text-2xl font-black text-heading font-mono mt-1">{data.questionsCompleted}</div>
+          <div className="text-[10px] font-mono text-body mt-1">
+            DSA {dsaByDifficulty.Easy + dsaByDifficulty.Medium + dsaByDifficulty.Hard} (E {dsaByDifficulty.Easy} / M {dsaByDifficulty.Medium} / H {dsaByDifficulty.Hard})
           </div>
-          <div className="text-[11px] text-status-success mt-1">Proven study routine</div>
         </div>
 
         <div className="p-5 rounded-card border border-border bg-surface">
-          <div className="text-xs text-body">Task Completion Rate</div>
+          <div className="text-xs text-body">Topics completed</div>
           <div className="text-2xl font-black text-heading font-mono mt-1">
-            {tasks.overallCompletionRate}%
+            {data.topics.completed} <span className="text-xs font-normal text-body font-sans">of {data.topics.total}</span>
           </div>
+          <div className="text-[11px] text-body mt-1">Roadmap topics</div>
+        </div>
+
+        <div className="p-5 rounded-card border border-border bg-surface">
+          <div className="text-xs text-body">Task completion</div>
+          <div className="text-2xl font-black text-heading font-mono mt-1">{tasks.overallCompletionRate}%</div>
           <div className="text-[11px] text-body mt-1">
             {tasks.totalCompleted} of {tasks.totalPlanned} tasks
           </div>
         </div>
 
         <div className="p-5 rounded-card border border-border bg-surface">
-          <div className="text-xs text-body">DSA Solved</div>
-          <div className="text-2xl font-black text-heading font-mono mt-1">
-            {dsaByDifficulty.Easy + dsaByDifficulty.Medium + dsaByDifficulty.Hard}
+          <div className="text-xs text-body">Active days</div>
+          <div className="text-2xl font-black text-heading font-mono mt-1">{activeDays}</div>
+          <div className="text-[11px] text-body mt-1">
+            Streak {data.currentStreak} (best {data.longestStreak})
           </div>
-          <div className="text-[10px] font-mono text-body mt-1">
-            E: {dsaByDifficulty.Easy} • M: {dsaByDifficulty.Medium} • H: {dsaByDifficulty.Hard}
-          </div>
-        </div>
-
-        <div className="p-5 rounded-card border border-border bg-surface">
-          <div className="text-xs text-body">Mastered Dev Topics</div>
-          <div className="text-2xl font-black text-heading font-mono mt-1">
-            {devCategories.reduce((acc, c) => acc + c.completed, 0)}
-          </div>
-          <div className="text-[11px] text-status-info mt-1">Interview architecture</div>
         </div>
       </div>
+
+      {activeDays === 0 && data.learningDistribution.length === 0 ? (
+        <EmptyState
+          title="No activity to chart yet"
+          description="Complete a task, solve a question or finish a roadmap topic and your charts will appear here."
+          action={
+            <Button href="/dashboard" size="sm">
+              Go to dashboard
+            </Button>
+          }
+        />
+      ) : (
+        <AnalyticsCharts
+          weekly={data.weeklyActivity}
+          monthly={data.monthlyConsistency}
+          distribution={data.learningDistribution.map(d => ({ ...d, label: DISTRIBUTION_LABELS[d.key] ?? d.key }))}
+        />
+      )}
 
       {/* 90-Day Activity Heatmap */}
       <div className="p-6 rounded-card border border-border bg-surface shadow-sm space-y-4">
