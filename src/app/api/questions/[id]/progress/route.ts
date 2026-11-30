@@ -62,7 +62,7 @@ export async function POST(req: NextRequest, { params }: RouteParams) {
     const progressRes = await query(
       `INSERT INTO user_question_progress (
         user_id, question_id, status, solved_at, personal_notes, confidence_level, last_attempt_code, attempts_count
-      ) VALUES ($1, $2, $3, $4, $5, $6, $7, 1)
+      ) VALUES ($1, $2, $3, $4, $5, COALESCE($6::int, 3), $7, 1)
       ON CONFLICT (user_id, question_id)
       DO UPDATE SET
         status = $3,
@@ -79,7 +79,7 @@ export async function POST(req: NextRequest, { params }: RouteParams) {
         status,
         solvedAt,
         personalNotes ?? null,
-        confidenceLevel ?? 3,
+        confidenceLevel ?? null,
         lastAttemptCode ?? null
       ]
     );
@@ -121,8 +121,11 @@ export async function POST(req: NextRequest, { params }: RouteParams) {
 
       await query(
         `INSERT INTO revision_schedules (user_id, question_id, scheduled_date, notes)
-         VALUES ($1, $2, $3, $4)
-         ON CONFLICT DO NOTHING`,
+         SELECT $1::uuid, $2::varchar, $3::date, $4::text
+         WHERE NOT EXISTS (
+           SELECT 1 FROM revision_schedules
+           WHERE user_id = $1 AND question_id = $2 AND is_completed = FALSE
+         )`,
         [user.id, questionId, revDateStr, personalNotes || "Spaced repetition revision"]
       );
     }
