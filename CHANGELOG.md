@@ -9,6 +9,7 @@ Plain-language list of what changed. Newest first.
 - Cards: smaller radius and a single light shadow in place of stacked large radii and heavy shadows.
 - DSA patterns: grouped by category with compact cards, no "Pattern #NN", lighter filters; progress shows only for signed-in users.
 - Dashboard: fixed goal text spacing, readable difficulty labels, compact empty states.
+- Screenshot harness: opens the account menu by test id, captures the mobile drawer and desktop More menu, and records failed requests. `DISABLE_HTTPS_UPGRADE=1` (screenshots workflow only) omits the CSP `upgrade-insecure-requests` directive on plain-http localhost.
 - Roadmap detail: 20px topic checkbox with a clear checked state, readable Free chips, tighter hero.
 
 ## Stage 2: platform modules (branch `prepforge-phase2`)

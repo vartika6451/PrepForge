@@ -120,6 +120,7 @@ Legend: **Fixed** = code changed in this branch. **Open** = documented, not yet 
   - `Referrer-Policy`
   - `Permissions-Policy`
   - HSTS in production
+- **Local testing:** production CSP includes `upgrade-insecure-requests`. Serving over plain `http://localhost` makes the browser upgrade requests to https, which fails with `net::ERR_SSL_PROTOCOL_ERROR`. Setting `DISABLE_HTTPS_UPGRADE=1` at build time omits that directive. Only `.github/workflows/screenshots.yml` sets it; never set it in a real deployment.
 - **Open:** see S-22.
 
 ### S-09 TLS verification disabled for the database (Medium): Fixed

@@ -2,6 +2,10 @@ import type { NextConfig } from "next";
 
 const isDev = process.env.NODE_ENV !== "production";
 
+// DISABLE_HTTPS_UPGRADE=1 omits `upgrade-insecure-requests`. Only for plain-http localhost
+// runs (the screenshots workflow), where the browser would upgrade requests to https and
+// fail with net::ERR_SSL_PROTOCOL_ERROR. Never set it in a real deployment.
+
 // Next.js injects inline bootstrap scripts, so 'unsafe-inline' is required for
 // script-src unless nonces are wired through proxy.ts (see IMPROVEMENT_ROADMAP.md).
 // 'unsafe-eval' is only needed by the dev server's React Refresh runtime.
@@ -16,7 +20,7 @@ const contentSecurityPolicy = [
   "base-uri 'self'",
   "form-action 'self'",
   "object-src 'none'",
-  ...(isDev ? [] : ["upgrade-insecure-requests"])
+  ...(isDev || process.env.DISABLE_HTTPS_UPGRADE === "1" ? [] : ["upgrade-insecure-requests"])
 ].join("; ");
 
 const securityHeaders = [

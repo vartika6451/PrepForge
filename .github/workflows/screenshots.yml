@@ -30,6 +30,8 @@ jobs:
       # Screenshot-only placeholder. Never use this value anywhere real.
       AUTH_SECRET: screenshot-only-placeholder-secret-not-for-production-use-0123456789
       NEXT_PUBLIC_APP_URL: http://localhost:3000
+      # Server runs on plain http://localhost; skip the CSP https upgrade (read at build time).
+      DISABLE_HTTPS_UPGRADE: "1"
     steps:
       - uses: actions/checkout@v4
 
