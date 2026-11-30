@@ -1,22 +1,22 @@
 @import "tailwindcss";
 
 @theme {
-  --color-canvas: #AAA7A3;
-  --color-nav: #A59B9F;
-  --color-surface: #CFCCC6;
-  --color-surface-secondary: #BBB7B0;
+  --color-canvas: #E3E0DA;
+  --color-nav: #EAE7E1;
+  --color-surface: #F3F1EC;
+  --color-surface-secondary: #EAE7E1;
   --color-heading: #272624;
-  --color-body: #383431;
+  --color-body: #3F3B37;
   --color-accent: #A34823;
   --color-accent-hover: #8F3D1C;
   --color-accent-text: #FFFFFF;
-  --color-border: #99958E;
-  --color-border-subtle: #B3AFA8;
-  --color-accent-muted: #C9A28E;
+  --color-border: #CFCAC2;
+  --color-border-subtle: #DDD9D2;
+  --color-accent-muted: #EBD5C8;
   --color-code: #2D2C2A;
   --color-code-text: #EDEAE4;
   /* Status text colours. AA (4.5:1) on surface and surface-secondary,
-     verified in tests/unit/contrast.test.ts. Do not use on canvas. */
+     verified in tests/unit/contrast.test.ts. Also AA on canvas. */
   --color-status-success: #14532D;
   --color-status-warning: #78350F;
   --color-status-danger: #7F1D1D;
@@ -34,44 +34,44 @@
   --text-lead: 1.125rem;
   --text-lead--line-height: 1.65;
   --radius-control: 0.625rem;
-  --radius-card: 1rem;
-  --shadow-card: 0 1px 2px rgba(39, 38, 36, 0.06), 0 4px 14px -4px rgba(39, 38, 36, 0.1);
-  --shadow-card-hover: 0 2px 4px rgba(39, 38, 36, 0.08), 0 10px 24px -8px rgba(39, 38, 36, 0.16);
+  --radius-card: 0.75rem;
+  --shadow-card: 0 1px 2px rgba(39, 38, 36, 0.05);
+  --shadow-card-hover: 0 1px 3px rgba(39, 38, 36, 0.08), 0 6px 16px -8px rgba(39, 38, 36, 0.14);
   --container-page: 80rem;
   --container-prose: 44rem;
 }
 
 @layer base {
   :root {
-    --background: #AAA7A3;
+    --background: #E3E0DA;
     --foreground: #272624;
-    --card: #CFCCC6;
+    --card: #F3F1EC;
     --card-foreground: #272624;
-    --card-border: #99958E;
+    --card-border: #CFCAC2;
     --primary: #A34823;
     --primary-foreground: #FFFFFF;
-    --muted: #BBB7B0;
-    --muted-foreground: #383431;
+    --muted: #EAE7E1;
+    --muted-foreground: #3F3B37;
     --accent: #A34823;
-    --border: #99958E;
+    --border: #CFCAC2;
     --ring: #A34823;
   }
 
   /* V-2: the theme toggle in settings still adds .light, but the white/orange
-     palette clashed with the brand. .light is now a lighter variant of the
-     grey/rust palette (same hues, higher surface lightness). */
+     palette clashed with the brand. .light is a slightly lighter variant of the
+     warm grey/rust palette. */
   .light {
-    --background: #BDBAB5;
+    --background: #EAE7E2;
     --foreground: #272624;
-    --card: #DEDBD6;
+    --card: #F7F5F1;
     --card-foreground: #272624;
-    --card-border: #A8A49D;
+    --card-border: #D6D1C9;
     --primary: #A34823;
     --primary-foreground: #FFFFFF;
-    --muted: #CBC8C2;
-    --muted-foreground: #383431;
+    --muted: #F0EDE8;
+    --muted-foreground: #3F3B37;
     --accent: #A34823;
-    --border: #A8A49D;
+    --border: #D6D1C9;
     --ring: #A34823;
   }
 
@@ -92,10 +92,10 @@
     height: 7px;
   }
   ::-webkit-scrollbar-track {
-    background: #AAA7A3;
+    background: var(--color-canvas);
   }
   ::-webkit-scrollbar-thumb {
-    background: #99958E;
+    background: var(--color-border);
     border-radius: 4px;
   }
   ::-webkit-scrollbar-thumb:hover {
@@ -117,7 +117,7 @@
 
 /* Keyboard focus indicator for all interactive elements */
 :focus-visible {
-  outline: 2px solid #A34823;
+  outline: 2px solid var(--color-accent);
   outline-offset: 2px;
 }
 
