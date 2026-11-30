@@ -349,6 +349,21 @@ export default function CalendarPage() {
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+      {loadError && (
+        <div
+          role="alert"
+          className="flex items-center justify-between gap-3 p-3 rounded-xl border border-status-danger text-status-danger text-xs"
+        >
+          <span>{loadError} Showing previously loaded data.</span>
+          <button
+            type="button"
+            onClick={() => void fetchCalendar()}
+            className="px-3 py-1.5 rounded-lg bg-accent hover:bg-accent-hover text-white font-semibold"
+          >
+            Retry
+          </button>
+        </div>
+      )}
       {/* 1. Header Toolbar */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 p-6 rounded-2xl border border-border bg-surface shadow-sm">
         <div className="space-y-1">
