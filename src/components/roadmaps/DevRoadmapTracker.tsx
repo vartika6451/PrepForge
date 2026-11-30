@@ -13,6 +13,9 @@ import {
   getTopicsByLevel,
   type DevRoadmap
 } from "@/data/dev-roadmaps";
+import { BookmarkProvider } from "@/components/bookmarks/BookmarkProvider";
+import { BookmarkButton } from "@/components/bookmarks/BookmarkButton";
+import { makeRoadmapTopicItemId } from "@/lib/bookmarks";
 import { ProgressBar } from "./ProgressBar";
 import { useRoadmapProgress } from "./useRoadmapProgress";
 
@@ -51,12 +54,17 @@ export function DevRoadmapTracker({ roadmap }: DevRoadmapTrackerProps) {
                       onChange={event => void toggle(roadmap.id, topic.id, event.target.checked)}
                       className="mt-1 h-4 w-4 shrink-0 accent-accent disabled:opacity-50"
                     />
-                    <div className="space-y-1">
+                    <div className="min-w-0 flex-1 space-y-1">
                       <label htmlFor={inputId} className="text-base font-semibold text-heading">
                         {topic.title}
                       </label>
                       <p className="text-sm text-body">{topic.summary}</p>
                     </div>
+                    <BookmarkButton
+                      itemType="roadmap_topic"
+                      itemId={makeRoadmapTopicItemId(roadmap.id, topic.id)}
+                      label={topic.title}
+                    />
                   </div>
                   <ul className="flex flex-wrap gap-2 pl-7" aria-label={`Resources for ${topic.title}`}>
                     {topic.resources.map(res => (
@@ -111,7 +119,9 @@ export function DevRoadmapTracker({ roadmap }: DevRoadmapTrackerProps) {
           </p>
         )}
       </Card>
-      <Tabs tabs={tabs} label={`${roadmap.title} levels`} />
+      <BookmarkProvider types={["roadmap_topic"]}>
+        <Tabs tabs={tabs} label={`${roadmap.title} levels`} />
+      </BookmarkProvider>
     </div>
   );
 }

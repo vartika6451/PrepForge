@@ -181,4 +181,22 @@ Progress is keyed by project id (`proj-*`) in `user_project_progress` and `user_
 | `DELETE /api/projects/progress` | Stop tracking: removes the progress row and milestone checks |
 | `PUT /api/projects/milestones` | Check or uncheck a milestone. Creates the progress row, starts the project, and sets status to `completed` when every milestone is checked (`getStatusAfterMilestoneChange` in `src/lib/project-progress.ts`) |
 
-Zod schemas in `src/lib/validation/projects.ts` reject unknown project and milestone ids. UI: `ProjectDirectory` (category and difficulty filters, "My projects" toggle, per-card progress), `ProjectTracker` (save, start, complete, milestone checkboxes, progress bar, personal notes) and `useProjectProgress`. Project bookmarks via `user_bookmarks` (`item_type = 'project'`) are not wired: `/api/bookmarks` only returns question types. "Saved" status in `user_project_progress` is the save mechanism until the bookmarks feature extends that route.
+Zod schemas in `src/lib/validation/projects.ts` reject unknown project and milestone ids. UI: `ProjectDirectory` (category and difficulty filters, "My projects" toggle, per-card progress), `ProjectTracker` (save, start, complete, milestone checkboxes, progress bar, personal notes) and `useProjectProgress`. The project page also has a bookmark toggle (`user_bookmarks`, `item_type = 'project'`, see Bookmarks and notes). It is separate from the "Saved" status in `user_project_progress`.
+
+## Calendar and recurring tasks
+
+- `src/app/calendar/page.tsx` only composes `src/components/calendar` (`CalendarToolbar`, `CalendarGrid`, `DayPanel`, `TaskRow`, `PeriodSummary`, `useCalendarData`). Month and week views share one grid. The visible range, period shifts and label come from the pure, string-based `src/lib/calendar-range.ts`.
+- "Today" comes from `GET /api/calendar/summary` (`today`, computed with `getUserToday` in the user's timezone). The browser date is used only for the first request.
+- Recurrence is pure and in `src/lib/recurrence.ts`. A recurring task is one `tasks` row: `due_date` is the first occurrence and `repeat_days` holds weekday keys (`sun`..`sat`, validated by zod). Later occurrences are never stored. The summary route computes them with `expandRecurrence` for the requested window.
+- Completion: the first occurrence uses `tasks.is_completed` (PATCH `/api/tasks/[id]`). Later occurrences use `task_completions (task_id, completion_date)` through `POST /api/tasks/[id]/occurrence` `{date, isCompleted}`, which also adjusts `daily_activity`. The route rejects dates that are not a later occurrence.
+- Editing or deleting any occurrence changes the whole series. Dates of later occurrences cannot be moved.
+- Missed means `date < today` and not completed (`isTaskMissed`). Summary days carry `missed` and `status` (`getDayStatus`), and the summary has `totalMissed` and `byCategory` for the visible period.
+- Limitation: planner, dashboard and reminders read stored task rows, so later occurrences of recurring tasks appear only in the calendar.
+
+## Bookmarks and notes
+
+- `user_bookmarks` and `user_notes` (migration 0003) are keyed by `(user_id, item_type, item_id)` and every query filters by the session user. Notes are independent of bookmarks, so removing a bookmark keeps the note.
+- Item types: `dsa_question` (also core CS ids), `interview_question`, `resource`, `project`, `topic`, `roadmap_topic` (id `<roadmapId>:<topicId>`).
+- `src/lib/bookmarks.ts` is pure: `createBookmarkCatalogue` resolves title, subtitle and links from typed `src/data`, and `checkBookmarkInput` validates a pair. `src/lib/bookmark-catalogue.ts` wires it to the real data, and `src/lib/validation/bookmarks.ts` wraps it in zod. Titles are never taken from the client, and unknown ids are rejected.
+- API: `GET /api/bookmarks` (default: legacy question rows for `/revisions`; `?view=all` resolved items with notes; `?view=keys&types=` ids for buttons), `POST` and `DELETE /api/bookmarks` `{itemType, itemId}`, `PUT /api/notes` `{itemType, itemId, body}` (empty body deletes). The older `POST /api/questions/[id]/bookmark` toggle still works.
+- UI: `/bookmarks` has type filter, search over title, subtitle and note, and note editing. `BookmarkProvider` loads the keys once per page and `BookmarkButton` toggles. Buttons exist on learning resources (`/developer/[slug]`), projects (`/projects/[slug]`) and roadmap topics.

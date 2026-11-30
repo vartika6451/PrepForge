@@ -22,6 +22,8 @@ import { Card } from "@/components/ui/Card";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { ProjectTracker } from "@/components/projects/ProjectTracker";
+import { BookmarkProvider } from "@/components/bookmarks/BookmarkProvider";
+import { BookmarkButton } from "@/components/bookmarks/BookmarkButton";
 
 interface PageProps {
   params: Promise<{ slug: string }>;
@@ -86,7 +88,12 @@ export default async function ProjectDetailPage(props: PageProps) {
               {project.milestones.length} Phased Milestones
             </span>
           </div>
-          <DifficultyBadge difficulty={project.difficulty} />
+          <div className="flex items-center gap-2">
+            <BookmarkProvider types={["project"]}>
+              <BookmarkButton itemType="project" itemId={project.id} label={project.title} showText />
+            </BookmarkProvider>
+            <DifficultyBadge difficulty={project.difficulty} />
+          </div>
         </div>
 
         <div>

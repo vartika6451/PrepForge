@@ -21,6 +21,8 @@ import { Container } from "@/components/ui/Container";
 import { Card } from "@/components/ui/Card";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
+import { BookmarkProvider } from "@/components/bookmarks/BookmarkProvider";
+import { BookmarkButton } from "@/components/bookmarks/BookmarkButton";
 
 interface PageProps {
   params: Promise<{ slug: string }>;
@@ -510,6 +512,7 @@ export default async function TechnologyDetailPage(props: PageProps) {
           {freeResources.length === 0 ? (
             <p className="text-xs text-body py-6">Official documentation links being verified.</p>
           ) : (
+            <BookmarkProvider types={["resource"]}>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
               {freeResources.map((res) => (
                 <div
@@ -521,8 +524,9 @@ export default async function TechnologyDetailPage(props: PageProps) {
                       <span className="px-2 py-0.5 rounded text-[10px] font-mono text-accent-hover bg-accent-muted/40 border border-accent/30">
                         {res.resourceType}
                       </span>
-                      <span className="text-[10px] font-mono text-body">
+                      <span className="flex items-center gap-2 text-[10px] font-mono text-body">
                         {res.level}
+                        <BookmarkButton itemType="resource" itemId={res.id} label={res.title} />
                       </span>
                     </div>
 
@@ -552,6 +556,7 @@ export default async function TechnologyDetailPage(props: PageProps) {
                 </div>
               ))}
             </div>
+            </BookmarkProvider>
           )}
         </section>
 

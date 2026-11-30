@@ -1,4 +1,4 @@
-import { WebDevTopicMeta } from "@/types/web-dev";
+import type { WebDevTopicMeta } from "@/types/web-dev";
 
 export const WEB_DEV_TOPICS: WebDevTopicMeta[] = [
   {
