@@ -78,18 +78,18 @@ See `BUGS_AND_FIXES.md`. The two Critical problems are B-01 (the split branches)
 | # | Severity | Location | Issue | Status |
 |---|---|---|---|---|
 | A-1 | Medium | `src/lib/web-dev-progress.ts` vs `/api/questions/*` | Two progress, bookmark and revision systems (B-07) | Open |
-| A-2 | Medium | `/revisions` vs `/developer/revision`; `/analytics` vs `/developer/progress`; `/interview-questions` vs `/developer/interview` vs `/core-cs` | Overlapping pages built on the two systems | Open |
-| A-3 | Low | `dashboard`, `calendar`, `planner` pages | Each has its own copy of the add-task form state and fetch logic | Open |
+| A-2 | Medium | `/revisions` vs `/developer/revision`; `/analytics` vs `/developer/progress`; `/interview-questions` vs `/developer/interview` vs `/core-cs` | Overlapping pages built on the two systems | Partly fixed: the pages stay separate (different data stores) but the developer hub, revision and progress pages now share the design system and cross-link to the related pages. Merging needs the single progress store (A-1, stage 2) |
+| A-3 | Low | `dashboard`, `calendar`, `planner` pages | Each has its own copy of the add-task form state and fetch logic | Fixed: shared `components/tasks/TaskForm.tsx` and `hooks/useTaskForm.ts` used by all three pages |
 | A-4 | Low | `prisma/` | Unused second schema (B-10) | Fixed: Prisma removed |
-| A-5 | Low | `/api/search` vs `SearchModal` | The API route exists, but the modal searches an in-bundle copy of all data | Open |
+| A-5 | Low | `/api/search` vs `SearchModal` | The API route exists, but the modal searches an in-bundle copy of all data | Fixed: the modal calls `GET /api/search?q=` (see P-1) |
 
 ### Performance
 
 | # | Severity | Location | Issue | Status |
 |---|---|---|---|---|
-| P-1 | Medium | `SearchModal.tsx` → `@/lib/data` | The Header, rendered on every page, pulls about 140 KB of raw content data into the client bundle | Open |
-| P-2 | Medium | `components/web-dev/*` | Client components import all web-dev question files, about 221 KB raw | Open |
-| P-3 | Low | `dashboard`, `calendar`, `onboarding`, `core-cs` pages | Large monolithic client pages of 22-28 KB each, with no code splitting | Open |
+| P-1 | Medium | `SearchModal.tsx` → `@/lib/data` | The Header, rendered on every page, pulls about 140 KB of raw content data into the client bundle | Fixed: `SearchModal` no longer imports `@/lib/data`. It sends a debounced (200 ms) request to `/api/search` with an `AbortController`, and shows loading, empty and error states. The route is public and not rate limited |
+| P-2 | Medium | `components/web-dev/*` | Client components import all web-dev question files, about 221 KB raw | Mostly fixed: no client component imports the question files any more. The server pages pass props instead: summaries (id, slug, title, summary, topic, mode, difficulty) to `/developer/progress` and `/developer/revision`, and full questions only to the hub, the practice page and the interview round (they render full content). Remaining: those three routes still serialize the questions into the page payload, and the hub sends all of them. Slimming the hub list to summaries and loading one question per route is stage 2 work |
+| P-3 | Low | `dashboard`, `calendar`, `onboarding`, `core-cs` pages | Large monolithic client pages of 22-28 KB each, with no code splitting | Open: not changed in this stage. Splitting these pages with `next/dynamic` is a stage 2 item |
 | P-4 | Low | All private pages | No `loading.tsx`. The list components fetch progress with no loading or error state | Partly fixed: root `loading.tsx`, `error.tsx`, `global-error.tsx` and `not-found.tsx` added. Client pages use `Skeleton` and `StateMessage` for loading and error states. No per-route `loading.tsx` |
 | P-5 | Low | `api/auth/me` | Ran two sequential profile queries | Fixed (parallel) |
 
@@ -116,7 +116,7 @@ See `BUGS_AND_FIXES.md`. The two Critical problems are B-01 (the split branches)
 
 | # | Severity | Location | Issue | Status |
 |---|---|---|---|---|
-| C-1 | Low | `src/app/page.tsx` stats block | Static marketing numbers ("16+ projects", "9 tech deep dives") that are not derived from data | Open |
+| C-1 | Low | `src/app/page.tsx` stats block | Static marketing numbers ("16+ projects", "9 tech deep dives") that are not derived from data | Fixed: the landing page stats are computed from the data layer |
 
 ## 6. What was changed in this pass
 

@@ -37,6 +37,24 @@ The app is a single Next.js application with no separate backend service.
 | Client state | `src/context/AuthContext.tsx` | Current user, profile, notifications, theme |
 | Practice store | `src/lib/web-dev-progress.ts` | localStorage-only web-dev practice progress (see "Known debt") |
 
+## Component library and shell
+
+- `src/components/ui/*`: presentational primitives (Button, Card, Input, Select, Textarea, Field, Badge, Tabs, EmptyState, Section, PageHeader, Container, Modal, Skeleton, StateMessage, CodeBlock, DifficultyBadge, PlatformBadge). They use the Tailwind tokens from `@theme` in `globals.css` (`canvas`, `nav`, `surface`, `heading`, `body`, `accent`, `border`, `status-*`). Prefer them and the token classes over raw `bg-[#...]` values.
+- `src/components/tasks/TaskForm.tsx` and `src/hooks/useTaskForm.ts`: the add-task form and its state, shared by dashboard, calendar and planner.
+- Shell: `src/app/layout.tsx` renders Header, `main` and Footer. Both are hidden on `/welcome`.
+
+## Search flow
+
+`SearchModal` (client, in the Header) holds only the input and result state. After a 200 ms pause it calls `GET /api/search?q=...`, which runs `searchGlobal` on the server and returns `{ query, count, results }`. The route is public and `proxy.ts` lets GET requests under `/api/` through. Each new keystroke aborts the previous request. Content data stays out of the client bundle.
+
+## Web-dev data flow
+
+Server pages read the question set from `src/lib/data/web-dev.ts` and pass props to client components: summaries (`WebDevQuestionSummary`) for progress and revision, full questions for the hub, practice and interview views. Client components must not import `@/lib/data/web-dev` or `@/data/web-dev-questions`. `@/data/web-dev-topics` (small) may be imported.
+
+## Overlapping pages
+
+Two progress systems exist (A-1): Postgres-backed `/revisions` and `/analytics`, and localStorage-backed `/developer/revision` and `/developer/progress`. `/interview-questions` (content by technology), `/developer/interview` (timed practice round) and `/core-cs` (CS and SQL notes) serve different purposes. They stay separate and link to each other until the stores are unified in stage 2.
+
 ## Intro page
 
 `/welcome` is a standalone, pure-CSS animated intro. `src/proxy.ts` sends a first-time visitor from `/` to `/welcome` with a 307 and sets the `prepforge_intro` cookie (httpOnly, SameSite Lax, one year), so it shows once per browser with no client-side flash. The decision lives in `src/lib/intro.ts`: only GET requests for exactly `/`, with no intro cookie and no valid session, from a non-bot user agent that accepts `text/html`. Crawlers and link previews always get `/`, which stays the canonical, indexable page. `/welcome` is `noindex`, not in the sitemap and not a protected route. Header and Footer render nothing on it. No existing URL changes. Animations are disabled under `prefers-reduced-motion`, leaving a static page.
@@ -105,4 +123,4 @@ The full list is in `AUDIT_REPORT.md`.
 
 - **Two progress stores.** localStorage holds web-dev practice. Postgres holds everything else.
 - **Large client pages from `vartika`.** They use their own dark palette.
-- **The search modal bundles all content data on every page.**
+- **Web-dev pages still serialize the question set into the page payload** (hub, practice, interview). Large client pages (dashboard, calendar, onboarding, core-cs) are not code split.

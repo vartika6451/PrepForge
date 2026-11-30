@@ -11,7 +11,29 @@ The phases below are ordered by dependency and risk. Each one should land as its
 - Search shortcut wired.
 - Unit tests and the CI workflow.
 
-## Phase 1: Verify and stabilise (next)
+## Stage 1 (branch `prepforge-phase2`): done
+
+- Design system in `src/components/ui` (Button, Card, Input, Select, Textarea, Field, Badge, Tabs, EmptyState, Section, PageHeader, Container, Modal and others) built on the `@theme` tokens.
+- Redesigned header, footer and landing page. Public pages (DSA, Roadmaps, Project Lab, Interview, Developer Hub, Core CS), auth pages and error pages restyled.
+- Per-route metadata, sitemap and robots updates.
+- Shared task form for dashboard, calendar and planner (A-3).
+- Search modal uses `/api/search` (P-1). Web-dev client components no longer bundle the question set (P-2).
+
+## Stage 2 (next)
+
+- New DB tables and migrations for per-user progress.
+- Roadmaps tracking: topic completion.
+- Interview Prep expansion to the brief's 18 categories, with revised status.
+- Project Lab tracking: save, start, milestones, notes.
+- Calendar features: weekly view, edit dialog, recurring tasks, missed tasks.
+- Multi-type bookmarks (patterns, roadmaps, projects, topics).
+- Dashboard analytics with real data.
+- Email provider (S-21) for reset and verification.
+- Single progress store (A-1) and merging the overlapping pages (A-2).
+- Code-split the large client pages (P-3) and slim the web-dev page payloads (P-2 remainder).
+- Finish moving the 50 files that still use raw `bg-[#...]` colors onto the tokens.
+
+## Phase 1: Verify and stabilise
 
 1. ~~Run CI on the PR and fix whatever `tsc`, `eslint` and `next build` report.~~ Done: CI run 46322989414 passes unit tests, typecheck, lint, build and `npm audit`.
 2. Run the migrations and seed against a scratch Postgres. Then manually check:
@@ -84,8 +106,8 @@ Each module separates public catalogue tables from per-user progress tables, wit
 
 ## Phase 5: Performance and SEO
 
-- Move global search to `/api/search`, which already exists, or lazy-load the index. Today it adds about 140 KB of raw data to every page (P-1).
-- Pass only the needed slices from server components to the web-dev client components (P-2).
+- ~~Move global search to `/api/search` (P-1).~~ Done.
+- ~~Stop client components importing the web-dev question set (P-2).~~ Done for the client bundle. Page payload slimming remains.
 - Split the large client pages, and use `next/dynamic` for charts.
 - Page-level `metadata` and Open Graph data. The sitemap should include dynamic slugs.
 
