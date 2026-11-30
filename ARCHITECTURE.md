@@ -114,6 +114,20 @@ Catalogue content (roadmaps, projects, milestones) stays in `src/data/*.ts` and 
 
 Other 0003 changes: `profiles.timezone` (IANA name, default `UTC`); `tasks.category` also allows `interview`, `project`, `mock_interview`, `learning`; `notifications.dedupe_key` with a partial unique index on (user_id, dedupe_key) so alerts are inserted with `ON CONFLICT DO NOTHING` (B-11). All new user tables have RLS enabled with no policies.
 
+### Skill roadmaps and progress API
+
+`src/data/dev-roadmaps.ts` holds six skill roadmaps (Frontend, Backend, Programming, Database, DevOps and Cloud, Computer Science) with stable ids (`dr-*` for roadmaps, kebab-case topic ids). Each has beginner, intermediate and advanced topics, free resources, an official docs URL, interview questions, assignments and project slugs from `src/data/projects.ts`. The file header records how every URL was verified (GitHub-hosted docs repositories via `gh api`). `paidCourses` is empty everywhere because paid pages cannot be verified that way. The older career tracks in `src/data/roadmaps.ts` are unchanged and share the `/roadmaps/[slug]` route; skill roadmap slugs are checked first.
+
+`/roadmaps` lists both groups. `/roadmaps/[slug]` for a skill roadmap renders `DevRoadmapView` (server) with `DevRoadmapTracker` (client: level tabs, topic checklist, progress bar). Both client components use `useRoadmapProgress`. Guests see a sign-in prompt, and the roadmap pages stay public.
+
+| Route | Auth | Behaviour |
+|---|---|---|
+| `GET /api/roadmaps/progress[?roadmapId=]` | Required (401 otherwise) | `{ progress: { [roadmapId]: topicId[] } }` for the session user |
+| `POST /api/roadmaps/progress` | Required | Body `{ roadmapId, topicId }`. Inserts into `user_roadmap_progress`, idempotent |
+| `DELETE /api/roadmaps/progress` | Required | Same body. Deletes the row, idempotent |
+
+The body is validated by `roadmapProgressSchema` (`src/lib/validation/roadmaps.ts`), which rejects ids that are not in the catalogue. Every query is scoped by `user_id`.
+
 ### Timezones
 
 `src/lib/time.ts` holds pure helpers (`isValidTimeZone`, `getTodayInTimeZone`, `addDaysToDateString`, `getBrowserTimeZone`). `src/lib/user-time.ts` (`getUserToday(userId)`) reads `profiles.timezone`. Server routes that need "today" (dashboard, revisions, notifications, planner, calendar summary, question progress) use it instead of `new Date().toISOString()`. The browser timezone is sent on onboarding and settings save and validated with `timeZoneSchema`.

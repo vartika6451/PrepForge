@@ -22,6 +22,8 @@ import { Container } from "@/components/ui/Container";
 import { Card } from "@/components/ui/Card";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
+import { DevRoadmapView } from "@/components/roadmaps/DevRoadmapView";
+import { getDevRoadmapBySlug, getDevRoadmaps } from "@/data/dev-roadmaps";
 
 interface PageProps {
   params: Promise<{ slug: string }>;
@@ -29,11 +31,23 @@ interface PageProps {
 
 export async function generateStaticParams() {
   const roadmaps = getRoadmaps();
-  return roadmaps.map((r) => ({ slug: r.slug }));
+  return [...roadmaps, ...getDevRoadmaps()].map((r) => ({ slug: r.slug }));
 }
 
 export async function generateMetadata(props: PageProps): Promise<Metadata> {
   const { slug } = await props.params;
+  const devRoadmap = getDevRoadmapBySlug(slug);
+  if (devRoadmap) {
+    return {
+      title: `${devRoadmap.title} Roadmap`,
+      description: devRoadmap.summary,
+      openGraph: {
+        title: `${devRoadmap.title} Roadmap | PrepForge`,
+        description: devRoadmap.summary,
+        type: "article",
+      },
+    };
+  }
   const roadmap = getRoadmapBySlug(slug);
 
   if (!roadmap) {
@@ -55,6 +69,10 @@ export async function generateMetadata(props: PageProps): Promise<Metadata> {
 
 export default async function RoadmapDetailPage(props: PageProps) {
   const { slug } = await props.params;
+  const devRoadmap = getDevRoadmapBySlug(slug);
+  if (devRoadmap) {
+    return <DevRoadmapView roadmap={devRoadmap} />;
+  }
   const roadmap = getRoadmapBySlug(slug);
 
   if (!roadmap) {

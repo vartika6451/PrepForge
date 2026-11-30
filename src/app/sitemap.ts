@@ -1,4 +1,5 @@
 import { MetadataRoute } from "next";
+import { getDevRoadmaps } from "@/data/dev-roadmaps";
 import { getPatterns, getTechnologies, getInterviewQuestions, getProjects, getRoadmaps } from "@/lib/data";
 
 export default function sitemap(): MetadataRoute.Sitemap {
@@ -42,7 +43,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.7,
   }));
 
-  const roadmaps = getRoadmaps().map((rm) => ({
+  const roadmaps = [...getRoadmaps(), ...getDevRoadmaps()].map((rm) => ({
     url: `${baseUrl}/roadmaps/${rm.slug}`,
     lastModified: new Date(),
     changeFrequency: "monthly" as const,

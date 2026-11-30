@@ -1,0 +1,117 @@
+"use client";
+
+import React from "react";
+import Link from "next/link";
+import { ExternalLink } from "lucide-react";
+import { Card } from "@/components/ui/Card";
+import { Badge } from "@/components/ui/Badge";
+import { Tabs, type TabItem } from "@/components/ui/Tabs";
+import {
+  DEV_ROADMAP_LEVELS,
+  DEV_ROADMAP_LEVEL_LABELS,
+  getRoadmapProgressPercent,
+  getTopicsByLevel,
+  type DevRoadmap
+} from "@/data/dev-roadmaps";
+import { ProgressBar } from "./ProgressBar";
+import { useRoadmapProgress } from "./useRoadmapProgress";
+
+interface DevRoadmapTrackerProps {
+  roadmap: DevRoadmap;
+}
+
+/** Level tabs with a topic checklist, resources and an overall progress bar. */
+export function DevRoadmapTracker({ roadmap }: DevRoadmapTrackerProps) {
+  const { status, progress, pending, error, toggle } = useRoadmapProgress();
+  const completed = progress[roadmap.id] ?? [];
+  const done = new Set(completed);
+  const percent = getRoadmapProgressPercent(roadmap, completed);
+  const signedIn = status === "ready";
+
+  const tabs: TabItem[] = DEV_ROADMAP_LEVELS.map(level => {
+    const topics = getTopicsByLevel(roadmap, level);
+    const levelDone = topics.filter(t => done.has(t.id)).length;
+    return {
+      id: level,
+      label: `${DEV_ROADMAP_LEVEL_LABELS[level]} (${signedIn ? `${levelDone}/` : ""}${topics.length})`,
+      content: (
+        <ol className="space-y-4">
+          {topics.map(topic => {
+            const checked = done.has(topic.id);
+            const inputId = `${roadmap.id}-${topic.id}`;
+            return (
+              <li key={topic.id}>
+                <Card padding="md" className="space-y-3">
+                  <div className="flex items-start gap-3">
+                    <input
+                      id={inputId}
+                      type="checkbox"
+                      checked={checked}
+                      disabled={!signedIn || pending === `${roadmap.id}:${topic.id}`}
+                      onChange={event => void toggle(roadmap.id, topic.id, event.target.checked)}
+                      className="mt-1 h-4 w-4 shrink-0 accent-accent disabled:opacity-50"
+                    />
+                    <div className="space-y-1">
+                      <label htmlFor={inputId} className="text-base font-semibold text-heading">
+                        {topic.title}
+                      </label>
+                      <p className="text-sm text-body">{topic.summary}</p>
+                    </div>
+                  </div>
+                  <ul className="flex flex-wrap gap-2 pl-7" aria-label={`Resources for ${topic.title}`}>
+                    {topic.resources.map(res => (
+                      <li key={res.url}>
+                        <a
+                          href={res.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1.5 rounded-full border border-border bg-surface-secondary px-2.5 py-1 text-xs text-heading transition-colors hover:border-accent hover:text-accent-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                        >
+                          {res.title}
+                          <Badge tone={res.pricing === "Paid" ? "warning" : "success"}>{res.pricing}</Badge>
+                          <ExternalLink aria-hidden="true" className="h-3 w-3" />
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                </Card>
+              </li>
+            );
+          })}
+        </ol>
+      )
+    };
+  });
+
+  return (
+    <div className="space-y-6">
+      <Card padding="md" className="space-y-3">
+        <div className="flex items-center justify-between gap-3">
+          <h2 className="text-lg font-bold text-heading">Your progress</h2>
+          {signedIn && <span className="font-mono text-sm text-body">{percent}%</span>}
+        </div>
+        {signedIn && <ProgressBar value={percent} label={`${roadmap.title} progress`} />}
+        {status === "loading" && <p className="text-sm text-body">Loading your progress...</p>}
+        {status === "guest" && (
+          <p className="text-sm text-body">
+            <Link href="/login" className="font-semibold text-accent-hover underline">
+              Sign in
+            </Link>{" "}
+            to tick off topics and save your progress.
+          </p>
+        )}
+        {status === "error" && (
+          <p role="alert" className="text-sm text-status-danger">
+            Could not load your progress. Refresh the page to try again.
+          </p>
+        )}
+        {error && (
+          <p role="alert" className="text-sm text-status-danger">
+            {error}
+          </p>
+        )}
+      </Card>
+      <Tabs tabs={tabs} label={`${roadmap.title} levels`} />
+    </div>
+  );
+}

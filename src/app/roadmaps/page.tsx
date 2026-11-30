@@ -8,6 +8,8 @@ import { PageHeader } from "@/components/ui/PageHeader";
 import { Card } from "@/components/ui/Card";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
+import { DevRoadmapGrid } from "@/components/roadmaps/DevRoadmapGrid";
+import { getDevRoadmaps } from "@/data/dev-roadmaps";
 
 export const metadata: Metadata = {
   title: "Structured Developer Career Roadmaps",
@@ -22,6 +24,7 @@ export const metadata: Metadata = {
 
 export default function RoadmapsPage() {
   const roadmaps = getRoadmaps();
+  const devRoadmaps = getDevRoadmaps();
   const totalStages = roadmaps.reduce((sum, rm) => sum + rm.stages.length, 0);
 
   return (
@@ -39,13 +42,24 @@ export default function RoadmapsPage() {
 
       <ul className="flex flex-wrap gap-2" aria-label="Roadmap summary">
         <li>
-          <Badge tone="accent">{roadmaps.length} roadmaps</Badge>
+          <Badge tone="accent">{roadmaps.length + devRoadmaps.length} roadmaps</Badge>
         </li>
         <li>
           <Badge>{totalStages} stages in total</Badge>
         </li>
       </ul>
 
+      <section className="space-y-4" aria-labelledby="skill-roadmaps">
+        <h2 id="skill-roadmaps" className="text-xl font-bold text-heading">
+          Skill roadmaps
+        </h2>
+        <p className="text-sm text-body">
+          Beginner, intermediate and advanced topics with official documentation links. Sign in to tick off topics.
+        </p>
+        <DevRoadmapGrid roadmaps={devRoadmaps} />
+      </section>
+
+      <h2 className="pt-4 text-xl font-bold text-heading">Career tracks</h2>
       <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
         {roadmaps.map((rm) => (
           <Link
@@ -63,9 +77,9 @@ export default function RoadmapsPage() {
                   </span>
                 </div>
 
-                <h2 className="text-2xl font-bold text-heading transition-colors group-hover:text-accent-hover">
+                <h3 className="text-2xl font-bold text-heading transition-colors group-hover:text-accent-hover">
                   {rm.title}
-                </h2>
+                </h3>
 
                 <p className="text-sm leading-relaxed text-body">{rm.summary}</p>
 

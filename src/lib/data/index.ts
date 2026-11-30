@@ -5,6 +5,7 @@ import { FREE_RESOURCES, PAID_COURSES } from "@/data/resources";
 import { INTERVIEW_QUESTIONS } from "@/data/interview-questions";
 import { PROJECTS } from "@/data/projects";
 import { ROADMAPS } from "@/data/roadmaps";
+import { DEV_ROADMAPS } from "@/data/dev-roadmaps";
 import {
   Pattern,
   DSAQuestion,
@@ -276,6 +277,25 @@ export function searchGlobal(query: string): SearchResultItem[] {
         type: "roadmap",
         title: rm.title,
         subtitle: `${rm.targetRole} • ${rm.estimatedDuration}`,
+        url: `/roadmaps/${rm.slug}`,
+        badge: "Roadmap",
+        badgeColor: "text-amber-400 bg-amber-950/40 border-amber-800/40"
+      });
+    }
+  }
+
+  // Skill roadmaps (match on roadmap title, summary or any topic title)
+  for (const rm of DEV_ROADMAPS) {
+    if (
+      rm.title.toLowerCase().includes(q) ||
+      rm.summary.toLowerCase().includes(q) ||
+      rm.topics.some(t => t.title.toLowerCase().includes(q))
+    ) {
+      results.push({
+        id: rm.id,
+        type: "roadmap",
+        title: `${rm.title} roadmap`,
+        subtitle: `${rm.topics.length} topics • Beginner to advanced`,
         url: `/roadmaps/${rm.slug}`,
         badge: "Roadmap",
         badgeColor: "text-amber-400 bg-amber-950/40 border-amber-800/40"
