@@ -14,7 +14,8 @@ import {
   Calendar,
   LayoutDashboard,
   ChevronDown,
-  ArrowUpRight
+  ArrowUpRight,
+  User
 } from "lucide-react";
 import { SearchModal } from "./SearchModal";
 import { useAuth } from "@/context/AuthContext";
@@ -106,6 +107,8 @@ export function Header() {
   }
 
   const primaryItems = user ? PRIMARY_NAV_SIGNED_IN : PRIMARY_NAV_SIGNED_OUT;
+  // Profile lives in the avatar menu on desktop; the mobile drawer keeps the full list.
+  const desktopPrimaryItems = primaryItems.filter(item => item.href !== "/profile");
   const secondaryItems = user ? SECONDARY_NAV_SIGNED_IN : SECONDARY_NAV_SIGNED_OUT;
   const secondaryActive = secondaryItems.some(item => isNavActive(pathname, item.href));
 
@@ -117,25 +120,22 @@ export function Header() {
       <header className="sticky top-0 z-40 w-full border-b border-border bg-nav/95 backdrop-blur-md text-heading shadow-xs">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
           {/* Logo & Brand */}
-          <div className="flex items-center gap-6">
-            <Link href={user ? "/dashboard" : "/"} className="flex items-center gap-2.5 group">
+          <div className="flex items-center gap-4 xl:gap-6 min-w-0">
+            <Link href={user ? "/dashboard" : "/"} className="flex shrink-0 items-center gap-2.5 group">
               <div className="w-9 h-9 rounded-control flex items-center justify-center text-accent-text bg-accent shadow-sm">
                 <Flame className="w-5 h-5 text-accent-text" aria-hidden="true" />
               </div>
               <div>
-                <span className="text-lg font-bold tracking-tight text-heading flex items-center">
+                <span className="text-lg font-bold tracking-tight text-heading flex items-center whitespace-nowrap">
                   Prep
                   <span className="text-accent-hover">Forge</span>
-                </span>
-                <span className="hidden sm:block text-[10px] uppercase tabular-nums tracking-widest -mt-0.5 text-body">
-                  LEARN · PRACTICE · BUILD
                 </span>
               </div>
             </Link>
 
             {/* Desktop Navigation */}
             <nav className="hidden xl:flex items-center gap-1 ml-2" aria-label="Main">
-              {primaryItems.map(item => {
+              {desktopPrimaryItems.map(item => {
                 const isActive = isNavActive(pathname, item.href);
 
                 return (
@@ -211,17 +211,17 @@ export function Header() {
           </div>
 
           {/* Right Action Bar */}
-          <div className="flex items-center gap-2 sm:gap-3">
+          <div className="flex shrink-0 items-center gap-2 sm:gap-3">
             {/* Quick Search */}
             <button
               onClick={() => setSearchModalOpen(true)}
               type="button"
               aria-label="Open search"
-              className="flex items-center gap-2 px-3 py-1.5 rounded-control min-h-10 text-sm border border-border bg-surface text-body hover:text-heading hover:border-heading/40 transition-colors cursor-pointer"
+              className="flex shrink-0 items-center gap-2 px-2.5 py-1.5 rounded-control min-h-10 min-w-10 justify-center whitespace-nowrap text-sm border border-border bg-surface text-body hover:text-heading hover:border-heading/40 transition-colors cursor-pointer"
             >
-              <Search className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">Search PrepForge...</span>
-              <kbd className="hidden sm:inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[10px] font-mono bg-surface-secondary text-heading border border-border">
+              <Search className="w-4 h-4" aria-hidden="true" />
+              <span className="hidden 2xl:inline whitespace-nowrap">Search PrepForge...</span>
+              <kbd className="hidden sm:inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[10px] font-mono whitespace-nowrap bg-surface-secondary text-heading border border-border">
                 ⌘K
               </kbd>
             </button>
@@ -304,10 +304,11 @@ export function Header() {
                     onClick={() => setUserDropdownOpen(!userDropdownOpen)}
                     type="button"
                     aria-label="Account menu"
+                    data-testid="user-menu-button"
                     aria-expanded={userDropdownOpen}
                     aria-haspopup="true"
                     aria-controls={userMenuId}
-                    className="flex items-center gap-2 p-1 pl-2 pr-2.5 rounded-control border border-border bg-surface hover:border-heading/40 transition"
+                    className="flex items-center gap-2 p-1 pl-2 pr-2.5 whitespace-nowrap rounded-control border border-border bg-surface hover:border-heading/40 transition"
                   >
                     <div className="w-6 h-6 rounded-full bg-accent flex items-center justify-center text-xs font-bold text-accent-text uppercase">
                       {user.name ? user.name[0] : "U"}
@@ -346,6 +347,14 @@ export function Header() {
                       </Link>
 
                       <Link
+                        href="/profile"
+                        className="flex items-center gap-2 px-3 py-2 rounded-control text-xs text-heading hover:text-heading hover:bg-surface-secondary/60 transition"
+                      >
+                        <User className="w-3.5 h-3.5 text-accent" />
+                        <span>Profile</span>
+                      </Link>
+
+                      <Link
                         href="/settings"
                         className="flex items-center gap-2 px-3 py-2 rounded-control text-xs text-heading hover:text-heading hover:bg-surface-secondary/60 transition"
                       >
@@ -371,13 +380,13 @@ export function Header() {
               <div className="flex items-center gap-2">
                 <Link
                   href="/login"
-                  className="px-3 py-2 rounded-control text-sm font-medium text-heading hover:bg-surface-secondary/60 transition-colors"
+                  className="hidden sm:inline-flex px-3 py-2 rounded-control text-sm font-medium whitespace-nowrap text-heading hover:bg-surface-secondary/60 transition-colors"
                 >
                   Sign In
                 </Link>
                 <Link
                   href="/signup"
-                  className="px-4 py-2 rounded-control text-sm font-semibold text-accent-text bg-accent hover:bg-accent-hover transition-colors"
+                  className="inline-flex items-center px-3 sm:px-4 py-2 rounded-control text-xs sm:text-sm font-semibold whitespace-nowrap text-accent-text bg-accent hover:bg-accent-hover transition-colors"
                 >
                   Get Started
                 </Link>
