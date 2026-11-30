@@ -20,6 +20,8 @@ import {
   RotateCcw
 } from "lucide-react";
 import { Button } from "@/components/ui/Button";
+import { Container } from "@/components/ui/Container";
+import { PageHeader } from "@/components/ui/PageHeader";
 import { Modal } from "@/components/ui/Modal";
 import { TaskForm } from "@/components/tasks/TaskForm";
 import { Skeleton } from "@/components/ui/Skeleton";
@@ -153,11 +155,12 @@ export default function DashboardPage() {
 
   if (loading || authLoading) {
     return (
+      <Container className="py-8 md:py-10">
       <div
         role="status"
         aria-busy="true"
         aria-label="Loading dashboard"
-        className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-6"
+        className="space-y-6"
       >
         <Skeleton className="h-20" />
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -170,12 +173,13 @@ export default function DashboardPage() {
           <Skeleton className="h-96" />
         </div>
       </div>
+      </Container>
     );
   }
 
   if (error || !data) {
     return (
-      <div className="max-w-md mx-auto px-4 py-20">
+      <Container size="prose" className="py-20">
         <StateMessage
           tone="error"
           title="Unable to display dashboard"
@@ -190,7 +194,7 @@ export default function DashboardPage() {
             </Button>
           }
         />
-      </div>
+      </Container>
     );
   }
 
@@ -199,43 +203,38 @@ export default function DashboardPage() {
   const studyMins = stats.totalStudyMinutes % 60;
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
-      {/* 1. Header Banner & Welcome */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 p-6 sm:p-8 rounded-card border border-border bg-surface shadow-sm relative overflow-hidden">
-
-        <div className="space-y-1 relative z-10">
-          <div className="flex items-center gap-2 text-xs font-mono text-accent-hover">
-            <span>{today.displayDate}</span>
-            <span>•</span>
-            <span className="capitalize">{userProfile.target_role || "Software Engineer"}</span>
-          </div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-heading tracking-tight">
-            Welcome back, {data.user.name.split(" ")[0]}! 👋
-          </h1>
-          <p className="text-xs sm:text-sm text-body">
-            {today.completedCount === today.totalCount && today.totalCount > 0
-              ? "All today's tasks completed! You're building unbeatable momentum."
-              : `You have ${today.totalCount - today.completedCount} task${
-                  today.totalCount - today.completedCount !== 1 ? "s" : ""
-                } scheduled for today.`}
-          </p>
-        </div>
-
-        {/* Quick Actions & Countdown */}
-        <div className="flex items-center gap-3 relative z-10">
-          {daysUntilInterview !== null && (
-            <div className="px-3.5 py-2 rounded-xl border border-border bg-surface-secondary text-center">
-              <div className="text-[10px] uppercase font-mono tracking-wider text-accent-hover">Interview In</div>
-              <div className="text-lg font-black text-heading font-mono">{daysUntilInterview} Days</div>
-            </div>
-          )}
-
-          <Button onClick={() => setShowAddModal(true)}>
-            <Plus className="w-4 h-4" aria-hidden="true" />
-            <span>Add Task</span>
-          </Button>
-        </div>
-      </div>
+    <Container className="py-8 md:py-10 space-y-8">
+      <PageHeader
+        eyebrow={`${today.displayDate} · ${userProfile.target_role || "Software Engineer"}`}
+        title={`Welcome back, ${data.user.name.split(" ")[0]}! 👋`}
+        description={
+          today.completedCount === today.totalCount && today.totalCount > 0
+            ? "All today's tasks completed! You're building unbeatable momentum."
+            : `You have ${today.totalCount - today.completedCount} task${
+                today.totalCount - today.completedCount !== 1 ? "s" : ""
+              } scheduled for today.`
+        }
+        actions={
+          <>
+            {daysUntilInterview !== null && (
+              <div className="px-3.5 py-2 rounded-xl border border-border bg-surface-secondary text-center">
+                <div className="text-[10px] uppercase font-mono tracking-wider text-accent-hover">Interview In</div>
+                <div className="text-lg font-black text-heading font-mono">{daysUntilInterview} Days</div>
+              </div>
+            )}
+            <Button href="/planner" variant="secondary" size="sm">
+              Planner
+            </Button>
+            <Button href="/calendar" variant="secondary" size="sm">
+              Calendar
+            </Button>
+            <Button onClick={() => setShowAddModal(true)}>
+              <Plus className="w-4 h-4" aria-hidden="true" />
+              <span>Add Task</span>
+            </Button>
+          </>
+        }
+      />
 
       {/* 2. Key Performance Statistics Cards */}
       <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -577,6 +576,6 @@ export default function DashboardPage() {
           />
         </Modal>
       )}
-    </div>
+    </Container>
   );
 }

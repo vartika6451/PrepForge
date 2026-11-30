@@ -3,7 +3,6 @@
 import { useState, useEffect, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import {
-  Calendar as CalendarIcon,
   ChevronLeft,
   ChevronRight,
   CheckCircle2,
@@ -16,6 +15,8 @@ import {
   Save
 } from "lucide-react";
 import { Button } from "@/components/ui/Button";
+import { Container } from "@/components/ui/Container";
+import { PageHeader } from "@/components/ui/PageHeader";
 import { Modal } from "@/components/ui/Modal";
 import { TaskForm } from "@/components/tasks/TaskForm";
 import { Skeleton } from "@/components/ui/Skeleton";
@@ -261,21 +262,23 @@ export default function CalendarPage() {
 
   if (authLoading || (calendarData === null && loadError === null)) {
     return (
+      <Container className="py-8 md:py-10">
       <div
         role="status"
         aria-busy="true"
         aria-label="Loading calendar"
-        className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6"
+        className="space-y-6"
       >
         <Skeleton className="h-24" />
         <Skeleton className="h-96" />
       </div>
+      </Container>
     );
   }
 
   if (calendarData === null && loadError !== null) {
     return (
-      <div className="max-w-md mx-auto px-4 py-20">
+      <Container size="prose" className="py-20">
         <StateMessage
           tone="error"
           title="Unable to display calendar"
@@ -290,7 +293,7 @@ export default function CalendarPage() {
             </Button>
           }
         />
-      </div>
+      </Container>
     );
   }
 
@@ -315,7 +318,7 @@ export default function CalendarPage() {
   }
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+    <Container className="py-8 md:py-10 space-y-8">
       {loadError && (
         <div
           role="alert"
@@ -332,20 +335,18 @@ export default function CalendarPage() {
         </div>
       )}
       {/* 1. Header Toolbar */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 p-6 rounded-card border border-border bg-surface shadow-sm">
-        <div className="space-y-1">
-          <div className="flex items-center gap-2">
-            <CalendarIcon className="w-5 h-5 text-accent-hover" />
-            <h1 className="text-xl sm:text-2xl font-bold text-heading tracking-tight">
-              Preparation Calendar
-            </h1>
-          </div>
-          <p className="text-xs text-body">
-            Track daily study consistency, historical milestones, and schedule upcoming problem-solving.
-          </p>
-        </div>
-
-        {/* View Mode & Month Switcher */}
+      <PageHeader
+        eyebrow="Study calendar"
+        title="Preparation Calendar"
+        description="Track daily study consistency, historical milestones, and schedule upcoming problem-solving."
+        actions={
+          <>
+            <Button href="/planner" variant="secondary" size="sm">
+              Planner
+            </Button>
+            <Button href="/analytics" variant="secondary" size="sm">
+              Analytics
+            </Button>
         <div className="flex items-center gap-2 flex-wrap">
           <div className="flex items-center rounded-xl bg-surface border border-border p-1">
             <button
@@ -410,7 +411,9 @@ export default function CalendarPage() {
             {currentDate.toLocaleDateString("en-US", { month: "long", year: "numeric" })}
           </div>
         </div>
-      </div>
+          </>
+        }
+      />
 
       {/* 2. Category Filter & Status Legend */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -726,6 +729,6 @@ export default function CalendarPage() {
           />
         </Modal>
       )}
-    </div>
+    </Container>
   );
 }

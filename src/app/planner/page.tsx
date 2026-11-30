@@ -11,10 +11,11 @@ import {
   Trash2,
   CheckCircle2,
   Circle,
-  Layers,
   Check
 } from "lucide-react";
 import { Button } from "@/components/ui/Button";
+import { Container } from "@/components/ui/Container";
+import { PageHeader } from "@/components/ui/PageHeader";
 import { Modal } from "@/components/ui/Modal";
 import { TaskForm } from "@/components/tasks/TaskForm";
 import { Skeleton } from "@/components/ui/Skeleton";
@@ -197,22 +198,19 @@ export default function PlannerPage() {
   const overdueCount = tasks.filter(t => !t.is_completed && t.due_date < todayStr).length;
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
-      {/* 1. Header & Controls */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 p-6 sm:p-8 rounded-card border border-border bg-surface shadow-sm">
-        <div className="space-y-1">
-          <div className="flex items-center gap-2">
-            <Layers className="w-5 h-5 text-accent-hover" />
-            <h1 className="text-xl sm:text-2xl font-bold text-heading tracking-tight">
-              Personalized Study Planner
-            </h1>
-          </div>
-          <p className="text-xs text-body">
-            Intelligently balances daily time blocks across DSA patterns, full-stack technologies, and systems topics.
-          </p>
-        </div>
-
-        {/* Action Controls */}
+    <Container className="py-8 md:py-10 space-y-8">
+      <PageHeader
+        eyebrow="Study planner"
+        title="Personalized Study Planner"
+        description="Intelligently balances daily time blocks across DSA patterns, full-stack technologies, and systems topics."
+        actions={
+          <>
+            <Button href="/calendar" variant="secondary" size="sm">
+              Calendar
+            </Button>
+            <Button href="/revisions" variant="secondary" size="sm">
+              Revisions
+            </Button>
         <div className="flex items-center gap-2 flex-wrap">
           {overdueCount > 0 && (
             <button
@@ -245,7 +243,9 @@ export default function PlannerPage() {
             <span>Add Custom Task</span>
           </button>
         </div>
-      </div>
+          </>
+        }
+      />
 
       {message && (
         <div role="status" className="p-4 rounded-xl bg-surface-secondary border border-border text-xs text-status-success flex items-center gap-2">
@@ -464,6 +464,6 @@ export default function PlannerPage() {
           />
         </Modal>
       )}
-    </div>
+    </Container>
   );
 }
