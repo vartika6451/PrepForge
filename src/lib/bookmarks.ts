@@ -83,7 +83,7 @@ export function createBookmarkCatalogue(data: BookmarkCatalogueData): BookmarkCa
   const interview = new Map(data.interviewQuestions.map(q => [q.id, q]));
   const resources = new Map(data.resources.map(r => [r.id, r]));
   const projects = new Map(data.projects.map(p => [p.id, p]));
-  const topics = new Map(data.topics.map(t => [t.id, t]));
+  const topics = new Map<string, (typeof data.topics)[number]>(data.topics.map(t => [t.id, t]));
   const roadmaps = new Map(data.roadmaps.map(r => [r.id, r]));
 
   function resolve(itemType: BookmarkItemType, itemId: string): ResolvedBookmarkItem | null {
