@@ -19,6 +19,7 @@ import {
   ChevronRight,
   RotateCcw
 } from "lucide-react";
+import { Button } from "@/components/ui/Button";
 import { Modal } from "@/components/ui/Modal";
 import { TaskForm } from "@/components/tasks/TaskForm";
 import { Skeleton } from "@/components/ui/Skeleton";
@@ -180,13 +181,13 @@ export default function DashboardPage() {
           title="Unable to display dashboard"
           description={error ?? undefined}
           action={
-            <button
+            <Button
               type="button"
               onClick={() => void fetchDashboard()}
-              className="px-4 py-2 rounded-xl bg-accent hover:bg-accent-hover text-white text-xs font-semibold"
+              size="sm"
             >
               Retry
-            </button>
+            </Button>
           }
         />
       </div>
@@ -200,7 +201,7 @@ export default function DashboardPage() {
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
       {/* 1. Header Banner & Welcome */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 p-6 sm:p-8 rounded-2xl border border-border bg-surface shadow-sm relative overflow-hidden">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 p-6 sm:p-8 rounded-card border border-border bg-surface shadow-sm relative overflow-hidden">
 
         <div className="space-y-1 relative z-10">
           <div className="flex items-center gap-2 text-xs font-mono text-accent-hover">
@@ -229,21 +230,18 @@ export default function DashboardPage() {
             </div>
           )}
 
-          <button
-            onClick={() => setShowAddModal(true)}
-            className="px-4 py-2.5 rounded-xl bg-accent hover:bg-accent-hover text-white text-xs font-semibold transition flex items-center gap-1.5 shadow-md"
-          >
-            <Plus className="w-4 h-4" />
+          <Button onClick={() => setShowAddModal(true)}>
+            <Plus className="w-4 h-4" aria-hidden="true" />
             <span>Add Task</span>
-          </button>
+          </Button>
         </div>
       </div>
 
       {/* 2. Key Performance Statistics Cards */}
       <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {/* Streak */}
-        <div className="p-5 rounded-2xl border border-border bg-surface shadow-md flex items-center gap-4">
-          <div className="w-12 h-12 rounded-xl bg-accent flex items-center justify-center text-white shadow-lg flex-shrink-0">
+        <div className="p-5 rounded-card border border-border bg-surface shadow-card flex items-center gap-4">
+          <div className="w-12 h-12 rounded-xl bg-accent flex items-center justify-center text-accent-text shadow-card flex-shrink-0">
             <Flame className="w-6 h-6" />
           </div>
           <div>
@@ -258,7 +256,7 @@ export default function DashboardPage() {
         </div>
 
         {/* Overall Completion */}
-        <div className="p-5 rounded-2xl border border-border bg-surface shadow-md flex items-center gap-4">
+        <div className="p-5 rounded-card border border-border bg-surface shadow-card flex items-center gap-4">
           <div className="w-12 h-12 rounded-xl bg-surface-secondary border border-border flex items-center justify-center text-status-success flex-shrink-0">
             <CheckCircle2 className="w-6 h-6" />
           </div>
@@ -274,7 +272,7 @@ export default function DashboardPage() {
         </div>
 
         {/* DSA Solved */}
-        <div className="p-5 rounded-2xl border border-border bg-surface shadow-md flex items-center gap-4">
+        <div className="p-5 rounded-card border border-border bg-surface shadow-card flex items-center gap-4">
           <div className="w-12 h-12 rounded-xl bg-surface-secondary border border-border flex items-center justify-center text-status-info flex-shrink-0">
             <Code2 className="w-6 h-6" />
           </div>
@@ -292,7 +290,7 @@ export default function DashboardPage() {
         </div>
 
         {/* Total Study Time */}
-        <div className="p-5 rounded-2xl border border-border bg-surface shadow-md flex items-center gap-4">
+        <div className="p-5 rounded-card border border-border bg-surface shadow-card flex items-center gap-4">
           <div className="w-12 h-12 rounded-xl bg-surface-secondary border border-border flex items-center justify-center text-accent-hover flex-shrink-0">
             <Clock className="w-6 h-6" />
           </div>
@@ -312,7 +310,7 @@ export default function DashboardPage() {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         {/* Left Column (2 Cols): Today's Tasks */}
         <div className="lg:col-span-2 space-y-6">
-          <div className="p-6 rounded-2xl border border-border bg-surface shadow-sm">
+          <div className="p-6 rounded-card border border-border bg-surface shadow-sm">
             <div className="flex items-center justify-between pb-4 border-b border-border mb-4">
               <div className="flex items-center gap-2">
                 <Calendar className="w-4 h-4 text-accent-hover" />
@@ -340,18 +338,12 @@ export default function DashboardPage() {
                   Take a scheduled rest day or generate a personalized study plan for this week.
                 </p>
                 <div className="flex items-center justify-center gap-2 pt-2">
-                  <button
-                    onClick={() => setShowAddModal(true)}
-                    className="px-3.5 py-1.5 rounded-lg bg-accent text-white text-xs font-medium hover:bg-accent-hover transition"
-                  >
+                  <Button size="sm" onClick={() => setShowAddModal(true)}>
                     Add a Task
-                  </button>
-                  <Link
-                    href="/planner"
-                    className="px-3.5 py-1.5 rounded-lg bg-surface-secondary text-heading text-xs font-medium hover:bg-border-subtle transition"
-                  >
+                  </Button>
+                  <Button href="/planner" size="sm" variant="secondary">
                     Open Planner
-                  </Link>
+                  </Button>
                 </div>
               </div>
             ) : (
@@ -451,7 +443,7 @@ export default function DashboardPage() {
           </div>
 
           {/* Continue Learning Pathways */}
-          <div className="p-6 rounded-2xl border border-border bg-surface shadow-sm">
+          <div className="p-6 rounded-card border border-border bg-surface shadow-sm">
             <h2 className="text-base font-bold text-heading mb-4 flex items-center gap-2">
               <Sparkles className="w-4 h-4 text-status-warning" />
               <span>Continue Learning</span>
@@ -497,7 +489,7 @@ export default function DashboardPage() {
         {/* Right Column: Weekly Activity & Upcoming Revisions */}
         <div className="space-y-6">
           {/* Weekly Activity Bar Chart */}
-          <div className="p-6 rounded-2xl border border-border bg-surface shadow-sm">
+          <div className="p-6 rounded-card border border-border bg-surface shadow-sm">
             <div className="flex items-center justify-between pb-4 border-b border-border mb-4">
               <div className="flex items-center gap-2">
                 <TrendingUp className="w-4 h-4 text-status-success" />
@@ -528,7 +520,7 @@ export default function DashboardPage() {
           </div>
 
           {/* Upcoming Spaced Revisions */}
-          <div className="p-6 rounded-2xl border border-border bg-surface shadow-sm">
+          <div className="p-6 rounded-card border border-border bg-surface shadow-sm">
             <div className="flex items-center justify-between pb-3 border-b border-border mb-3">
               <div className="flex items-center gap-2">
                 <RotateCcw className="w-4 h-4 text-accent-hover" />

@@ -15,6 +15,7 @@ import {
   FileText,
   Save
 } from "lucide-react";
+import { Button } from "@/components/ui/Button";
 import { Modal } from "@/components/ui/Modal";
 import { TaskForm } from "@/components/tasks/TaskForm";
 import { Skeleton } from "@/components/ui/Skeleton";
@@ -280,13 +281,13 @@ export default function CalendarPage() {
           title="Unable to display calendar"
           description={loadError}
           action={
-            <button
+            <Button
               type="button"
               onClick={() => void fetchCalendar()}
-              className="px-4 py-2 rounded-xl bg-accent hover:bg-accent-hover text-white text-xs font-semibold"
+              size="sm"
             >
               Retry
-            </button>
+            </Button>
           }
         />
       </div>
@@ -321,17 +322,17 @@ export default function CalendarPage() {
           className="flex items-center justify-between gap-3 p-3 rounded-xl border border-status-danger text-status-danger text-xs"
         >
           <span>{loadError} Showing previously loaded data.</span>
-          <button
+          <Button
             type="button"
             onClick={() => void fetchCalendar()}
-            className="px-3 py-1.5 rounded-lg bg-accent hover:bg-accent-hover text-white font-semibold"
+            size="sm"
           >
             Retry
-          </button>
+          </Button>
         </div>
       )}
       {/* 1. Header Toolbar */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 p-6 rounded-2xl border border-border bg-surface shadow-sm">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 p-6 rounded-card border border-border bg-surface shadow-sm">
         <div className="space-y-1">
           <div className="flex items-center gap-2">
             <CalendarIcon className="w-5 h-5 text-accent-hover" />
@@ -352,7 +353,7 @@ export default function CalendarPage() {
               aria-pressed={viewMode === "month"}
               onClick={() => setViewMode("month")}
               className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
-                viewMode === "month" ? "bg-accent text-white shadow-sm" : "text-body hover:text-heading"
+                viewMode === "month" ? "bg-accent text-accent-text shadow-sm" : "text-body hover:text-heading"
               }`}
             >
               Month
@@ -362,7 +363,7 @@ export default function CalendarPage() {
               aria-pressed={viewMode === "week"}
               onClick={() => setViewMode("week")}
               className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
-                viewMode === "week" ? "bg-accent text-white shadow-sm" : "text-body hover:text-heading"
+                viewMode === "week" ? "bg-accent text-accent-text shadow-sm" : "text-body hover:text-heading"
               }`}
             >
               Week
@@ -372,7 +373,7 @@ export default function CalendarPage() {
               aria-pressed={viewMode === "day"}
               onClick={() => setViewMode("day")}
               className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
-                viewMode === "day" ? "bg-accent text-white shadow-sm" : "text-body hover:text-heading"
+                viewMode === "day" ? "bg-accent text-accent-text shadow-sm" : "text-body hover:text-heading"
               }`}
             >
               Day
@@ -426,7 +427,7 @@ export default function CalendarPage() {
               onClick={() => setSelectedCategory(cat)}
               className={`px-2.5 py-1 rounded-lg text-xs font-medium uppercase font-mono transition ${
                 selectedCategory === cat
-                  ? "bg-accent text-white"
+                  ? "bg-accent text-accent-text"
                   : "bg-surface border border-border text-body hover:text-heading"
               }`}
             >
@@ -456,7 +457,7 @@ export default function CalendarPage() {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         {/* Left Column (2 Cols): Calendar Grid */}
         <div className="lg:col-span-2 space-y-4">
-          <div className="rounded-2xl border border-border bg-surface shadow-sm overflow-hidden p-4 sm:p-6">
+          <div className="rounded-card border border-border bg-surface shadow-sm overflow-hidden p-4 sm:p-6">
             {/* Day Header row */}
             <div className="grid grid-cols-7 gap-2 text-center text-xs font-bold text-body mb-2 font-mono uppercase">
               {["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map(day => (
@@ -510,7 +511,7 @@ export default function CalendarPage() {
                     }${dayData ? `, ${dayData.status}` : ""}`}
                     className={`min-h-[75px] sm:min-h-[90px] p-2 rounded-xl border text-left flex flex-col justify-between transition group ${
                       isSelected
-                        ? "bg-surface-secondary border-border shadow-md"
+                        ? "bg-surface-secondary border-border shadow-card"
                         : isToday
                         ? "bg-surface border-border"
                         : "bg-surface-secondary border-border hover:border-accent hover:bg-surface-secondary"
@@ -520,7 +521,7 @@ export default function CalendarPage() {
                       <span
                         className={`text-xs font-bold font-mono ${
                           isToday
-                            ? "w-6 h-6 rounded-full bg-accent text-white flex items-center justify-center -ml-1 -mt-1"
+                            ? "w-6 h-6 rounded-full bg-accent text-accent-text flex items-center justify-center -ml-1 -mt-1"
                             : isSelected
                             ? "text-accent-hover font-bold"
                             : "text-body"
@@ -556,7 +557,7 @@ export default function CalendarPage() {
 
         {/* Right Column: Selected Date Activity Inspector */}
         <div className="space-y-6">
-          <div className="p-6 rounded-2xl border border-border bg-surface shadow-sm space-y-6">
+          <div className="p-6 rounded-card border border-border bg-surface shadow-sm space-y-6">
             {/* Date Header & Summary Badge */}
             <div className="pb-4 border-b border-border">
               <div className="flex items-center justify-between">
@@ -578,7 +579,7 @@ export default function CalendarPage() {
                   type="button"
                   onClick={() => setShowAddModal(true)}
                   aria-label="Add task"
-                  className="p-2 rounded-xl bg-accent hover:bg-accent-hover text-white text-xs font-semibold flex items-center gap-1 shadow-md"
+                  className="p-2 rounded-xl bg-accent hover:bg-accent-hover text-accent-text text-xs font-semibold flex items-center gap-1 shadow-card"
                 >
                   <Plus className="w-4 h-4" />
                   <span className="hidden sm:inline">Add Task</span>

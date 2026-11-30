@@ -14,6 +14,7 @@ import {
   Layers,
   Check
 } from "lucide-react";
+import { Button } from "@/components/ui/Button";
 import { Modal } from "@/components/ui/Modal";
 import { TaskForm } from "@/components/tasks/TaskForm";
 import { Skeleton } from "@/components/ui/Skeleton";
@@ -198,7 +199,7 @@ export default function PlannerPage() {
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
       {/* 1. Header & Controls */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 p-6 sm:p-8 rounded-2xl border border-border bg-surface shadow-sm">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 p-6 sm:p-8 rounded-card border border-border bg-surface shadow-sm">
         <div className="space-y-1">
           <div className="flex items-center gap-2">
             <Layers className="w-5 h-5 text-accent-hover" />
@@ -238,7 +239,7 @@ export default function PlannerPage() {
           <button
             type="button"
             onClick={() => setShowAddModal(true)}
-            className="px-4 py-2 rounded-xl bg-accent hover:bg-accent-hover text-white text-xs font-semibold transition flex items-center gap-1.5 shadow-md"
+            className="px-4 py-2 rounded-xl bg-accent hover:bg-accent-hover text-accent-text text-xs font-semibold transition flex items-center gap-1.5 shadow-card"
           >
             <Plus className="w-4 h-4" />
             <span>Add Custom Task</span>
@@ -262,7 +263,7 @@ export default function PlannerPage() {
             aria-pressed={statusFilter === "all"}
             onClick={() => setStatusFilter("all")}
             className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
-              statusFilter === "all" ? "bg-accent text-white" : "bg-surface text-body"
+              statusFilter === "all" ? "bg-accent text-accent-text" : "bg-surface text-body"
             }`}
           >
             All Tasks ({tasks.length})
@@ -272,7 +273,7 @@ export default function PlannerPage() {
             aria-pressed={statusFilter === "pending"}
             onClick={() => setStatusFilter("pending")}
             className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
-              statusFilter === "pending" ? "bg-accent text-white" : "bg-surface text-body"
+              statusFilter === "pending" ? "bg-accent text-accent-text" : "bg-surface text-body"
             }`}
           >
             Pending ({tasks.length - completedCount})
@@ -282,7 +283,7 @@ export default function PlannerPage() {
             aria-pressed={statusFilter === "completed"}
             onClick={() => setStatusFilter("completed")}
             className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
-              statusFilter === "completed" ? "bg-accent text-white" : "bg-surface text-body"
+              statusFilter === "completed" ? "bg-accent text-accent-text" : "bg-surface text-body"
             }`}
           >
             Completed ({completedCount})
@@ -310,7 +311,7 @@ export default function PlannerPage() {
       </div>
 
       {/* 3. Task List Table / Cards */}
-      <div className="rounded-2xl border border-border bg-surface shadow-sm p-4 sm:p-6 space-y-3">
+      <div className="rounded-card border border-border bg-surface shadow-sm p-4 sm:p-6 space-y-3">
         {!tasksLoaded ? (
           <div role="status" aria-busy="true" aria-label="Loading tasks" className="space-y-2">
             {[1, 2, 3, 4].map(i => (
@@ -323,13 +324,13 @@ export default function PlannerPage() {
             title="Unable to display tasks"
             description={loadError}
             action={
-              <button
+              <Button
                 type="button"
                 onClick={() => void fetchTasks()}
-                className="px-4 py-2 rounded-xl bg-accent hover:bg-accent-hover text-white text-xs font-semibold"
+                size="sm"
               >
                 Retry
-              </button>
+              </Button>
             }
           />
         ) : tasks.length === 0 ? (

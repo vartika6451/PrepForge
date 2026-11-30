@@ -228,7 +228,7 @@ export default function OnboardingPage() {
         )}
 
         {/* Card */}
-        <div className="rounded-2xl border border-border bg-surface/90 p-6 sm:p-10 shadow-2xl">
+        <div className="rounded-card border border-border bg-surface/90 p-6 sm:p-10 shadow-card">
           {/* STEP 1: Profile & Target Role */}
           {step === 1 && (
             <div className="space-y-6">
@@ -333,7 +333,7 @@ export default function OnboardingPage() {
                           onClick={() => toggleCompany(company)}
                           className={`px-3 py-1.5 rounded-lg text-xs font-medium transition ${
                             isSelected
-                              ? "bg-accent text-white border border-accent-hover"
+                              ? "bg-accent text-accent-text border border-accent-hover"
                               : "bg-surface-secondary border border-border text-body hover:border-accent"
                           }`}
                         >
@@ -437,7 +437,7 @@ export default function OnboardingPage() {
                         onClick={() => setDailyStudyHours(hours)}
                         className={`flex-1 py-2 rounded-xl text-xs font-semibold font-mono border transition ${
                           dailyStudyHours === hours
-                            ? "bg-accent text-white border-accent-hover shadow-sm"
+                            ? "bg-accent text-accent-text border-accent-hover shadow-sm"
                             : "bg-surface-secondary border-border text-body hover:text-heading"
                         }`}
                       >
@@ -543,7 +543,7 @@ export default function OnboardingPage() {
                       <div
                         className={`w-5 h-5 rounded-md flex items-center justify-center border transition ${
                           isSelected
-                            ? "bg-accent border-accent text-white"
+                            ? "bg-accent border-accent text-accent-text"
                             : "border-border bg-surface-secondary"
                         }`}
                       >
@@ -575,7 +575,7 @@ export default function OnboardingPage() {
               <button
                 type="button"
                 onClick={() => setStep(step + 1)}
-                className="px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-white bg-accent hover:bg-accent-hover shadow-md transition flex items-center gap-2"
+                className="px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-accent-text bg-accent hover:bg-accent-hover shadow-card transition flex items-center gap-2"
               >
                 <span>Continue</span>
                 <ArrowRight className="w-4 h-4" />
@@ -585,7 +585,7 @@ export default function OnboardingPage() {
                 type="button"
                 onClick={handleCompleteOnboarding}
                 disabled={loading}
-                className="px-6 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-white bg-accent hover:bg-accent-hover shadow-lg transition flex items-center gap-2 disabled:opacity-50"
+                className="px-6 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-accent-text bg-accent hover:bg-accent-hover shadow-card transition flex items-center gap-2 disabled:opacity-50"
               >
                 <Sparkles className="w-4 h-4 text-status-warning" />
                 <span>{loading ? "Forging Your Study Plan..." : "Generate Study Plan & Launch"}</span>

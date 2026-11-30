@@ -10,6 +10,7 @@ import {
   Check
 } from "lucide-react";
 import { Skeleton } from "@/components/ui/Skeleton";
+import { Button } from "@/components/ui/Button";
 import { StateMessage } from "@/components/ui/StateMessage";
 import { useAuth } from "@/context/AuthContext";
 import { toLocalDateString } from "@/lib/dates";
@@ -184,7 +185,7 @@ export default function RevisionsPage() {
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
       {/* Header */}
-      <div className="p-6 sm:p-8 rounded-2xl border border-border bg-surface shadow-sm space-y-2">
+      <div className="p-6 sm:p-8 rounded-card border border-border bg-surface shadow-sm space-y-2">
         <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-surface-secondary border border-border text-accent-hover text-xs font-medium">
           <RotateCcw className="w-3.5 h-3.5" />
           <span>Spaced Repetition & Bookmarks</span>
@@ -206,7 +207,7 @@ export default function RevisionsPage() {
             onClick={() => setActiveTab("revisions")}
             className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center gap-2 ${
               activeTab === "revisions"
-                ? "bg-accent text-white shadow-md"
+                ? "bg-accent text-accent-text shadow-card"
                 : "bg-surface text-body hover:text-heading"
             }`}
           >
@@ -220,7 +221,7 @@ export default function RevisionsPage() {
             onClick={() => setActiveTab("bookmarks")}
             className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center gap-2 ${
               activeTab === "bookmarks"
-                ? "bg-accent text-white shadow-md"
+                ? "bg-accent text-accent-text shadow-card"
                 : "bg-surface text-body hover:text-heading"
             }`}
           >
@@ -289,13 +290,13 @@ export default function RevisionsPage() {
           title="Unable to display this list"
           description={loadError}
           action={
-            <button
+            <Button
               type="button"
               onClick={() => void (activeTab === "revisions" ? fetchRevisions() : fetchBookmarks())}
-              className="px-4 py-2 rounded-xl bg-accent hover:bg-accent-hover text-white text-xs font-semibold"
+              size="sm"
             >
               Retry
-            </button>
+            </Button>
           }
         />
       ) : activeTab === "revisions" ? (
@@ -372,7 +373,7 @@ export default function RevisionsPage() {
                       <button
                         type="button"
                         onClick={() => handleCompleteRevision(rev.id)}
-                        className="px-3 py-1.5 rounded-lg bg-status-success hover:bg-status-success text-white text-xs font-semibold flex items-center gap-1 shadow-sm"
+                        className="px-3 py-1.5 rounded-lg bg-status-success  text-accent-text text-xs font-semibold flex items-center gap-1 shadow-sm"
                       >
                         <Check className="w-3.5 h-3.5" />
                         <span>Reviewed</span>

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Bookmark, ExternalLink } from "lucide-react";
 import { Skeleton } from "@/components/ui/Skeleton";
+import { Button } from "@/components/ui/Button";
 import { StateMessage } from "@/components/ui/StateMessage";
 import { useAuth } from "@/context/AuthContext";
 
@@ -92,7 +93,7 @@ export default function BookmarksPage() {
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
-      <div className="p-6 sm:p-8 rounded-2xl border border-border bg-surface shadow-sm space-y-2">
+      <div className="p-6 sm:p-8 rounded-card border border-border bg-surface shadow-sm space-y-2">
         <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-surface-secondary border border-border text-accent-hover text-xs font-medium">
           <Bookmark className="w-3.5 h-3.5" aria-hidden="true" />
           <span>Saved questions</span>
@@ -115,13 +116,13 @@ export default function BookmarksPage() {
           title="Unable to display bookmarks"
           description={loadError}
           action={
-            <button
+            <Button
               type="button"
               onClick={() => void fetchBookmarks()}
-              className="px-4 py-2 rounded-xl bg-accent hover:bg-accent-hover text-white text-xs font-semibold"
+              size="sm"
             >
               Retry
-            </button>
+            </Button>
           }
         />
       ) : (

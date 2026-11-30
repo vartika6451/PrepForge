@@ -11,6 +11,7 @@ import {
   Award
 } from "lucide-react";
 import { Skeleton } from "@/components/ui/Skeleton";
+import { Button } from "@/components/ui/Button";
 import { StateMessage } from "@/components/ui/StateMessage";
 import { useAuth } from "@/context/AuthContext";
 
@@ -122,16 +123,16 @@ export default function AnalyticsPage() {
           title="Unable to display analytics"
           description={error ?? undefined}
           action={
-            <button
+            <Button
               type="button"
               onClick={() => {
                 setLoading(true);
                 void refresh();
               }}
-              className="px-4 py-2 rounded-xl bg-accent hover:bg-accent-hover text-white text-xs font-semibold"
+              size="sm"
             >
               Retry
-            </button>
+            </Button>
           }
         />
       </div>
@@ -143,7 +144,7 @@ export default function AnalyticsPage() {
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
       {/* Header */}
-      <div className="p-6 sm:p-8 rounded-2xl border border-border bg-surface shadow-sm space-y-2">
+      <div className="p-6 sm:p-8 rounded-card border border-border bg-surface shadow-sm space-y-2">
         <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-surface-secondary border border-border text-accent-hover text-xs font-medium">
           <BarChart2 className="w-3.5 h-3.5" />
           <span>Real Database Analytics</span>
@@ -158,7 +159,7 @@ export default function AnalyticsPage() {
 
       {/* Top Level KPIs */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-        <div className="p-5 rounded-2xl border border-border bg-surface">
+        <div className="p-5 rounded-card border border-border bg-surface">
           <div className="text-xs text-body">Total Active Days</div>
           <div className="text-2xl font-black text-heading font-mono mt-1">
             {activeDays} <span className="text-xs font-normal text-body font-sans">days</span>
@@ -166,7 +167,7 @@ export default function AnalyticsPage() {
           <div className="text-[11px] text-status-success mt-1">Proven study routine</div>
         </div>
 
-        <div className="p-5 rounded-2xl border border-border bg-surface">
+        <div className="p-5 rounded-card border border-border bg-surface">
           <div className="text-xs text-body">Task Completion Rate</div>
           <div className="text-2xl font-black text-heading font-mono mt-1">
             {tasks.overallCompletionRate}%
@@ -176,7 +177,7 @@ export default function AnalyticsPage() {
           </div>
         </div>
 
-        <div className="p-5 rounded-2xl border border-border bg-surface">
+        <div className="p-5 rounded-card border border-border bg-surface">
           <div className="text-xs text-body">DSA Solved</div>
           <div className="text-2xl font-black text-heading font-mono mt-1">
             {dsaByDifficulty.Easy + dsaByDifficulty.Medium + dsaByDifficulty.Hard}
@@ -186,7 +187,7 @@ export default function AnalyticsPage() {
           </div>
         </div>
 
-        <div className="p-5 rounded-2xl border border-border bg-surface">
+        <div className="p-5 rounded-card border border-border bg-surface">
           <div className="text-xs text-body">Mastered Dev Topics</div>
           <div className="text-2xl font-black text-heading font-mono mt-1">
             {devCategories.reduce((acc, c) => acc + c.completed, 0)}
@@ -196,7 +197,7 @@ export default function AnalyticsPage() {
       </div>
 
       {/* 90-Day Activity Heatmap */}
-      <div className="p-6 rounded-2xl border border-border bg-surface shadow-sm space-y-4">
+      <div className="p-6 rounded-card border border-border bg-surface shadow-sm space-y-4">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <Calendar className="w-4 h-4 text-accent-hover" />
@@ -240,7 +241,7 @@ export default function AnalyticsPage() {
       {/* Grid: Study Hours per Week & Topic Breakdown */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
         {/* Weekly Study Hours */}
-        <div className="p-6 rounded-2xl border border-border bg-surface shadow-sm space-y-4">
+        <div className="p-6 rounded-card border border-border bg-surface shadow-sm space-y-4">
           <div className="flex items-center justify-between pb-3 border-b border-border">
             <div className="flex items-center gap-2">
               <Clock className="w-4 h-4 text-accent-hover" />
@@ -269,7 +270,7 @@ export default function AnalyticsPage() {
         </div>
 
         {/* Strongest & Weakest Topics Insight */}
-        <div className="p-6 rounded-2xl border border-border bg-surface shadow-sm space-y-4">
+        <div className="p-6 rounded-card border border-border bg-surface shadow-sm space-y-4">
           <div className="flex items-center gap-2 pb-3 border-b border-border">
             <Award className="w-4 h-4 text-status-warning" />
             <h3 className="text-sm font-bold text-heading">Pattern Strengths & Areas to Target</h3>
