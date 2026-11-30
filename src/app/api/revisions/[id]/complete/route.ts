@@ -30,13 +30,21 @@ export async function POST(req: NextRequest, { params }: RouteParams) {
 
     const rev = revRes.rows[0];
 
-    // Mark current revision complete
-    await query(
+    // Only the first completion counts. The is_completed = FALSE guard makes a
+    // repeated or concurrent request a no-op instead of a double count.
+    const completed = await query(
       `UPDATE revision_schedules
        SET is_completed = TRUE, completed_at = NOW(), notes = COALESCE($1, notes), updated_at = NOW()
-       WHERE id = $2`,
-      [body.notes || null, revId]
+       WHERE id = $2 AND user_id = $3 AND is_completed = FALSE`,
+      [body.notes || null, revId, user.id]
     );
+
+    if (!completed.rowCount) {
+      return NextResponse.json(
+        { error: "Revision already completed.", nextScheduledDate: null },
+        { status: 409 }
+      );
+    }
 
     // Track revision counters on the progress row (no-op when the user has none)
     await query(

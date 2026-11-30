@@ -167,7 +167,7 @@ export default function RevisionsPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ scheduleNext: true })
       });
-      if (res.ok) fetchRevisions();
+      if (res.ok || res.status === 409) fetchRevisions();
     } catch (err) {
       console.error(err);
     }
