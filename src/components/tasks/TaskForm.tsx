@@ -4,7 +4,9 @@ import React from "react";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Select } from "@/components/ui/Select";
-import { useTaskForm } from "@/hooks/useTaskForm";
+import { Textarea } from "@/components/ui/Textarea";
+import { useTaskForm, type EditableTask } from "@/hooks/useTaskForm";
+import { REPEAT_DAYS, REPEAT_DAY_LABELS } from "@/lib/recurrence";
 import { TASK_CATEGORIES, TASK_CATEGORY_LABELS } from "@/lib/task-categories";
 
 interface TaskFormProps {
@@ -18,6 +20,10 @@ interface TaskFormProps {
   onCancel: () => void;
   /** Show an editable due date and a numeric duration field (planner). Otherwise a duration slider. */
   detailed?: boolean;
+  /** Edit this task instead of creating a new one. */
+  task?: EditableTask;
+  /** Show a description field and weekday repeat toggles (calendar). */
+  extended?: boolean;
 }
 
 /** Add-task form body, rendered inside a Modal. */
@@ -28,9 +34,12 @@ export function TaskForm({
   submitLabel,
   onCreated,
   onCancel,
-  detailed = false
+  detailed = false,
+  task,
+  extended = false
 }: TaskFormProps) {
-  const form = useTaskForm({ initialDueDate: dueDate, onCreated });
+  const form = useTaskForm({ initialDueDate: dueDate, task, onCreated });
+  const lockDate = Boolean(task?.is_occurrence);
   const { values } = form;
 
   return (
@@ -79,6 +88,8 @@ export function TaskForm({
             label="Due Date"
             type="date"
             required
+            disabled={lockDate}
+            hint={lockDate ? "Edit the first occurrence to move the series." : undefined}
             value={values.dueDate}
             onChange={e => form.setDueDate(e.target.value)}
           />
@@ -109,6 +120,45 @@ export function TaskForm({
             className="w-full accent-accent"
           />
         </div>
+      )}
+
+      {extended && (
+        <>
+          <Textarea
+            id={`${idPrefix}-6`}
+            label="Description (optional)"
+            rows={2}
+            maxLength={2000}
+            value={values.description}
+            onChange={e => form.setDescription(e.target.value)}
+          />
+          <fieldset className="space-y-1.5">
+            <legend className="text-xs font-medium text-body">Repeat weekly on (optional)</legend>
+            <div className="flex flex-wrap gap-1.5">
+              {REPEAT_DAYS.map(day => (
+                <button
+                  key={day}
+                  type="button"
+                  aria-pressed={values.repeatDays.includes(day)}
+                  onClick={() => form.toggleRepeatDay(day)}
+                  className={`rounded-lg px-2.5 py-1 text-xs font-semibold transition ${
+                    values.repeatDays.includes(day)
+                      ? "bg-accent text-accent-text"
+                      : "border border-border bg-surface text-body hover:text-heading"
+                  }`}
+                >
+                  {REPEAT_DAY_LABELS[day]}
+                </button>
+              ))}
+            </div>
+          </fieldset>
+        </>
+      )}
+
+      {form.error && (
+        <p role="alert" className="text-xs text-status-danger">
+          {form.error}
+        </p>
       )}
 
       <div className="pt-2 flex items-center justify-end gap-2">

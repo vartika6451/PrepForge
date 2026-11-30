@@ -118,21 +118,27 @@ export async function PATCH(req: NextRequest, { params }: RouteParams) {
         );
       }
 
-      if (
-        body.dueDate !== undefined ||
-        body.title !== undefined ||
-        body.priority !== undefined ||
-        body.estimatedMinutes !== undefined
-      ) {
+      const sets: string[] = [];
+      const values: unknown[] = [];
+      const add = (column: string, value: unknown) => {
+        values.push(value);
+        sets.push(`${column} = $${values.length}`);
+      };
+      if (body.dueDate !== undefined) add("due_date", body.dueDate);
+      if (body.title !== undefined) add("title", body.title);
+      if (body.description !== undefined) add("description", body.description);
+      if (body.category !== undefined) add("category", body.category);
+      if (body.priority !== undefined) add("priority", body.priority);
+      if (body.estimatedMinutes !== undefined) add("estimated_minutes", body.estimatedMinutes);
+      if (body.repeatDays !== undefined) {
+        add("repeat_days", body.repeatDays && body.repeatDays.length > 0 ? body.repeatDays : null);
+      }
+      if (sets.length > 0) {
+        values.push(taskId, user.id);
         await client.query(
-          `UPDATE tasks
-           SET due_date = COALESCE($1, due_date),
-               title = COALESCE($2, title),
-               priority = COALESCE($3, priority),
-               estimated_minutes = COALESCE($4, estimated_minutes),
-               updated_at = NOW()
-           WHERE id = $5 AND user_id = $6`,
-          [body.dueDate ?? null, body.title ?? null, body.priority ?? null, body.estimatedMinutes ?? null, taskId, user.id]
+          `UPDATE tasks SET ${sets.join(", ")}, updated_at = NOW()
+           WHERE id = $${values.length - 1} AND user_id = $${values.length}`,
+          values
         );
       }
 
