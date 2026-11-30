@@ -20,6 +20,9 @@ import {
 import { Modal } from "@/components/ui/Modal";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { StateMessage } from "@/components/ui/StateMessage";
+import { Container } from "@/components/ui/Container";
+import { PageHeader } from "@/components/ui/PageHeader";
+import { Button } from "@/components/ui/Button";
 import { useAuth } from "@/context/AuthContext";
 
 interface CoreCSQuestion {
@@ -214,20 +217,22 @@ export default function CoreCSPage() {
   ];
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
-      {/* Header */}
-      <div className="p-6 sm:p-8 rounded-2xl border border-border bg-surface shadow-sm space-y-2">
-        <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-surface-secondary border border-border text-status-info text-xs font-medium">
-          <BrainCircuit className="w-3.5 h-3.5" />
-          <span>Computer Science Engineering Foundations</span>
-        </div>
-        <h1 className="text-2xl sm:text-3xl font-extrabold text-heading tracking-tight">
-          Core CS & SQL Playground
-        </h1>
-        <p className="text-xs sm:text-sm text-body max-w-2xl">
-          Master the theoretical underpinnings and query optimizations tested in technical rounds: OS, DBMS, Networks, OOP, System Design, and sandboxed SQL exercises.
-        </p>
-      </div>
+    <Container className="space-y-8 py-10 md:py-14">
+      <PageHeader
+        eyebrow="Computer science foundations"
+        title="Core CS & SQL Playground"
+        description="Theory and query practice tested in technical rounds: OS, DBMS, networks, OOP, system design and sandboxed SQL exercises."
+        actions={
+          <>
+            <Button href="/interview-questions" variant="secondary" size="sm">
+              Interview questions
+            </Button>
+            <Button href="/developer" variant="secondary" size="sm">
+              Developer hub
+            </Button>
+          </>
+        }
+      />
 
       {/* Subject Filter Pills */}
       <div className="flex items-center gap-2 overflow-x-auto pb-1">
@@ -240,9 +245,9 @@ export default function CoreCSPage() {
               type="button"
               aria-pressed={isActive}
               onClick={() => setActiveSubject(s.id)}
-              className={`px-3 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition flex items-center gap-1.5 ${
+              className={`flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-control px-3 py-2 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
                 isActive
-                  ? "bg-accent text-white shadow-md"
+                  ? "bg-accent text-accent-text shadow-sm"
                   : "bg-surface border border-border text-body hover:text-heading hover:bg-surface-secondary"
               }`}
             >
@@ -265,7 +270,7 @@ export default function CoreCSPage() {
             value={searchQuery}
             onChange={e => setSearchQuery(e.target.value)}
             placeholder="Search concepts, questions, or keywords..."
-            className="w-full pl-9 pr-4 py-2 rounded-xl border border-border bg-surface text-xs text-heading placeholder:text-body focus:outline-none focus:border-accent"
+            className="w-full rounded-control border border-border bg-surface py-2 pl-9 pr-4 text-xs text-heading placeholder:text-body/70 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent"
           />
           <Search aria-hidden="true" className="w-4 h-4 text-body absolute left-3 top-2.5" />
         </div>
@@ -625,6 +630,6 @@ export default function CoreCSPage() {
             </div>
         </Modal>
       )}
-    </div>
+    </Container>
   );
 }

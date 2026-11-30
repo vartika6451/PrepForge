@@ -17,6 +17,10 @@ import {
   getProjectsForTech,
 } from "@/lib/data";
 import { DifficultyBadge } from "@/components/ui/DifficultyBadge";
+import { Container } from "@/components/ui/Container";
+import { Card } from "@/components/ui/Card";
+import { Badge } from "@/components/ui/Badge";
+import { Button } from "@/components/ui/Button";
 
 interface PageProps {
   params: Promise<{ slug: string }>;
@@ -40,6 +44,11 @@ export async function generateMetadata(props: PageProps): Promise<Metadata> {
   return {
     title: `${tech.name} Learning Roadmap, Interview Questions & Resources`,
     description: tech.description,
+    openGraph: {
+      title: `${tech.name} Learning Roadmap | PrepForge`,
+      description: tech.description,
+      type: "article",
+    },
   };
 }
 
@@ -363,7 +372,7 @@ export default async function TechnologyDetailPage(props: PageProps) {
 
   return (
     <div className="min-h-screen bg-canvas text-heading">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 md:py-16 space-y-16">
+      <Container className="space-y-14 py-10 md:py-14">
         {/* Breadcrumb Navigation */}
         <nav
           className="flex items-center gap-2 text-xs font-mono text-body"
@@ -381,11 +390,9 @@ export default async function TechnologyDetailPage(props: PageProps) {
         </nav>
 
         {/* Header Banner */}
-        <div className="p-8 rounded-3xl border border-border bg-surface space-y-6 shadow-sm">
+        <Card padding="lg" className="space-y-6">
           <div className="flex flex-wrap items-center justify-between gap-4">
-            <span className="text-xs px-2.5 py-1 rounded-full font-mono font-medium border border-accent/30 bg-accent-muted/40 text-accent-hover">
-              {tech.category}
-            </span>
+            <Badge tone="accent">{tech.category}</Badge>
             <div className="flex items-center gap-3 text-xs text-body font-mono">
               <span>{freeResources.length} Free Guides</span>
               <span>•</span>
@@ -396,7 +403,7 @@ export default async function TechnologyDetailPage(props: PageProps) {
           </div>
 
           <div>
-            <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-heading tracking-tight">
+            <h1 className="text-title font-bold text-heading sm:text-display">
               {tech.name} Masterclass
             </h1>
             <p className="text-lg text-accent-hover font-medium mt-2">
@@ -411,36 +418,36 @@ export default async function TechnologyDetailPage(props: PageProps) {
           <div className="flex flex-wrap gap-2 pt-4 border-t border-border text-xs">
             <a
               href="#roadmap"
-              className="px-3 py-1.5 rounded-lg bg-surface-secondary text-heading hover:bg-nav border border-border transition"
+              className="rounded-full border border-border bg-surface-secondary px-3 py-1.5 text-heading transition-colors hover:bg-canvas focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
             >
               A. Roadmap
             </a>
             <a
               href="#free-resources"
-              className="px-3 py-1.5 rounded-lg bg-surface-secondary text-heading hover:bg-nav border border-border transition"
+              className="rounded-full border border-border bg-surface-secondary px-3 py-1.5 text-heading transition-colors hover:bg-canvas focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
             >
               B. Free Resources ({freeResources.length})
             </a>
             <a
               href="#paid-courses"
-              className="px-3 py-1.5 rounded-lg bg-surface-secondary text-heading hover:bg-nav border border-border transition"
+              className="rounded-full border border-border bg-surface-secondary px-3 py-1.5 text-heading transition-colors hover:bg-canvas focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
             >
               C. Paid Courses ({paidCourses.length})
             </a>
             <a
               href="#interview-questions"
-              className="px-3 py-1.5 rounded-lg bg-surface-secondary text-heading hover:bg-nav border border-border transition"
+              className="rounded-full border border-border bg-surface-secondary px-3 py-1.5 text-heading transition-colors hover:bg-canvas focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
             >
               D. Interview Questions ({interviewQuestions.length})
             </a>
             <a
               href="#projects"
-              className="px-3 py-1.5 rounded-lg bg-surface-secondary text-heading hover:bg-nav border border-border transition"
+              className="rounded-full border border-border bg-surface-secondary px-3 py-1.5 text-heading transition-colors hover:bg-canvas focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
             >
               E. Projects ({projects.length})
             </a>
           </div>
-        </div>
+        </Card>
 
         {/* SECTION A: LEARNING ROADMAP */}
         <section id="roadmap" className="space-y-6 scroll-mt-20">
@@ -734,16 +741,16 @@ export default async function TechnologyDetailPage(props: PageProps) {
         </section>
 
         {/* Back button */}
-        <div className="pt-8 border-t border-border flex justify-between items-center text-xs">
-          <Link
-            href="/developer"
-            className="inline-flex items-center gap-1.5 text-body hover:text-heading transition font-medium"
-          >
-            <ChevronRight className="w-4 h-4 rotate-180" />
-            <span>Back to Web Development Hub</span>
-          </Link>
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-6">
+          <Button href="/developer" variant="ghost" size="sm">
+            <ChevronRight aria-hidden="true" className="h-4 w-4 rotate-180" />
+            Back to Web Development Hub
+          </Button>
+          <Button href="/roadmaps" variant="secondary" size="sm">
+            Browse roadmaps
+          </Button>
         </div>
-      </div>
+      </Container>
     </div>
   );
 }
