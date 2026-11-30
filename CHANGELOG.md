@@ -2,6 +2,12 @@
 
 Plain-language list of what changed. Newest first.
 
+## UI enhancement round 1 (branch `prepforge-phase2`)
+
+- Palette: softer warm greys (canvas #E3E0DA, surface #F3F1EC, border #CFCAC2) with the rust accent kept. The mauve header is now a light bar with a bottom border. No pure white surfaces. All text pairs are at least 4.5:1, checked by `tests/unit/contrast.test.ts`, which reads colours from `globals.css`.
+- Typography: monospace is limited to code, console and keyboard hints. Labels, numbers, chips and dates use the sans font with tabular numbers.
+- Cards: smaller radius and a single light shadow in place of stacked large radii and heavy shadows.
+
 ## Stage 2: platform modules (branch `prepforge-phase2`)
 
 - Database: migration 0003 adds profile timezone, notification dedupe keys, a unique open revision per question, revision counters, `user_bookmarks`, `user_notes`, `user_roadmap_progress`, `user_project_progress` and `user_project_milestones`. Migration 0004 moves notes left on legacy bookmarks into `user_notes`. Run `npm run db:migrate`, then `npm run db:seed`.
