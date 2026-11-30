@@ -15,13 +15,19 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
+const SITE_URL = process.env.NEXT_PUBLIC_APP_URL || "https://prepforge.dev";
+const SITE_TITLE = "PrepForge: Build Skills. Crack Interviews.";
+const SITE_DESCRIPTION =
+  "Learn DSA patterns, follow developer roadmaps, practise interview questions and build portfolio projects with a personal preparation calendar.";
+
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
   title: {
-    default: "PrepForge — Personalized Developer Interview Preparation Platform",
+    default: SITE_TITLE,
     template: "%s | PrepForge"
   },
-  description:
-    "Master DSA patterns, full-stack development, core computer science, and technical interview questions with a personalized preparation plan and interactive calendar.",
+  description: SITE_DESCRIPTION,
+  applicationName: "PrepForge",
   keywords: [
     "DSA Patterns",
     "LeetCode preparation",
@@ -33,13 +39,20 @@ export const metadata: Metadata = {
     "Study Planner"
   ],
   authors: [{ name: "PrepForge" }],
+  icons: { icon: "/favicon.ico" },
+  robots: { index: true, follow: true },
   openGraph: {
     type: "website",
     locale: "en_US",
-    url: "https://prepforge.dev",
+    url: "/",
     siteName: "PrepForge",
-    title: "PrepForge — Personalized Developer Interview Preparation Platform",
-    description: "Forge your skills. Crack your dream role."
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION
+  },
+  twitter: {
+    card: "summary",
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION
   }
 };
 
@@ -53,7 +66,7 @@ export default function RootLayout({
       lang="en"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col bg-[#AAA7A3] text-[#272624] selection:bg-[#A34823]/30 selection:text-[#272624]">
+      <body className="min-h-full flex flex-col bg-canvas text-heading selection:bg-accent/30 selection:text-heading">
         <AuthProvider>
           <Header />
           <main className="flex-1">{children}</main>

@@ -55,9 +55,9 @@ export function ExplainWorkspace({
   return (
     <div className="space-y-2.5">
       {/* Workspace Header Toolbar */}
-      <div className="flex items-center justify-between text-xs font-mono text-[#383431]">
-        <div className="flex items-center gap-2 text-[#272624] font-semibold">
-          <MessageSquareText className="w-3.5 h-3.5 text-[#A34823]" />
+      <div className="flex items-center justify-between text-xs tabular-nums text-body">
+        <div className="flex items-center gap-2 text-heading font-semibold">
+          <MessageSquareText className="w-3.5 h-3.5 text-accent-hover" />
           <span>Technical Explanation</span>
         </div>
 
@@ -66,16 +66,16 @@ export function ExplainWorkspace({
           <span className="flex items-center gap-1.5 text-[11px]">
             <span
               className={`w-1.5 h-1.5 rounded-full transition-colors ${
-                isSaved ? "bg-[#A34823]" : "bg-[#99958E] animate-pulse"
+                isSaved ? "bg-accent" : "bg-border animate-pulse"
               }`}
             />
-            <span className="text-[#383431]">{isSaved ? "Saved" : "Saving..."}</span>
+            <span className="text-body">{isSaved ? "Saved" : "Saving..."}</span>
           </span>
         </div>
       </div>
 
       {/* Editor Surface */}
-      <div className="rounded-xl border border-[#99958E] bg-[#2D2C2A] overflow-hidden focus-within:border-[#A34823] transition-colors shadow-xs">
+      <div className="rounded-xl border border-border bg-code overflow-hidden focus-within:border-accent transition-colors shadow-xs">
         <textarea
           value={text}
           onChange={handleChange}
@@ -83,11 +83,11 @@ export function ExplainWorkspace({
           placeholder="State the core concept, describe runtime mechanics, step through execution order, and highlight important trade-offs or edge cases..."
           rows={11}
           aria-label="Your technical explanation"
-          className="w-full p-5 bg-transparent text-[#EDEAE4] placeholder:text-[#99958E] leading-relaxed font-sans text-[15px] focus:outline-none resize-y min-h-[260px]"
+          className="w-full p-5 bg-transparent text-code-text placeholder:text-border leading-relaxed font-sans text-[15px] focus:outline-none resize-y min-h-[260px]"
         />
       </div>
 
-      <div className="flex items-center justify-between text-[11px] font-mono text-[#383431]">
+      <div className="flex items-center justify-between text-[11px] tabular-nums text-body">
         <span>Press Tab to indent 2 spaces.</span>
         <span>Autosaves to local storage</span>
       </div>

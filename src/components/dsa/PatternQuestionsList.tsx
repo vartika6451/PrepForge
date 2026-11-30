@@ -166,7 +166,7 @@ export function PatternQuestionsList({ questions }: PatternQuestionsListProps) {
       {/* Per-pattern progress (signed-in users only, from real data) */}
       {user && (
         <div className="p-4 rounded-xl border border-border bg-surface text-xs space-y-2">
-          <div className="flex items-center justify-between font-mono text-body">
+          <div className="flex items-center justify-between tabular-nums text-body">
             <span>Pattern progress</span>
             <span>
               <strong className="text-heading">{solvedCount}</strong> of {questions.length} completed
@@ -208,7 +208,7 @@ export function PatternQuestionsList({ questions }: PatternQuestionsListProps) {
 
         {/* Status Filter */}
         <div className="flex items-center gap-1.5">
-          <span className="text-body font-mono">Status:</span>
+          <span className="text-body tabular-nums">Status:</span>
           {[
             { id: "all", label: "All" },
             { id: "solved", label: "Solved" },
@@ -233,7 +233,7 @@ export function PatternQuestionsList({ questions }: PatternQuestionsListProps) {
 
         {/* Difficulty Filter */}
         <div className="flex items-center gap-1.5">
-          <span className="text-body font-mono font-medium">Difficulty:</span>
+          <span className="text-body tabular-nums font-medium">Difficulty:</span>
           {difficulties.map((d) => (
             <button
               key={d}
@@ -254,7 +254,7 @@ export function PatternQuestionsList({ questions }: PatternQuestionsListProps) {
         {/* Platform Filter (hidden when every problem is on one platform) */}
         {platforms.length > 2 && (
         <div className="flex items-center gap-1.5">
-          <span className="text-body font-mono font-medium">Platform:</span>
+          <span className="text-body tabular-nums font-medium">Platform:</span>
           {platforms.map((p) => (
             <button
               key={p}
@@ -312,18 +312,18 @@ export function PatternQuestionsList({ questions }: PatternQuestionsListProps) {
 
                   <div className="space-y-1.5 min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="px-2 py-0.5 rounded text-[10px] font-mono text-body bg-surface border border-border">
+                      <span className="px-2 py-0.5 rounded text-[10px] tabular-nums text-body bg-surface border border-border">
                         Step {questions.indexOf(question) + 1}
                       </span>
                       <DifficultyBadge difficulty={question.difficulty} />
                       <PlatformBadge platform={question.platform} />
                       {revisionLabel(userP) && (
-                        <span className="px-1.5 py-0.5 rounded text-[10px] font-mono text-status-info bg-surface border border-border">
+                        <span className="px-1.5 py-0.5 rounded text-[10px] tabular-nums text-status-info bg-surface border border-border">
                           {revisionLabel(userP)}
                         </span>
                       )}
                       {isSolved && (
-                        <span className="px-1.5 py-0.2 rounded text-[10px] font-mono text-status-success bg-surface-secondary border border-border">
+                        <span className="px-1.5 py-0.2 rounded text-[10px] tabular-nums text-status-success bg-surface-secondary border border-border">
                           Solved
                         </span>
                       )}
@@ -334,7 +334,7 @@ export function PatternQuestionsList({ questions }: PatternQuestionsListProps) {
                     </h4>
 
                     <p className="text-xs text-body leading-relaxed">
-                      <strong className="text-body font-mono">Strategy Note: </strong>
+                      <strong className="text-body tabular-nums">Strategy Note: </strong>
                       {question.editorialNote}
                     </p>
                   </div>

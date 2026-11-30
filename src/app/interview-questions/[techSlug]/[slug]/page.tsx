@@ -16,8 +16,13 @@ import {
   getInterviewQuestionBySlug,
   getTechnologyBySlug
 } from "@/lib/data";
+import { getInterviewCategoryName } from "@/data/interview-categories";
 import { DifficultyBadge } from "@/components/ui/DifficultyBadge";
 import { CodeBlock } from "@/components/ui/CodeBlock";
+import { Container } from "@/components/ui/Container";
+import { Card } from "@/components/ui/Card";
+import { Badge } from "@/components/ui/Badge";
+import { Button } from "@/components/ui/Button";
 
 interface PageProps {
   params: Promise<{ techSlug: string; slug: string }>;
@@ -42,8 +47,13 @@ export async function generateMetadata(props: PageProps): Promise<Metadata> {
   }
 
   return {
-    title: `${question.title} — Technical Interview Guide`,
+    title: `${question.title}: Technical Interview Guide`,
     description: question.explanation.slice(0, 160),
+    openGraph: {
+      title: `${question.title} | PrepForge`,
+      description: question.explanation.slice(0, 160),
+      type: "article",
+    },
   };
 }
 
@@ -66,62 +76,59 @@ export default async function InterviewQuestionDetailPage(props: PageProps) {
   ).slice(0, 2);
 
   return (
-    <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10 md:py-16 space-y-12">
+    <Container className="space-y-10 py-10 md:py-14">
       {/* Breadcrumb Navigation */}
-      <nav className="flex items-center gap-2 text-xs font-mono text-[#383431]" aria-label="Breadcrumb">
-        <Link href="/" className="hover:text-[#272624] transition">
+      <nav className="flex items-center gap-2 text-xs tabular-nums text-body" aria-label="Breadcrumb">
+        <Link href="/" className="hover:text-heading transition">
           Home
         </Link>
-        <ChevronRight className="w-3.5 h-3.5 text-[#99958E]" />
-        <Link href="/interview-questions" className="hover:text-[#272624] transition">
+        <ChevronRight className="w-3.5 h-3.5 text-border" />
+        <Link href="/interview-questions" className="hover:text-heading transition">
           Interview Questions
         </Link>
-        <ChevronRight className="w-3.5 h-3.5 text-[#99958E]" />
+        <ChevronRight className="w-3.5 h-3.5 text-border" />
         {tech && (
           <>
-            <Link href={`/developer/${tech.slug}`} className="hover:text-[#272624] transition">
+            <Link href={`/developer/${tech.slug}`} className="hover:text-heading transition">
               {tech.name}
             </Link>
-            <ChevronRight className="w-3.5 h-3.5 text-[#99958E]" />
+            <ChevronRight className="w-3.5 h-3.5 text-border" />
           </>
         )}
-        <span className="text-[#A34823] font-semibold truncate max-w-xs">{question.topic}</span>
+        <span className="text-accent-hover font-semibold truncate max-w-xs">{question.topic}</span>
       </nav>
 
       {/* Question Header Card */}
-      <div className="p-8 rounded-3xl border border-[#99958E] bg-[#CFCCC6] space-y-4 shadow-xs">
+      <Card padding="lg" className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-2">
-            <span className="px-2.5 py-0.5 rounded-full text-xs font-mono font-medium text-[#272624] bg-[#BBB7B0] border border-[#99958E]">
-              {tech?.name || question.technologySlug}
-            </span>
-            <span className="text-[#99958E]">•</span>
-            <span className="text-xs font-mono text-[#383431] font-semibold">{question.topic}</span>
+            <Badge tone="accent">{tech?.name || getInterviewCategoryName(question.technologySlug)}</Badge>
+            <Badge>{question.topic}</Badge>
           </div>
           <DifficultyBadge difficulty={question.difficulty} />
         </div>
 
-        <h1 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-[#272624] tracking-tight leading-snug">
+        <h1 className="text-title font-bold leading-snug text-heading sm:text-display">
           {question.title}
         </h1>
-      </div>
+      </Card>
 
       {/* Conceptual Breakdown */}
       <section className="space-y-4">
-        <div className="flex items-center gap-2 text-sm font-bold text-[#272624]">
-          <Lightbulb className="w-4 h-4 text-[#A34823]" />
+        <div className="flex items-center gap-2 text-sm font-bold text-heading">
+          <Lightbulb className="w-4 h-4 text-accent-hover" />
           <span>Conceptual Explanation &amp; Rationale</span>
         </div>
-        <div className="p-6 rounded-2xl border border-[#99958E] bg-[#CFCCC6] text-[#383431] text-sm leading-relaxed whitespace-pre-line shadow-xs">
+        <Card className="text-sm leading-relaxed whitespace-pre-line text-body">
           {question.explanation}
-        </div>
+        </Card>
       </section>
 
       {/* Code Walkthrough (if present) */}
       {question.codeExample && (
         <section className="space-y-4">
-          <div className="flex items-center gap-2 text-sm font-bold text-[#272624]">
-            <Code2 className="w-4 h-4 text-[#A34823]" />
+          <div className="flex items-center gap-2 text-sm font-bold text-heading">
+            <Code2 className="w-4 h-4 text-accent-hover" />
             <span>Code Example &amp; Implementation Walkthrough</span>
           </div>
           <CodeBlock
@@ -135,11 +142,11 @@ export default async function InterviewQuestionDetailPage(props: PageProps) {
       {/* Output Prediction / Execution Trace (if present) */}
       {question.outputPrediction && (
         <section className="space-y-4">
-          <div className="flex items-center gap-2 text-sm font-bold text-[#272624]">
-            <Terminal className="w-4 h-4 text-[#A34823]" />
+          <div className="flex items-center gap-2 text-sm font-bold text-heading">
+            <Terminal className="w-4 h-4 text-accent-hover" />
             <span>Execution Flow &amp; Output Prediction</span>
           </div>
-          <div className="p-5 rounded-2xl border border-[#99958E] bg-[#2D2C2A] font-mono text-xs text-[#EDEAE4] leading-relaxed overflow-x-auto whitespace-pre-wrap shadow-xs">
+          <div className="p-5 rounded-card border border-border bg-code font-mono text-xs text-code-text leading-relaxed overflow-x-auto whitespace-pre-wrap shadow-card">
             {question.outputPrediction}
           </div>
         </section>
@@ -147,44 +154,46 @@ export default async function InterviewQuestionDetailPage(props: PageProps) {
 
       {/* Key Takeaways Checklist */}
       <section className="space-y-4">
-        <div className="flex items-center gap-2 text-sm font-bold text-[#272624]">
-          <CheckCircle2 className="w-4 h-4 text-[#A34823]" />
+        <div className="flex items-center gap-2 text-sm font-bold text-heading">
+          <CheckCircle2 className="w-4 h-4 text-accent-hover" />
           <span>Key Interview Takeaways</span>
         </div>
-        <div className="p-6 rounded-2xl border border-[#99958E] bg-[#CFCCC6] space-y-3 shadow-xs">
+        <Card className="space-y-3">
           {question.keyTakeaways.map((point, idx) => (
-            <div key={idx} className="flex items-start gap-3 text-xs sm:text-sm text-[#383431]">
-              <span className="w-5 h-5 rounded-full bg-[#BBB7B0] border border-[#99958E] text-[#272624] flex items-center justify-center shrink-0 mt-0.5 text-xs font-mono font-bold">
+            <div key={idx} className="flex items-start gap-3 text-xs sm:text-sm text-body">
+              <span className="w-5 h-5 rounded-full bg-surface-secondary border border-border text-heading flex items-center justify-center shrink-0 mt-0.5 text-xs tabular-nums font-bold">
                 {idx + 1}
               </span>
               <p className="leading-relaxed">{point}</p>
             </div>
           ))}
-        </div>
+        </Card>
       </section>
 
       {/* Related Questions */}
       {relatedQuestions.length > 0 && (
-        <section className="space-y-4 pt-4 border-t border-[#99958E]/60">
-          <h3 className="text-base font-bold text-[#272624]">Related Technical Questions</h3>
+        <section className="space-y-4 pt-4 border-t border-border/60">
+          <h2 className="text-base font-bold text-heading">Related Technical Questions</h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {relatedQuestions.map((rel) => (
               <Link
                 key={rel.id}
                 href={`/interview-questions/${rel.technologySlug}/${rel.slug}`}
-                className="group p-5 rounded-2xl border border-[#99958E] bg-[#CFCCC6] hover:bg-[#BBB7B0] transition flex flex-col justify-between space-y-2 shadow-xs"
+                className="group block rounded-card focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
               >
+                <Card interactive className="flex h-full flex-col justify-between space-y-2">
                 <div className="flex items-center justify-between">
-                  <span className="text-[11px] font-mono text-[#A34823] font-semibold uppercase">{rel.topic}</span>
+                  <span className="text-[11px] tabular-nums text-accent-hover font-semibold uppercase">{rel.topic}</span>
                   <DifficultyBadge difficulty={rel.difficulty} />
                 </div>
-                <h4 className="text-sm font-bold text-[#272624] group-hover:text-[#A34823] transition">
+                <h3 className="text-sm font-bold text-heading group-hover:text-accent-hover transition">
                   {rel.title}
-                </h4>
-                <div className="flex items-center gap-1 text-xs text-[#A34823] font-semibold pt-1">
+                </h3>
+                <div className="flex items-center gap-1 text-xs text-accent-hover font-semibold pt-1">
                   <span>Read Guide</span>
                   <ArrowRight className="w-3.5 h-3.5" />
                 </div>
+                </Card>
               </Link>
             ))}
           </div>
@@ -192,15 +201,15 @@ export default async function InterviewQuestionDetailPage(props: PageProps) {
       )}
 
       {/* Footer Navigation */}
-      <div className="pt-8 border-t border-[#99958E]/60 flex justify-between items-center text-xs">
-        <Link
-          href="/interview-questions"
-          className="inline-flex items-center gap-1.5 text-[#383431] hover:text-[#A34823] transition font-medium"
-        >
-          <ArrowLeft className="w-4 h-4" />
-          <span>Back to All Questions</span>
-        </Link>
+      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border/60 pt-6">
+        <Button href="/interview-questions" variant="ghost" size="sm">
+          <ArrowLeft aria-hidden="true" className="h-4 w-4" />
+          Back to all questions
+        </Button>
+        <Button href="/dsa-patterns" variant="secondary" size="sm">
+          Practice DSA patterns
+        </Button>
       </div>
-    </div>
+    </Container>
   );
 }

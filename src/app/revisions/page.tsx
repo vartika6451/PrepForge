@@ -10,6 +10,9 @@ import {
   Check
 } from "lucide-react";
 import { Skeleton } from "@/components/ui/Skeleton";
+import { Button } from "@/components/ui/Button";
+import { Container } from "@/components/ui/Container";
+import { PageHeader } from "@/components/ui/PageHeader";
 import { StateMessage } from "@/components/ui/StateMessage";
 import { useAuth } from "@/context/AuthContext";
 import { toLocalDateString } from "@/lib/dates";
@@ -164,7 +167,7 @@ export default function RevisionsPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ scheduleNext: true })
       });
-      if (res.ok) fetchRevisions();
+      if (res.ok || res.status === 409) fetchRevisions();
     } catch (err) {
       console.error(err);
     }
@@ -182,20 +185,23 @@ export default function RevisionsPage() {
   const todayStr = toLocalDateString();
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+    <Container className="py-8 md:py-10 space-y-8">
       {/* Header */}
-      <div className="p-6 sm:p-8 rounded-2xl border border-border bg-surface shadow-sm space-y-2">
-        <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-surface-secondary border border-border text-accent-hover text-xs font-medium">
-          <RotateCcw className="w-3.5 h-3.5" />
-          <span>Spaced Repetition & Bookmarks</span>
-        </div>
-        <h1 className="text-2xl sm:text-3xl font-extrabold text-heading tracking-tight">
-          Revision Queue & Saved Bank
-        </h1>
-        <p className="text-xs sm:text-sm text-body max-w-2xl">
-          Cement your problem-solving memory with automated spaced repetition reminders (+3, +7, +14 days) and review bookmarked questions.
-        </p>
-      </div>
+      <PageHeader
+        eyebrow="Spaced repetition & bookmarks"
+        title="Revision Queue & Saved Bank"
+        description="Cement your problem-solving memory with automated spaced repetition reminders (+3, +7, +14 days) and review bookmarked questions."
+        actions={
+          <>
+            <Button href="/planner" variant="secondary" size="sm">
+              Planner
+            </Button>
+            <Button href="/analytics" variant="secondary" size="sm">
+              Analytics
+            </Button>
+          </>
+        }
+      />
 
       {/* Tabs Switcher: Revisions vs Bookmarks */}
       <div className="flex items-center justify-between border-b border-border pb-3 flex-wrap gap-4">
@@ -206,7 +212,7 @@ export default function RevisionsPage() {
             onClick={() => setActiveTab("revisions")}
             className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center gap-2 ${
               activeTab === "revisions"
-                ? "bg-accent text-white shadow-md"
+                ? "bg-accent text-accent-text shadow-card"
                 : "bg-surface text-body hover:text-heading"
             }`}
           >
@@ -220,7 +226,7 @@ export default function RevisionsPage() {
             onClick={() => setActiveTab("bookmarks")}
             className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center gap-2 ${
               activeTab === "bookmarks"
-                ? "bg-accent text-white shadow-md"
+                ? "bg-accent text-accent-text shadow-card"
                 : "bg-surface text-body hover:text-heading"
             }`}
           >
@@ -289,13 +295,13 @@ export default function RevisionsPage() {
           title="Unable to display this list"
           description={loadError}
           action={
-            <button
+            <Button
               type="button"
               onClick={() => void (activeTab === "revisions" ? fetchRevisions() : fetchBookmarks())}
-              className="px-4 py-2 rounded-xl bg-accent hover:bg-accent-hover text-white text-xs font-semibold"
+              size="sm"
             >
               Retry
-            </button>
+            </Button>
           }
         />
       ) : activeTab === "revisions" ? (
@@ -324,11 +330,11 @@ export default function RevisionsPage() {
                       <span className="text-xs sm:text-sm font-bold text-heading">
                         {rev.question_title}
                       </span>
-                      <span className="text-[10px] font-mono px-1.5 py-0.2 rounded bg-surface-secondary text-accent-hover border border-border uppercase">
+                      <span className="text-[10px] tabular-nums px-1.5 py-0.2 rounded bg-surface-secondary text-accent-hover border border-border uppercase">
                         {rev.question_type}
                       </span>
                       <span
-                        className={`text-[10px] font-mono px-1.5 py-0.2 rounded ${
+                        className={`text-[10px] tabular-nums px-1.5 py-0.2 rounded ${
                           rev.question_difficulty === "Easy"
                             ? "bg-surface-secondary text-status-success"
                             : rev.question_difficulty === "Medium"
@@ -340,7 +346,7 @@ export default function RevisionsPage() {
                       </span>
                     </div>
 
-                    <div className="flex items-center gap-3 mt-1.5 text-xs text-body font-mono">
+                    <div className="flex items-center gap-3 mt-1.5 text-xs text-body tabular-nums">
                       <span className={isOverdue ? "text-status-danger font-bold" : ""}>
                         Due: {rev.scheduled_date}
                       </span>
@@ -372,7 +378,7 @@ export default function RevisionsPage() {
                       <button
                         type="button"
                         onClick={() => handleCompleteRevision(rev.id)}
-                        className="px-3 py-1.5 rounded-lg bg-status-success hover:bg-status-success text-white text-xs font-semibold flex items-center gap-1 shadow-sm"
+                        className="px-3 py-1.5 rounded-lg bg-status-success  text-accent-text text-xs font-semibold flex items-center gap-1 shadow-sm"
                       >
                         <Check className="w-3.5 h-3.5" />
                         <span>Reviewed</span>
@@ -401,7 +407,7 @@ export default function RevisionsPage() {
               >
                 <div>
                   <div className="flex items-center justify-between mb-2">
-                    <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-surface-secondary text-accent-hover uppercase">
+                    <span className="text-[10px] tabular-nums px-2 py-0.5 rounded bg-surface-secondary text-accent-hover uppercase">
                       {b.type} • {b.category}
                     </span>
                     <button
@@ -417,7 +423,7 @@ export default function RevisionsPage() {
                 </div>
 
                 <div className="pt-2 border-t border-border flex items-center justify-between text-xs">
-                  <span className="font-mono text-body capitalize">Status: {b.user_status}</span>
+                  <span className="tabular-nums text-body capitalize">Status: {b.user_status}</span>
                   {b.external_url ? (
                     <a
                       href={b.external_url}
@@ -439,6 +445,6 @@ export default function RevisionsPage() {
           )}
         </div>
       )}
-    </div>
+    </Container>
   );
 }

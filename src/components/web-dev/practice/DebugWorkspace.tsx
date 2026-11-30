@@ -57,17 +57,17 @@ export function DebugWorkspace({
   return (
     <div className="space-y-4">
       {/* Workspace Header Toolbar */}
-      <div className="flex items-center justify-between text-xs font-mono text-[#383431]">
-        <span className="font-semibold text-[#272624]">
+      <div className="flex items-center justify-between text-xs tabular-nums text-body">
+        <span className="font-semibold text-heading">
           Diagnostic Workspace
         </span>
         <span className="flex items-center gap-1.5 text-[11px]">
           <span
             className={`w-1.5 h-1.5 rounded-full transition-colors ${
-              isSaved ? "bg-[#A34823]" : "bg-[#99958E] animate-pulse"
+              isSaved ? "bg-accent" : "bg-border animate-pulse"
             }`}
           />
-          <span className="text-[#383431]">{isSaved ? "Saved" : "Saving..."}</span>
+          <span className="text-body">{isSaved ? "Saved" : "Saving..."}</span>
         </span>
       </div>
 
@@ -75,12 +75,12 @@ export function DebugWorkspace({
       <div className="space-y-1.5">
         <label
           htmlFor="debug-root-cause"
-          className="flex items-center gap-1.5 text-xs font-semibold text-[#272624]"
+          className="flex items-center gap-1.5 text-xs font-semibold text-heading"
         >
-          <Bug className="w-3.5 h-3.5 text-[#A34823]" />
+          <Bug className="w-3.5 h-3.5 text-accent-hover" />
           <span>1. Root Cause Diagnosis</span>
         </label>
-        <div className="rounded-xl border border-[#99958E] bg-[#2D2C2A] overflow-hidden focus-within:border-[#A34823] transition-colors shadow-xs">
+        <div className="rounded-xl border border-border bg-code overflow-hidden focus-within:border-accent transition-colors shadow-xs">
           <textarea
             id="debug-root-cause"
             value={rootCause}
@@ -91,7 +91,7 @@ export function DebugWorkspace({
             onKeyDown={(e) => handleTabIndent(e, rootCause, setRootCause, true)}
             placeholder="Explain the underlying cause of the bug. Why does this failure occur under specific runtime or state conditions? What invariant was broken?"
             rows={4}
-            className="w-full p-4 bg-transparent text-[#EDEAE4] placeholder:text-[#99958E] leading-relaxed font-sans text-sm focus:outline-none resize-y min-h-[100px]"
+            className="w-full p-4 bg-transparent text-code-text placeholder:text-border leading-relaxed font-sans text-sm focus:outline-none resize-y min-h-[100px]"
           />
         </div>
       </div>
@@ -100,12 +100,12 @@ export function DebugWorkspace({
       <div className="space-y-1.5">
         <label
           htmlFor="debug-proposed-fix"
-          className="flex items-center gap-1.5 text-xs font-semibold text-[#272624]"
+          className="flex items-center gap-1.5 text-xs font-semibold text-heading"
         >
-          <Wrench className="w-3.5 h-3.5 text-[#A34823]" />
+          <Wrench className="w-3.5 h-3.5 text-accent-hover" />
           <span>2. Corrective Fix &amp; Verification</span>
         </label>
-        <div className="rounded-xl border border-[#99958E] bg-[#2D2C2A] overflow-hidden focus-within:border-[#A34823] transition-colors shadow-xs">
+        <div className="rounded-xl border border-border bg-code overflow-hidden focus-within:border-accent transition-colors shadow-xs">
           <textarea
             id="debug-proposed-fix"
             value={fix}
@@ -116,12 +116,12 @@ export function DebugWorkspace({
             onKeyDown={(e) => handleTabIndent(e, fix, setFix, false)}
             placeholder="Provide the corrected code, and outline the verification steps (unit test case, edge cases, reproduction checks)..."
             rows={6}
-            className="w-full p-4 bg-transparent text-[#EDEAE4] placeholder:text-[#99958E] leading-relaxed font-mono text-xs sm:text-sm focus:outline-none resize-y min-h-[140px]"
+            className="w-full p-4 bg-transparent text-code-text placeholder:text-border leading-relaxed font-mono text-xs sm:text-sm focus:outline-none resize-y min-h-[140px]"
           />
         </div>
       </div>
 
-      <div className="flex items-center justify-between text-[11px] font-mono text-[#383431]">
+      <div className="flex items-center justify-between text-[11px] tabular-nums text-body">
         <span>Press Tab to indent 2 spaces.</span>
         <span>Autosaves to local storage</span>
       </div>

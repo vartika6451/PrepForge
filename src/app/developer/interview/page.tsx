@@ -1,5 +1,6 @@
 import React from "react";
 import type { Metadata } from "next";
+import { getAllWebDevQuestions } from "@/lib/data/web-dev";
 import { InterviewRoundView } from "@/components/web-dev/interview/InterviewRoundView";
 
 export const metadata: Metadata = {
@@ -10,9 +11,9 @@ export const metadata: Metadata = {
 
 export default function InterviewPage() {
   return (
-    <div className="min-h-screen bg-[#AAA7A3] text-[#272624]">
-      <React.Suspense fallback={<div className="min-h-screen bg-[#AAA7A3]" />}>
-        <InterviewRoundView />
+    <div className="min-h-screen bg-canvas text-heading">
+      <React.Suspense fallback={<div className="min-h-screen bg-canvas" />}>
+        <InterviewRoundView questions={getAllWebDevQuestions()} />
       </React.Suspense>
     </div>
   );

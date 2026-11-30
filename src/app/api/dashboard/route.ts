@@ -1,6 +1,20 @@
 import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
 import { query } from "@/lib/db";
+import { DSA_QUESTIONS } from "@/data/questions";
+import {
+  computeStreaks,
+  getCountdownDays,
+  getLastDates,
+  getWeekdayLabel
+} from "@/lib/stats";
+import {
+  loadInterviewOverview,
+  loadProjectOverview,
+  loadRecentResources,
+  loadRoadmapOverview
+} from "@/lib/dashboard-data";
+import { getUserToday } from "@/lib/user-time";
 
 export const dynamic = "force-dynamic";
 
@@ -12,11 +26,11 @@ export async function GET() {
     }
 
     const userId = user.id;
-    const todayStr = new Date().toISOString().split("T")[0];
+    const todayStr = await getUserToday(userId);
 
     // 1. Fetch user profile
     const profileRes = await query(
-      `SELECT full_name, target_role, target_companies, target_date,
+      `SELECT full_name, target_role, target_companies, target_date::text AS target_date,
               daily_study_hours, focus_areas, preferred_language, onboarding_completed
        FROM profiles WHERE user_id = $1`,
       [userId]
@@ -79,10 +93,7 @@ export async function GET() {
     };
 
     // Total available DSA questions
-    const totalDsaRes = await query(
-      `SELECT COUNT(*)::int as count FROM questions WHERE type = 'dsa'`
-    );
-    const totalDsaCount = totalDsaRes.rows[0]?.count || 69;
+    const totalDsaCount = DSA_QUESTIONS.length;
 
     // 5. Development questions completed
     const devStatRes = await query(
@@ -113,117 +124,74 @@ export async function GET() {
     );
     const totalStudyMinutes = studyTimeRes.rows[0]?.total_minutes || 0;
 
-    // 8. Streak calculation from daily_activity & task_completions
-    const activityDatesRes = await query(
-      `SELECT DISTINCT activity_date::text as act_date
-       FROM (
-         SELECT activity_date FROM daily_activity WHERE user_id = $1 AND (tasks_completed > 0 OR study_minutes > 0 OR dsa_solved > 0)
-         UNION
-         SELECT completion_date as activity_date FROM task_completions WHERE user_id = $1
-       ) acts
-       ORDER BY act_date DESC`,
+    // 8. Streak and weekly activity from daily_activity and task_completions
+    const activityRes = await query<{
+      act_date: string;
+      tasks: number;
+      minutes: number;
+      dsa: number;
+    }>(
+      `SELECT d.activity_date::text AS act_date,
+              d.tasks_completed AS tasks, d.study_minutes AS minutes, d.dsa_solved AS dsa
+       FROM daily_activity d
+       WHERE d.user_id = $1
+         AND (d.tasks_completed > 0 OR d.study_minutes > 0 OR d.dsa_solved > 0)`,
       [userId]
     );
+    const completionDatesRes = await query<{ act_date: string }>(
+      `SELECT DISTINCT completion_date::text AS act_date FROM task_completions WHERE user_id = $1`,
+      [userId]
+    );
+    const activeDates = new Set([
+      ...activityRes.rows.map(r => r.act_date),
+      ...completionDatesRes.rows.map(r => r.act_date)
+    ]);
+    const { current: currentStreak, longest: longestStreak } = computeStreaks(activeDates, todayStr);
 
-    const activeDates = new Set(activityDatesRes.rows.map(r => r.act_date));
-    let currentStreak = 0;
-    let longestStreak = 0;
-    let tempStreak = 0;
+    const activityByDate = new Map(activityRes.rows.map(r => [r.act_date, r]));
+    const weeklyChartData = getLastDates(todayStr, 7).map(date => {
+      const row = activityByDate.get(date);
+      return {
+        date,
+        day: getWeekdayLabel(date),
+        active: activeDates.has(date),
+        tasks: row?.tasks ?? 0,
+        studyMinutes: row?.minutes ?? 0,
+        dsa: row?.dsa ?? 0
+      };
+    });
+    const studyMinutesToday = activityByDate.get(todayStr)?.minutes ?? 0;
 
-    // Check from today or yesterday
-    const checkDate = new Date();
-    const todayActive = activeDates.has(todayStr);
-
-    if (todayActive) {
-      currentStreak++;
-      checkDate.setDate(checkDate.getDate() - 1);
-    } else {
-      // Check if active yesterday to keep streak alive
-      const yesterday = new Date();
-      yesterday.setDate(yesterday.getDate() - 1);
-      const yStr = yesterday.toISOString().split("T")[0];
-      if (activeDates.has(yStr)) {
-        checkDate.setDate(checkDate.getDate() - 1);
-      } else {
-        checkDate.setDate(checkDate.getDate() - 100); // Broken streak
-      }
-    }
-
-    while (currentStreak > 0) {
-      const dStr = checkDate.toISOString().split("T")[0];
-      if (activeDates.has(dStr)) {
-        currentStreak++;
-        checkDate.setDate(checkDate.getDate() - 1);
-      } else {
-        break;
-      }
-    }
-
-    // Longest streak calculation
-    const sortedDates = Array.from(activeDates).sort();
-    if (sortedDates.length > 0) {
-      tempStreak = 1;
-      longestStreak = 1;
-      for (let i = 1; i < sortedDates.length; i++) {
-        const prev = new Date(sortedDates[i - 1]);
-        const curr = new Date(sortedDates[i]);
-        const diffDays = Math.round((curr.getTime() - prev.getTime()) / (1000 * 3600 * 24));
-        if (diffDays === 1) {
-          tempStreak++;
-          if (tempStreak > longestStreak) longestStreak = tempStreak;
-        } else if (diffDays > 1) {
-          tempStreak = 1;
-        }
-      }
-    }
-    if (currentStreak > longestStreak) longestStreak = currentStreak;
-
-    // 9. Weekly activity chart (Last 7 days)
-    const weeklyChartData = [];
-    for (let i = 6; i >= 0; i--) {
-      const d = new Date();
-      d.setDate(d.getDate() - i);
-      const dStr = d.toISOString().split("T")[0];
-      const dayName = d.toLocaleDateString("en-US", { weekday: "short" });
-
-      const dayActivityRes = await query(
-        `SELECT 
-          COALESCE(SUM(tasks_completed), 0)::int as tasks_done,
-          COALESCE(SUM(study_minutes), 0)::int as minutes,
-          COALESCE(SUM(dsa_solved), 0)::int as dsa_done
-         FROM daily_activity
-         WHERE user_id = $1 AND activity_date = $2`,
-        [userId, dStr]
-      );
-
-      const row = dayActivityRes.rows[0] || {};
-      weeklyChartData.push({
-        date: dStr,
-        day: dayName,
-        tasks: row.tasks_done || 0,
-        studyMinutes: row.minutes || 0,
-        dsa: row.dsa_done || 0
-      });
-    }
-
-    // 10. Upcoming revisions and interview countdown
+    // 9. Upcoming revisions
     const upcomingRevisionsRes = await query(
-      `SELECT rs.id, rs.scheduled_date, q.id as question_id, q.title, q.difficulty, q.type
+      `SELECT rs.id, rs.scheduled_date::text AS scheduled_date, q.id as question_id, q.title, q.difficulty, q.type
        FROM revision_schedules rs
        JOIN questions q ON q.id = rs.question_id
-       WHERE rs.user_id = $1 AND rs.is_completed = FALSE AND rs.scheduled_date >= CURRENT_DATE
+       WHERE rs.user_id = $1 AND rs.is_completed = FALSE AND rs.scheduled_date >= $2
        ORDER BY rs.scheduled_date ASC
        LIMIT 5`,
-      [userId]
+      [userId, todayStr]
     );
 
-    let daysUntilInterview = null;
-    if (profile.target_date) {
-      const tDate = new Date(profile.target_date);
-      const now = new Date();
-      const diffMs = tDate.getTime() - now.getTime();
-      daysUntilInterview = Math.max(0, Math.ceil(diffMs / (1000 * 60 * 60 * 24)));
-    }
+    // 10. Upcoming tasks after today, soonest first
+    const upcomingTasksRes = await query(
+      `SELECT id, title, category, priority, due_date::text AS due_date, estimated_minutes
+       FROM tasks
+       WHERE user_id = $1 AND is_completed = FALSE AND due_date > $2
+       ORDER BY due_date ASC, created_at ASC
+       LIMIT 5`,
+      [userId, todayStr]
+    );
+
+    // 11. Roadmaps, interview prep, projects, recently accessed resources
+    const [roadmaps, interview, projects, recentResources] = await Promise.all([
+      loadRoadmapOverview(userId),
+      loadInterviewOverview(userId),
+      loadProjectOverview(userId),
+      loadRecentResources(userId, 5)
+    ]);
+
+    const daysUntilInterview = getCountdownDays(profile.target_date, todayStr);
 
     return NextResponse.json({
       user: {
@@ -234,7 +202,8 @@ export async function GET() {
       profile,
       today: {
         date: todayStr,
-        displayDate: new Date().toLocaleDateString("en-US", {
+        displayDate: new Date(`${todayStr}T00:00:00Z`).toLocaleDateString("en-US", {
+          timeZone: "UTC",
           weekday: "long",
           month: "short",
           day: "numeric",
@@ -261,8 +230,20 @@ export async function GET() {
         devCompleted,
         csCompleted
       },
+      dailyGoal: {
+        studyMinutesToday,
+        goalMinutes: (Number(profile.daily_study_hours) || 0) * 60,
+        tasksCompleted: todayTasksRes.rows.filter(t => t.is_completed).length,
+        tasksTotal: todayTasksRes.rows.length
+      },
       weeklyChartData,
       upcomingRevisions: upcomingRevisionsRes.rows,
+      upcomingTasks: upcomingTasksRes.rows,
+      roadmaps,
+      interview,
+      projects,
+      recentResources,
+      continueLearning: { nextTopic: roadmaps.next, activeProjects: projects.active.slice(0, 2) },
       daysUntilInterview
     });
   } catch (error) {

@@ -1,4 +1,5 @@
 import { MetadataRoute } from "next";
+import { getDevRoadmaps } from "@/data/dev-roadmaps";
 import { getPatterns, getTechnologies, getInterviewQuestions, getProjects, getRoadmaps } from "@/lib/data";
 
 export default function sitemap(): MetadataRoute.Sitemap {
@@ -11,6 +12,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${baseUrl}/interview-questions`, lastModified: new Date(), changeFrequency: "daily", priority: 0.8 },
     { url: `${baseUrl}/projects`, lastModified: new Date(), changeFrequency: "daily", priority: 0.8 },
     { url: `${baseUrl}/roadmaps`, lastModified: new Date(), changeFrequency: "weekly", priority: 0.8 },
+    { url: `${baseUrl}/core-cs`, lastModified: new Date(), changeFrequency: "weekly", priority: 0.7 },
   ];
 
   const patterns = getPatterns().map((p) => ({
@@ -41,7 +43,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.7,
   }));
 
-  const roadmaps = getRoadmaps().map((rm) => ({
+  const roadmaps = [...getRoadmaps(), ...getDevRoadmaps()].map((rm) => ({
     url: `${baseUrl}/roadmaps/${rm.slug}`,
     lastModified: new Date(),
     changeFrequency: "monthly" as const,

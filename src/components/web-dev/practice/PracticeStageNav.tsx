@@ -51,7 +51,7 @@ export function PracticeStageNav({
   return (
     <nav
       aria-label="Practice Stages"
-      className="bg-[#CFCCC6] rounded-xl border border-[#99958E] p-1.5 shadow-xs"
+      className="bg-surface rounded-xl border border-border p-1.5 shadow-xs"
     >
       <div className="grid grid-cols-3 gap-1 sm:gap-1.5">
         {stages.map((st) => {
@@ -65,18 +65,18 @@ export function PracticeStageNav({
               aria-current={isActive ? "step" : undefined}
               className={`group flex items-center justify-center sm:justify-start gap-2 sm:gap-2.5 py-2 sm:py-2.5 px-2.5 sm:px-3.5 rounded-lg text-left transition-all duration-150 cursor-pointer select-none ${
                 isActive
-                  ? "bg-[#A34823] text-white shadow-xs"
-                  : "text-[#383431] hover:text-[#272624] hover:bg-[#BBB7B0]/60"
+                  ? "bg-accent text-white shadow-xs"
+                  : "text-body hover:text-heading hover:bg-surface-secondary/60"
               }`}
             >
               {/* Step indicator circle */}
               <span
-                className={`w-5 h-5 rounded-full flex items-center justify-center text-[11px] font-mono font-semibold shrink-0 transition-colors ${
+                className={`w-5 h-5 rounded-full flex items-center justify-center text-[11px] tabular-nums font-semibold shrink-0 transition-colors ${
                   isActive
-                    ? "bg-white text-[#A34823]"
+                    ? "bg-white text-accent-hover"
                     : st.isDone
-                    ? "bg-[#BBB7B0] text-[#A34823]"
-                    : "bg-[#BBB7B0]/80 text-[#383431] group-hover:text-[#272624]"
+                    ? "bg-surface-secondary text-accent-hover"
+                    : "bg-surface-secondary/80 text-body group-hover:text-heading"
                 }`}
               >
                 {st.isDone && !isActive ? (
@@ -90,14 +90,14 @@ export function PracticeStageNav({
               <div className="min-w-0">
                 <span
                   className={`block text-xs sm:text-sm font-semibold tracking-tight truncate ${
-                    isActive ? "text-white" : "text-[#272624]"
+                    isActive ? "text-white" : "text-heading"
                   }`}
                 >
                   {st.label}
                 </span>
                 <span
-                  className={`hidden md:block text-[10px] font-mono leading-none truncate ${
-                    isActive ? "text-white/80" : "text-[#383431]"
+                  className={`hidden md:block text-[10px] tabular-nums leading-none truncate ${
+                    isActive ? "text-white/80" : "text-body"
                   }`}
                 >
                   {st.subtitle}

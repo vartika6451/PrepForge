@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import Link from "next/link";
+import { Button } from "@/components/ui/Button";
 import { StateMessage } from "@/components/ui/StateMessage";
 
 export default function ErrorPage({
@@ -20,19 +20,10 @@ export default function ErrorPage({
         description="An unexpected error occurred. You can try again or return to the home page."
         action={
           <>
-            <button
-              type="button"
-              onClick={() => reset()}
-              className="px-4 py-2.5 rounded-xl text-sm font-semibold text-accent-text bg-accent hover:bg-accent-hover transition"
-            >
-              Try again
-            </button>
-            <Link
-              href="/"
-              className="px-4 py-2.5 rounded-xl text-sm font-semibold text-heading bg-surface-secondary hover:bg-border-subtle border border-border transition"
-            >
+            <Button onClick={() => reset()}>Try again</Button>
+            <Button href="/" variant="secondary">
               Go home
-            </Link>
+            </Button>
           </>
         }
       />

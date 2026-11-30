@@ -1,4 +1,4 @@
-import { LearningResource, PaidCourse } from "@/types";
+import type { LearningResource, PaidCourse } from "@/types";
 
 export const FREE_RESOURCES: LearningResource[] = [
   // JavaScript

@@ -2,19 +2,20 @@
 
 import React from "react";
 import { Check, CheckCircle2 } from "lucide-react";
-import { WebDevTopicId } from "@/types/web-dev";
-import { WebDevTopicWithCount, getAllWebDevQuestions } from "@/lib/data/web-dev";
+import type { WebDevQuestionSummary, WebDevTopicId } from "@/types/web-dev";
+import type { WebDevTopicWithCount } from "@/lib/data/web-dev";
 import { useUserPracticeStore } from "@/lib/web-dev-progress";
 
 interface TopicGridProps {
   topics: WebDevTopicWithCount[];
+  questions: WebDevQuestionSummary[];
   activeTopic: WebDevTopicId | "all";
   onSelectTopic: (topicId: WebDevTopicId | "all") => void;
 }
 
-export function TopicGrid({ topics, activeTopic, onSelectTopic }: TopicGridProps) {
+export function TopicGrid({ topics, questions, activeTopic, onSelectTopic }: TopicGridProps) {
   const store = useUserPracticeStore();
-  const allQuestions = getAllWebDevQuestions();
+  const allQuestions = questions;
 
   const handleToggle = (topicId: WebDevTopicId | "all") => {
     onSelectTopic(topicId);
@@ -25,7 +26,7 @@ export function TopicGrid({ topics, activeTopic, onSelectTopic }: TopicGridProps
       <div className="flex items-center justify-between">
         <span
           id="topics-heading"
-          className="text-[11px] font-mono uppercase tracking-wider text-[#383431] font-semibold"
+          className="text-[11px] tabular-nums uppercase tracking-wider text-body font-semibold"
         >
           Explore By Discipline
         </span>
@@ -33,7 +34,7 @@ export function TopicGrid({ topics, activeTopic, onSelectTopic }: TopicGridProps
           <button
             onClick={() => handleToggle("all")}
             type="button"
-            className="text-xs font-mono text-[#383431] hover:text-[#A34823] transition cursor-pointer"
+            className="text-xs tabular-nums text-body hover:text-accent-hover transition cursor-pointer"
           >
             Show all disciplines
           </button>
@@ -46,8 +47,8 @@ export function TopicGrid({ topics, activeTopic, onSelectTopic }: TopicGridProps
           onClick={() => handleToggle("all")}
           className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition cursor-pointer ${
             activeTopic === "all"
-              ? "bg-[#A34823] text-white border-[#A34823] shadow-xs"
-              : "bg-[#BBB7B0] text-[#272624] hover:bg-[#A59B9F] border-[#99958E]"
+              ? "bg-accent text-white border-accent shadow-xs"
+              : "bg-surface-secondary text-heading hover:bg-nav border-border"
           }`}
         >
           All Topics ({allQuestions.length})
@@ -67,18 +68,18 @@ export function TopicGrid({ topics, activeTopic, onSelectTopic }: TopicGridProps
               onClick={() => handleToggle(isSelected ? "all" : topic.id)}
               className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border transition cursor-pointer ${
                 isSelected
-                  ? "bg-[#A34823] text-white border-[#A34823] shadow-xs"
-                  : "bg-[#BBB7B0] text-[#272624] hover:bg-[#A59B9F] border-[#99958E]"
+                  ? "bg-accent text-white border-accent shadow-xs"
+                  : "bg-surface-secondary text-heading hover:bg-nav border-border"
               }`}
             >
               {completedInTopic > 0 && !isSelected && (
-                <CheckCircle2 className="w-3 h-3 text-[#A34823]" />
+                <CheckCircle2 className="w-3 h-3 text-accent-hover" />
               )}
               {isSelected && <Check className="w-3 h-3 text-white" />}
               <span>{topic.name}</span>
               <span
-                className={`text-[10px] font-mono ${
-                  isSelected ? "text-white/80" : "text-[#383431]"
+                className={`text-[10px] tabular-nums ${
+                  isSelected ? "text-white/80" : "text-body"
                 }`}
               >
                 ({topic.count})

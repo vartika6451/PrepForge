@@ -1,404 +1,215 @@
 import React from "react";
 import Link from "next/link";
 import {
-  Flame,
   ArrowRight,
-  Terminal,
-  Layers,
-  Zap,
-  CheckCircle2,
-  ArrowUpRight,
-  BookOpen,
-  Compass
+  Binary,
+  CalendarCheck,
+  FolderKanban,
+  MessagesSquare,
+  Route
 } from "lucide-react";
 import {
-  getPatterns,
-  getTechnologies,
   getInterviewQuestions,
+  getPatterns,
   getProjects,
-  getQuestionCountForPattern
+  getQuestionsForPattern,
+  getRoadmaps,
+  getUniqueQuestionCount
 } from "@/lib/data";
+import { getDevRoadmaps } from "@/data/dev-roadmaps";
+import { Badge } from "@/components/ui/Badge";
 import { DifficultyBadge } from "@/components/ui/DifficultyBadge";
-import { InteractiveConsole } from "@/components/ui/InteractiveConsole";
+import { Button } from "@/components/ui/Button";
+import { Card } from "@/components/ui/Card";
+import { Container } from "@/components/ui/Container";
+import { Section } from "@/components/ui/Section";
+
+interface FeatureCard {
+  title: string;
+  description: string;
+  href: string;
+  cta: string;
+  icon: React.ReactNode;
+}
 
 export default function HomePage() {
-  const allPatterns = getPatterns();
-  const previewPatterns = allPatterns.slice(0, 8);
-  const technologies = getTechnologies();
-  const sampleInterviewQuestions = getInterviewQuestions().slice(0, 4);
-  const sampleProjects = getProjects().slice(0, 3);
+  const patterns = getPatterns();
+  const patternCount = patterns.length;
+  const problemCount = getUniqueQuestionCount();
+  // Career roadmaps plus skill roadmaps.
+  const roadmapCount = getRoadmaps().length + getDevRoadmaps().length;
+  const showcase = patterns.find(p => p.slug === "sliding-window") ?? patterns[0];
+  const showcaseQuestions = showcase ? getQuestionsForPattern(showcase.slug).slice(0, 3) : [];
+  const interviewCount = getInterviewQuestions().length;
+  const projectCount = getProjects().length;
+
+  const stats: ReadonlyArray<{ value: number; label: string }> = [
+    { value: patternCount, label: "DSA patterns" },
+    { value: problemCount, label: "Practice problems" },
+    { value: roadmapCount, label: "Career and skill roadmaps" },
+    { value: interviewCount, label: "Interview questions" },
+    { value: projectCount, label: "Project ideas" }
+  ];
+
+  const features: readonly FeatureCard[] = [
+    {
+      title: "DSA Patterns",
+      description: `Learn ${patternCount} reusable patterns with curated problems and revision notes.`,
+      href: "/dsa-patterns",
+      cta: "Browse patterns",
+      icon: <Binary className="h-5 w-5" aria-hidden="true" />
+    },
+    {
+      title: "Developer Roadmaps",
+      description: "Follow step-by-step learning paths for the roles you are targeting.",
+      href: "/roadmaps",
+      cta: "View roadmaps",
+      icon: <Route className="h-5 w-5" aria-hidden="true" />
+    },
+    {
+      title: "Interview Preparation",
+      description: "Practise real technical questions with clear, concise answers.",
+      href: "/interview-questions",
+      cta: "Start practising",
+      icon: <MessagesSquare className="h-5 w-5" aria-hidden="true" />
+    },
+    {
+      title: "Project Lab",
+      description: "Build portfolio projects from specs that show real engineering skill.",
+      href: "/projects",
+      cta: "Pick a project",
+      icon: <FolderKanban className="h-5 w-5" aria-hidden="true" />
+    },
+    {
+      title: "Preparation Calendar",
+      description: "Schedule your study sessions and track progress toward your interview date.",
+      href: "/calendar",
+      cta: "Open calendar",
+      icon: <CalendarCheck className="h-5 w-5" aria-hidden="true" />
+    }
+  ];
 
   return (
-    <div className="space-y-20 pb-20">
-      {/* 1. HERO SECTION */}
-      <section className="relative pt-12 md:pt-16 lg:pt-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
-        <div className="text-center max-w-3xl mx-auto space-y-6">
-          {/* Eyebrow badge */}
-          <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-xs font-mono font-medium text-[#272624] bg-[#BBB7B0] border border-[#99958E] shadow-xs">
-            <Flame className="w-3.5 h-3.5 text-accent-hover" />
-            <span>Developer Learning &amp; Technical Interview Preparation</span>
-          </div>
-
-          <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-[#272624] leading-[1.15]">
-            Your Roadmap to Becoming{" "}
-            <span className="text-accent-hover">
-              Interview-Ready.
-            </span>
-          </h1>
-
-          <p className="text-base sm:text-lg text-[#383431] max-w-2xl mx-auto leading-relaxed">
-            Discover the right DSA problems, learn modern developer technologies, prepare for software engineering interviews, and build projects that demonstrate your skills.
-          </p>
-
-          {/* CTA Buttons */}
-          <div className="flex flex-wrap items-center justify-center gap-4 pt-2">
-            <Link
-              href="/dsa-patterns"
-              className="px-6 py-3 rounded-xl font-semibold text-sm text-white bg-[#A34823] hover:bg-[#8F3D1C] shadow-md transition transform active:scale-95 flex items-center gap-2"
-            >
-              <span>Get Started Free</span>
-              <ArrowRight className="w-4 h-4" />
-            </Link>
-
-            <Link
-              href="/developer"
-              className="px-6 py-3 rounded-xl font-semibold text-sm text-[#272624] bg-[#CFCCC6] hover:bg-[#BBB7B0] border border-[#99958E] transition transform active:scale-95 flex items-center gap-2"
-            >
-              <span>Explore Developer Hub</span>
-              <Terminal className="w-4 h-4 text-accent-hover" />
-            </Link>
-          </div>
-
-          {/* Value proposition badges */}
-          <div className="pt-4 flex flex-wrap items-center justify-center gap-6 text-xs text-[#383431] font-mono">
-            <span className="flex items-center gap-1.5">
-              <CheckCircle2 className="w-4 h-4 text-accent-hover" />
-              22 Core DSA Patterns
-            </span>
-            <span className="flex items-center gap-1.5">
-              <CheckCircle2 className="w-4 h-4 text-accent-hover" />
-              Genuine Official Links
-            </span>
-            <span className="flex items-center gap-1.5">
-              <CheckCircle2 className="w-4 h-4 text-accent-hover" />
-              Production Project Blueprints
-            </span>
-          </div>
-        </div>
-
-        {/* Real Application Component Interactive Preview */}
-        <div className="mt-14">
-          <InteractiveConsole />
-        </div>
-      </section>
-
-      {/* 2. STATS & ARCHITECTURE BAR */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 p-6 rounded-2xl border border-[#99958E] bg-[#CFCCC6] shadow-xs">
-          <div className="text-center p-3">
-            <div className="text-3xl font-extrabold text-[#272624] font-mono">18</div>
-            <div className="text-xs text-[#383431] mt-1 uppercase tracking-wider font-mono">DSA Patterns</div>
-          </div>
-          <div className="text-center p-3">
-            <div className="text-3xl font-extrabold text-accent-hover font-mono">9</div>
-            <div className="text-xs text-[#383431] mt-1 uppercase tracking-wider font-mono">Tech Deep Dives</div>
-          </div>
-          <div className="text-center p-3">
-            <div className="text-3xl font-extrabold text-[#272624] font-mono">16+</div>
-            <div className="text-xs text-[#383431] mt-1 uppercase tracking-wider font-mono">Portfolio Projects</div>
-          </div>
-          <div className="text-center p-3">
-            <div className="text-3xl font-extrabold text-accent-hover font-mono">100%</div>
-            <div className="text-xs text-[#383431] mt-1 uppercase tracking-wider font-mono">Free &amp; Verified Links</div>
-          </div>
-        </div>
-      </section>
-
-      {/* 3. DSA PATTERNS PREVIEW */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-col md:flex-row md:items-end justify-between mb-8 gap-4">
-          <div>
-            <div className="inline-flex items-center gap-1.5 text-xs font-mono text-accent-hover font-semibold uppercase tracking-wider">
-              <Layers className="w-3.5 h-3.5" />
-              Pattern-Based Problem Solving
+    <div className="pb-20">
+      <section className="border-b border-border bg-surface-secondary/50">
+        <Container className="grid items-center gap-10 py-16 sm:py-20 lg:grid-cols-2 lg:gap-12 lg:py-24">
+          <div className="min-w-0 max-w-3xl space-y-6">
+            <h1 className="text-4xl font-bold text-heading sm:text-display">
+              BUILD SKILLS. CRACK INTERVIEWS.
+            </h1>
+            <p className="max-w-2xl text-lead text-body">
+              One place to learn DSA patterns, follow developer roadmaps, practise interview questions and
+              ship projects that prove what you know.
+            </p>
+            <div className="flex flex-wrap items-center gap-3 pt-2">
+              <Button href="/dsa-patterns" size="lg">
+                <span>Start with DSA Patterns</span>
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </Button>
+              <Button href="/roadmaps" variant="secondary" size="lg">
+                Explore Roadmaps
+              </Button>
             </div>
-            <h2 className="text-2xl sm:text-3xl font-bold text-[#272624] mt-1">
-              Master the Patterns, Solve Any Problem
-            </h2>
-            <p className="text-sm text-[#383431] mt-1 max-w-xl leading-relaxed">
-              Stop memorizing solutions. Learn the underlying structural clues that immediately unlock LeetCode and coding interview questions.
+            <p className="pt-2 tabular-nums text-xs font-semibold uppercase tracking-widest text-heading">
+              LEARN · PRACTICE · BUILD
             </p>
           </div>
-          <Link
-            href="/dsa-patterns"
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-accent-hover hover:underline py-1"
-          >
-            <span>View All 22 Patterns</span>
-            <ArrowRight className="w-4 h-4" />
-          </Link>
-        </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          {previewPatterns.map((pat) => {
-            const count = getQuestionCountForPattern(pat.slug);
-            return (
-              <Link
-                key={pat.id}
-                href={`/dsa-patterns/${pat.slug}`}
-                className="group p-5 rounded-2xl border border-[#99958E] bg-[#CFCCC6] hover:bg-[#BBB7B0] transition flex flex-col justify-between shadow-xs"
-              >
-                <div className="space-y-3">
-                  <div className="flex items-center justify-between">
-                    <span className="text-[11px] font-mono text-[#383431]">
-                      #{String(pat.sortOrder).padStart(2, "0")}
-                    </span>
-                    <DifficultyBadge difficulty={pat.difficultyLevel} />
-                  </div>
-                  <h3 className="text-base font-bold text-[#272624] group-hover:text-accent-hover transition">
-                    {pat.name}
-                  </h3>
-                  <p className="text-xs text-[#383431] line-clamp-3 leading-relaxed">
-                    {pat.description}
-                  </p>
-                </div>
-
-                <div className="mt-5 pt-3 border-t border-[#99958E]/60 flex items-center justify-between text-xs">
-                  <span className="text-[#383431] font-mono">{count} Curated Problems</span>
-                  <span className="text-accent-hover font-semibold group-hover:translate-x-1 transition flex items-center gap-1">
-                    Study <ArrowRight className="w-3.5 h-3.5" />
-                  </span>
-                </div>
-              </Link>
-            );
-          })}
-        </div>
-      </section>
-
-      {/* 4. DEVELOPER HUB PREVIEW */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-col md:flex-row md:items-end justify-between mb-8 gap-4">
-          <div>
-            <div className="inline-flex items-center gap-1.5 text-xs font-mono text-accent-hover font-semibold uppercase tracking-wider">
-              <Terminal className="w-3.5 h-3.5" />
-              Full-Stack Architecture &amp; Runtimes
-            </div>
-            <h2 className="text-2xl sm:text-3xl font-bold text-[#272624] mt-1">
-              Developer Hub: Modern Engineering
-            </h2>
-            <p className="text-sm text-[#383431] mt-1 max-w-xl leading-relaxed">
-              From JavaScript event loops and React fiber internals to PostgreSQL indexing and distributed system design.
-            </p>
-          </div>
-          <Link
-            href="/developer"
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-accent-hover hover:underline py-1"
-          >
-            <span>Explore Developer Hub</span>
-            <ArrowRight className="w-4 h-4" />
-          </Link>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {technologies.map((tech) => (
-            <Link
-              key={tech.id}
-              href={`/developer/${tech.slug}`}
-              className="group p-5 rounded-2xl border border-[#99958E] bg-[#CFCCC6] hover:bg-[#BBB7B0] transition space-y-3 shadow-xs"
-            >
-              <div className="flex items-center justify-between">
-                <span className="text-xs px-2.5 py-0.5 rounded-full font-mono font-medium border border-[#99958E] bg-[#BBB7B0] text-[#272624]">
-                  {tech.category}
-                </span>
-                <ArrowUpRight className="w-4 h-4 text-[#383431] group-hover:text-[#272624] transition" />
+          {showcase && (
+            <Card padding="lg" className="w-full min-w-0 max-w-xl space-y-5 lg:ml-auto" aria-label="Featured pattern preview">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <Badge tone="accent">Featured pattern</Badge>
+                <span className="whitespace-nowrap text-xs text-body">{showcase.difficultyLevel}</span>
               </div>
-              <h3 className="text-lg font-bold text-[#272624] group-hover:text-accent-hover transition">
-                {tech.name}
-              </h3>
-              <p className="text-xs text-[#272624] font-medium">
-                {tech.tagline}
-              </p>
-              <p className="text-xs text-[#383431] line-clamp-2 leading-relaxed">
-                {tech.description}
-              </p>
-            </Link>
-          ))}
-        </div>
-      </section>
-
-      {/* 5. INTERVIEW PREPARATION PREVIEW */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-col md:flex-row md:items-end justify-between mb-8 gap-4">
-          <div>
-            <div className="inline-flex items-center gap-1.5 text-xs font-mono text-accent-hover font-semibold uppercase tracking-wider">
-              <BookOpen className="w-3.5 h-3.5" />
-              High-Frequency Technical Questions
-            </div>
-            <h2 className="text-2xl sm:text-3xl font-bold text-[#272624] mt-1">
-              Interview Questions with Conceptual Rationale
-            </h2>
-            <p className="text-sm text-[#383431] mt-1 max-w-xl leading-relaxed">
-              Original technical explanations, code walkthroughs, execution sequence diagrams, and common pitfalls.
-            </p>
-          </div>
-          <Link
-            href="/interview-questions"
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-accent-hover hover:underline py-1"
-          >
-            <span>View All Interview Questions</span>
-            <ArrowRight className="w-4 h-4" />
-          </Link>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {sampleInterviewQuestions.map((q) => (
-            <Link
-              key={q.id}
-              href={`/interview-questions/${q.technologySlug}/${q.slug}`}
-              className="group p-5 rounded-2xl border border-[#99958E] bg-[#CFCCC6] hover:bg-[#BBB7B0] transition flex flex-col justify-between shadow-xs"
-            >
+              <div className="space-y-1.5">
+                <h2 className="text-xl font-bold text-heading">{showcase.name}</h2>
+                <p className="text-sm text-body">{showcase.description}</p>
+              </div>
               <div className="space-y-2">
-                <div className="flex items-center gap-2">
-                  <span className="text-[11px] font-mono text-accent-hover uppercase font-semibold">{q.topic}</span>
-                  <span className="text-[#99958E]">•</span>
-                  <DifficultyBadge difficulty={q.difficulty} />
-                </div>
-                <h3 className="text-base font-bold text-[#272624] group-hover:text-accent-hover transition">
-                  {q.title}
-                </h3>
-                <p className="text-xs text-[#383431] line-clamp-2 leading-relaxed">
-                  {q.explanation}
-                </p>
-              </div>
-              <div className="mt-4 pt-3 border-t border-[#99958E]/60 flex items-center justify-between text-xs text-[#383431] font-mono">
-                <span>{q.keyTakeaways.length} Key Takeaways</span>
-                <span className="text-accent-hover group-hover:translate-x-1 transition flex items-center gap-1 font-sans font-semibold">
-                  Read breakdown <ArrowRight className="w-3.5 h-3.5" />
-                </span>
-              </div>
-            </Link>
-          ))}
-        </div>
-      </section>
-
-      {/* 6. PROJECT LAB PREVIEW */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-col md:flex-row md:items-end justify-between mb-8 gap-4">
-          <div>
-            <div className="inline-flex items-center gap-1.5 text-xs font-mono text-accent-hover font-semibold uppercase tracking-wider">
-              <Compass className="w-3.5 h-3.5" />
-              Build to Demonstrate Competence
-            </div>
-            <h2 className="text-2xl sm:text-3xl font-bold text-[#272624] mt-1">
-              Project Lab: Production-Grade Ideas
-            </h2>
-            <p className="text-sm text-[#383431] mt-1 max-w-xl leading-relaxed">
-              Curated projects solving real engineering challenges. Each blueprint includes phase-by-phase implementation milestones, tech stack choices, and reference documentation.
-            </p>
-          </div>
-          <Link
-            href="/projects"
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-accent-hover hover:underline py-1"
-          >
-            <span>Browse All 16 Projects</span>
-            <ArrowRight className="w-4 h-4" />
-          </Link>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-          {sampleProjects.map((proj) => (
-            <Link
-              key={proj.id}
-              href={`/projects/${proj.slug}`}
-              className="group p-5 rounded-2xl border border-[#99958E] bg-[#CFCCC6] hover:bg-[#BBB7B0] transition flex flex-col justify-between shadow-xs"
-            >
-              <div className="space-y-3">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-mono text-accent-hover font-semibold">
-                    {proj.category}
-                  </span>
-                  <DifficultyBadge difficulty={proj.difficulty} />
-                </div>
-                <h3 className="text-base font-bold text-[#272624] group-hover:text-accent-hover transition">
-                  {proj.title}
-                </h3>
-                <p className="text-xs text-[#383431] line-clamp-3 leading-relaxed">
-                  {proj.description}
-                </p>
-              </div>
-
-              <div className="mt-5 pt-3 border-t border-[#99958E]/60 space-y-2">
-                <div className="flex flex-wrap gap-1">
-                  {proj.technologySlugs.map((t) => (
-                    <span key={t} className="text-[10px] px-2 py-0.5 rounded bg-[#BBB7B0] text-[#272624] font-mono border border-[#99958E]/60">
-                      {t}
-                    </span>
+                <h3 className="text-xs font-semibold uppercase tracking-wider text-heading">How to recognise it</h3>
+                <ul className="space-y-1.5 text-sm text-body">
+                  {showcase.recognitionHints.slice(0, 3).map(hint => (
+                    <li key={hint} className="flex gap-2">
+                      <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-accent" aria-hidden="true" />
+                      <span className="min-w-0">{hint}</span>
+                    </li>
                   ))}
-                </div>
-                <div className="flex items-center justify-between text-xs text-[#383431] pt-1">
-                  <span>{proj.milestones.length} Phased Milestones</span>
-                  <span className="text-accent-hover group-hover:translate-x-1 transition flex items-center gap-1 font-semibold">
-                    View Blueprint <ArrowRight className="w-3.5 h-3.5" />
-                  </span>
-                </div>
+                </ul>
               </div>
-            </Link>
+              {showcaseQuestions.length > 0 && (
+                <div className="space-y-2">
+                  <h3 className="text-xs font-semibold uppercase tracking-wider text-heading">Practice problems</h3>
+                  <ul className="divide-y divide-border rounded-control border border-border">
+                    {showcaseQuestions.map(q => (
+                      <li key={q.id} className="flex items-center justify-between gap-3 px-3 py-2">
+                        <span className="min-w-0 truncate text-sm text-heading">{q.title}</span>
+                        <DifficultyBadge difficulty={q.difficulty} className="shrink-0" />
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+              <Link
+                href={`/dsa-patterns/${showcase.slug}`}
+                className="inline-flex items-center gap-1.5 text-sm font-semibold text-accent-hover hover:text-heading"
+              >
+                <span>Open this pattern</span>
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </Link>
+            </Card>
+          )}
+        </Container>
+      </section>
+
+      <Container className="space-y-16 pt-12 sm:pt-16">
+        <dl className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
+          {stats.map(stat => (
+            <Card key={stat.label} padding="md">
+              <dd className="text-3xl font-bold text-heading">{stat.value}</dd>
+              <dt className="mt-1 text-sm text-body">{stat.label}</dt>
+            </Card>
           ))}
-        </div>
-      </section>
+        </dl>
 
-      {/* 7. ROADMAPS PREVIEW BANNER */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="p-8 md:p-10 rounded-3xl border border-[#99958E] bg-[#CFCCC6] flex flex-col md:flex-row items-center justify-between gap-6 shadow-sm">
-          <div className="space-y-2 max-w-xl">
-            <span className="text-xs font-mono text-accent-hover font-semibold uppercase tracking-wider flex items-center gap-1.5">
-              <Zap className="w-3.5 h-3.5" />
-              Structured Career Tracks
-            </span>
-            <h2 className="text-2xl sm:text-3xl font-bold text-[#272624]">
-              Connect Patterns, Hubs, Questions &amp; Projects
-            </h2>
-            <p className="text-sm text-[#383431] leading-relaxed">
-              Follow comprehensive step-by-step roadmaps for Full-Stack Engineering, Frontend Specialization, Backend Systems, and Algorithmic Interviews.
-            </p>
-          </div>
-          <Link
-            href="/roadmaps"
-            className="px-6 py-3 rounded-xl font-semibold text-sm text-white bg-[#A34823] hover:bg-[#8F3D1C] shadow-md transition shrink-0 flex items-center gap-2"
-          >
-            <span>Explore Roadmaps</span>
-            <ArrowRight className="w-4 h-4" />
-          </Link>
-        </div>
-      </section>
+        <Section
+          title="Everything you need to prepare"
+          description="Five focused areas. Pick one and start."
+        >
+          <ul className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-5">
+            {features.map((feature, index) => (
+              <li
+                key={feature.href}
+                className={index === features.length - 1 ? "sm:col-span-2 xl:col-span-1" : undefined}
+              >
+                <Card interactive padding="md" className="flex h-full flex-col gap-4">
+                  <span className="flex h-10 w-10 items-center justify-center rounded-control border border-accent/40 bg-accent/10 text-accent-hover">
+                    {feature.icon}
+                  </span>
+                  <div className="flex-1 space-y-1.5">
+                    <h3 className="text-lg font-semibold text-heading">{feature.title}</h3>
+                    <p className="text-sm text-body">{feature.description}</p>
+                  </div>
+                  <Link
+                    href={feature.href}
+                    className="inline-flex items-center gap-1.5 text-sm font-semibold text-accent-hover hover:text-heading"
+                  >
+                    <span>{feature.cta}</span>
+                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                  </Link>
+                </Card>
+              </li>
+            ))}
+          </ul>
+        </Section>
 
-      {/* 8. FINAL CTA SECTION */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center pt-4">
-        <div className="max-w-3xl mx-auto space-y-6 p-10 rounded-3xl border border-[#99958E] bg-[#CFCCC6] shadow-md">
-          <div className="w-12 h-12 rounded-2xl bg-[#BBB7B0] border border-[#99958E] text-accent-hover flex items-center justify-center mx-auto">
-            <Flame className="w-6 h-6" />
+        <Card padding="lg" className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
+          <div className="space-y-1">
+            <h2 className="text-xl font-bold text-heading">Ready to start?</h2>
+            <p className="text-sm text-body">Create a free account to save progress and plan your preparation.</p>
           </div>
-          <h2 className="text-3xl font-bold text-[#272624]">
-            Level Up Your Engineering Preparation Today
-          </h2>
-          <p className="text-sm text-[#383431] leading-relaxed max-w-xl mx-auto">
-            No fluff, no paywalls for basic knowledge, and no fake hype. Just curated, verified resources designed to make you technically exceptional.
-          </p>
-          <div className="flex flex-wrap items-center justify-center gap-4 pt-2">
-            <Link
-              href="/dsa-patterns"
-              className="px-6 py-3 rounded-xl font-semibold text-sm text-white bg-[#A34823] hover:bg-[#8F3D1C] transition shadow-xs"
-            >
-              Start with DSA Patterns
-            </Link>
-            <Link
-              href="/projects"
-              className="px-6 py-3 rounded-xl font-semibold text-sm text-[#272624] bg-[#BBB7B0] hover:bg-[#AAA7A3] border border-[#99958E] transition"
-            >
-              Start a Project
-            </Link>
-          </div>
-        </div>
-      </section>
+          <Button href="/signup">Create free account</Button>
+        </Card>
+      </Container>
     </div>
   );
 }

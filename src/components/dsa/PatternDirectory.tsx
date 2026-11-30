@@ -2,10 +2,11 @@
 
 import React, { useState, useMemo, useEffect } from "react";
 import Link from "next/link";
-import { Search, Layers, ArrowRight, Filter, X } from "lucide-react";
+import { Search, Layers, ChevronRight, X } from "lucide-react";
 import type { Pattern } from "@/types";
 import { useAuth } from "@/context/AuthContext";
-import { DifficultyBadge } from "@/components/ui/DifficultyBadge";
+import { Button } from "@/components/ui/Button";
+import { EmptyState } from "@/components/ui/EmptyState";
 
 interface PatternDirectoryProps {
   patterns: Pattern[];
@@ -47,6 +48,11 @@ export function PatternDirectory({ patterns, questionCounts, questionIdsByPatter
   const [selectedDifficulty, setSelectedDifficulty] = useState("all");
 
   const categories = ["all", "Core Patterns", "Data Structure Patterns", "Advanced Techniques"];
+  const levelDot: Record<string, string> = {
+    Beginner: "bg-status-success",
+    Intermediate: "bg-status-warning",
+    Advanced: "bg-status-danger",
+  };
   const difficulties = ["all", "Beginner", "Intermediate", "Advanced"];
 
   const filteredPatterns = useMemo(() => {
@@ -69,6 +75,11 @@ export function PatternDirectory({ patterns, questionCounts, questionIdsByPatter
 
   const hasActiveFilters = search !== "" || selectedCategory !== "all" || selectedDifficulty !== "all";
 
+  const groups = categories
+    .filter(cat => cat !== "all")
+    .map(cat => ({ category: cat, items: filteredPatterns.filter(p => p.category === cat) }))
+    .filter(g => g.items.length > 0);
+
   const clearFilters = () => {
     setSearch("");
     setSelectedCategory("all");
@@ -76,171 +87,153 @@ export function PatternDirectory({ patterns, questionCounts, questionIdsByPatter
   };
 
   return (
-    <div className="space-y-8">
-      {/* Search and Filters Bar */}
-      <div className="p-4 sm:p-6 rounded-2xl border border-[#99958E] bg-[#CFCCC6] space-y-4 shadow-xs">
-        <div className="flex flex-col md:flex-row gap-4">
-          {/* Search Input */}
+    <div className="space-y-6">
+      {/* Light filter bar */}
+      <div role="search" aria-label="Filter patterns" className="space-y-3 border-b border-border/60 pb-4">
+        <div className="flex flex-col gap-3 md:flex-row md:items-center">
           <div className="relative flex-1">
-            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#383431]" />
+            <Search aria-hidden="true" className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-body" />
             <input
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               aria-label="Search patterns"
-              placeholder="Search patterns by name, tag, or recognition cue..."
-              className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[#BBB7B0]/60 border border-[#99958E] text-sm text-[#272624] placeholder:text-[#5A5652] focus:outline-none focus:border-[#A34823]"
+              placeholder="Search patterns by name or tag"
+              className="w-full rounded-control border border-border bg-surface-secondary/60 py-2 pl-9 pr-3 text-sm text-heading placeholder:text-body/80 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent"
             />
           </div>
-
-          {/* Category Filter */}
-          <div className="flex items-center gap-2 overflow-x-auto pb-1 sm:pb-0">
-            <span className="text-xs text-[#383431] font-mono flex items-center gap-1 shrink-0 font-medium">
-              <Filter className="w-3.5 h-3.5 text-accent-hover" /> Category:
-            </span>
-            <div className="flex gap-1.5 shrink-0">
-              {categories.map((cat) => (
-                <button
-                  key={cat}
-                  onClick={() => setSelectedCategory(cat)}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-medium transition cursor-pointer ${
-                    selectedCategory === cat
-                      ? "bg-[#A34823] text-white shadow-xs"
-                      : "bg-[#BBB7B0] border border-[#99958E] text-[#272624] hover:bg-[#AAA7A3]"
-                  }`}
-                >
-                  {cat === "all" ? "All" : cat}
-                </button>
-              ))}
-            </div>
+          <div className="flex gap-1 overflow-x-auto" role="group" aria-label="Category">
+            {categories.map((cat) => (
+              <button
+                key={cat}
+                onClick={() => setSelectedCategory(cat)}
+                aria-pressed={selectedCategory === cat}
+                className={`cursor-pointer whitespace-nowrap rounded-control px-2.5 py-1.5 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
+                  selectedCategory === cat
+                    ? "bg-accent text-accent-text"
+                    : "text-body hover:bg-surface-secondary hover:text-heading"
+                }`}
+              >
+                {cat === "all" ? "All" : cat.replace(" Patterns", "").replace(" Techniques", "")}
+              </button>
+            ))}
           </div>
         </div>
 
-        {/* Secondary Filter: Difficulty & Clear button */}
-        <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-[#99958E]/60 text-xs text-[#383431]">
-          <div className="flex items-center gap-2">
-            <span className="font-mono text-[#383431] font-medium">Difficulty:</span>
+        <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-body">
+          <div className="flex flex-wrap items-center gap-1" role="group" aria-label="Difficulty">
+            <span className="mr-1 font-medium">Level:</span>
             {difficulties.map((diff) => (
               <button
                 key={diff}
                 onClick={() => setSelectedDifficulty(diff)}
-                className={`px-2.5 py-1 rounded-md transition cursor-pointer ${
+                aria-pressed={selectedDifficulty === diff}
+                className={`cursor-pointer rounded-control px-2 py-1 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
                   selectedDifficulty === diff
-                    ? "text-accent-hover font-bold bg-[#BBB7B0] border border-[#99958E]"
-                    : "text-[#383431] hover:text-[#272624]"
+                    ? "bg-surface-secondary font-semibold text-accent-hover"
+                    : "hover:text-heading"
                 }`}
               >
-                {diff === "all" ? "All Levels" : diff}
+                {diff === "all" ? "All" : diff}
               </button>
             ))}
           </div>
-
           <div className="flex items-center gap-3">
-            <span className="font-mono text-[#383431]">
-              Showing {filteredPatterns.length} of {patterns.length} patterns
+            <span className="tabular-nums">
+              {filteredPatterns.length} of {patterns.length} patterns
             </span>
             {hasActiveFilters && (
               <button
                 onClick={clearFilters}
-                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-[#BBB7B0] border border-[#99958E] text-[#272624] hover:bg-[#AAA7A3] cursor-pointer"
+                className="inline-flex cursor-pointer items-center gap-1 rounded-control px-2 py-1 text-heading hover:bg-surface-secondary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
               >
-                <X className="w-3.5 h-3.5" />
-                <span>Reset</span>
+                <X className="h-3.5 w-3.5" aria-hidden="true" />
+                Reset
               </button>
             )}
           </div>
         </div>
       </div>
 
-      {/* Grid of Patterns */}
       {filteredPatterns.length === 0 ? (
-        <div className="py-16 text-center rounded-2xl border border-[#99958E] bg-[#CFCCC6]">
-          <Layers className="w-10 h-10 text-[#383431] mx-auto mb-3 opacity-50" />
-          <h3 className="text-base font-semibold text-[#272624]">No patterns matched your search</h3>
-          <p className="text-xs text-[#383431] mt-1 max-w-sm mx-auto">
-            Try adjusting your query or resetting the category and difficulty filters above.
-          </p>
-          <button
-            onClick={clearFilters}
-            className="mt-4 px-4 py-2 rounded-xl text-xs font-semibold text-white bg-[#A34823] hover:bg-[#8F3D1C] transition cursor-pointer"
-          >
-            Clear all filters
-          </button>
-        </div>
+        <EmptyState
+          icon={<Layers className="h-10 w-10" />}
+          title="No patterns matched your search"
+          description="Try adjusting your query or resetting the category and difficulty filters above."
+          action={
+            <Button onClick={clearFilters} size="sm">
+              Clear all filters
+            </Button>
+          }
+        />
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-          {filteredPatterns.map((pat) => {
-            const count = questionCounts[pat.slug] || 0;
-            const solved = showProgress
-              ? (questionIdsByPattern[pat.slug] || []).filter(id => solvedIds?.has(id)).length
-              : 0;
-            return (
-              <Link
-                key={pat.id}
-                href={`/dsa-patterns/${pat.slug}`}
-                className="group p-6 rounded-2xl border border-[#99958E] bg-[#CFCCC6] hover:bg-[#BBB7B0] transition flex flex-col justify-between shadow-xs"
-              >
-                <div className="space-y-4">
-                  {/* Card Header */}
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-mono text-[#383431]">
-                      Pattern #{String(pat.sortOrder).padStart(2, "0")}
-                    </span>
-                    <DifficultyBadge difficulty={pat.difficultyLevel} />
-                  </div>
-
-                  {/* Title & Category */}
-                  <div>
-                    <h3 className="text-lg font-bold text-[#272624] group-hover:text-accent-hover transition">
-                      {pat.name}
-                    </h3>
-                    <span className="text-[11px] font-mono text-accent-hover font-semibold uppercase tracking-wider">
-                      {pat.category}
-                    </span>
-                  </div>
-
-                  {/* Description - Darkened and readable */}
-                  <p className="text-xs text-[#383431] leading-relaxed line-clamp-3">
-                    {pat.description}
-                  </p>
-                </div>
-
-                {showProgress && (
-                  <div className="mt-5 space-y-1.5">
-                    <div className="flex items-center justify-between text-[11px] font-mono text-[#383431]">
-                      <span>Progress</span>
-                      <span>
-                        {solved}/{count} completed
-                      </span>
-                    </div>
-                    <div
-                      role="progressbar"
-                      aria-label={`${pat.name} completion`}
-                      aria-valuemin={0}
-                      aria-valuemax={count}
-                      aria-valuenow={solved}
-                      className="h-1.5 rounded-full bg-[#BBB7B0] border border-[#99958E]/70 overflow-hidden"
-                    >
-                      <div
-                        className="h-full bg-[#A34823]"
-                        style={{ width: `${count ? (solved / count) * 100 : 0}%` }}
-                      />
-                    </div>
-                  </div>
-                )}
-
-                {/* Card Footer */}
-                <div className="mt-6 pt-4 border-t border-[#99958E]/60 flex items-center justify-between text-xs">
-                  <span className="font-mono text-[#383431]">
-                    <strong className="text-[#272624]">{count}</strong> Curated Problems
-                  </span>
-                  <span className="text-accent-hover font-semibold group-hover:translate-x-1 transition flex items-center gap-1">
-                    Deep Dive <ArrowRight className="w-3.5 h-3.5" />
-                  </span>
-                </div>
-              </Link>
-            );
-          })}
+        <div className="space-y-8">
+          {groups.map(group => (
+            <section key={group.category} aria-labelledby={`group-${group.category.replace(/\s+/g, "-")}`}>
+              <div className="mb-3 flex items-baseline justify-between border-b border-border/60 pb-2">
+                <h2
+                  id={`group-${group.category.replace(/\s+/g, "-")}`}
+                  className="text-base font-semibold text-heading"
+                >
+                  {group.category}
+                </h2>
+                <span className="text-xs tabular-nums text-body">{group.items.length} patterns</span>
+              </div>
+              <ul className="grid grid-cols-1 gap-2 md:grid-cols-2 lg:grid-cols-3">
+                {group.items.map((pat) => {
+                  const count = questionCounts[pat.slug] || 0;
+                  const solved = showProgress
+                    ? (questionIdsByPattern[pat.slug] || []).filter(id => solvedIds?.has(id)).length
+                    : 0;
+                  return (
+                    <li key={pat.id}>
+                      <Link
+                        href={`/dsa-patterns/${pat.slug}`}
+                        className="group flex h-full flex-col gap-1.5 rounded-card border border-border bg-surface p-3 transition-colors hover:border-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <h3 className="truncate text-sm font-semibold text-heading group-hover:text-accent-hover">
+                            {pat.name}
+                          </h3>
+                          <ChevronRight aria-hidden="true" className="h-4 w-4 shrink-0 text-body group-hover:text-accent-hover" />
+                        </div>
+                        <p className="line-clamp-2 text-xs leading-snug text-body">{pat.description}</p>
+                        <div className="mt-auto flex items-center gap-3 pt-1 text-xs tabular-nums text-body">
+                          <span>
+                            <strong className="text-heading">{count}</strong> problems
+                          </span>
+                          <span className="inline-flex items-center gap-1.5">
+                            <span aria-hidden="true" className={`h-2 w-2 rounded-full ${levelDot[pat.difficultyLevel] ?? "bg-body"}`} />
+                            {pat.difficultyLevel}
+                          </span>
+                        </div>
+                        {showProgress && (
+                          <div className="flex items-center gap-2">
+                            <div
+                              role="progressbar"
+                              aria-label={`${pat.name} completion`}
+                              aria-valuemin={0}
+                              aria-valuemax={count}
+                              aria-valuenow={solved}
+                              className="h-1 flex-1 overflow-hidden rounded-full border border-border/70 bg-surface-secondary"
+                            >
+                              <div
+                                className="h-full bg-accent"
+                                style={{ width: `${count ? (solved / count) * 100 : 0}%` }}
+                              />
+                            </div>
+                            <span className="text-[11px] tabular-nums text-body">
+                              {solved}/{count}
+                            </span>
+                          </div>
+                        )}
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+            </section>
+          ))}
         </div>
       )}
     </div>

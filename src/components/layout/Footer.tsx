@@ -3,147 +3,141 @@
 import React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Flame, ExternalLink, ShieldCheck } from "lucide-react";
+import { Flame, ExternalLink } from "lucide-react";
+import { usesSlimFooter } from "@/lib/auth/routes";
+
+interface FooterLink {
+  label: string;
+  href: string;
+  external?: boolean;
+}
+
+interface FooterGroup {
+  title: string;
+  links: readonly FooterLink[];
+}
+
+const FOOTER_GROUPS: readonly FooterGroup[] = [
+  {
+    title: "DSA Patterns",
+    links: [
+      { label: "Two Pointers", href: "/dsa-patterns/two-pointers" },
+      { label: "Sliding Window", href: "/dsa-patterns/sliding-window" },
+      { label: "Binary Search", href: "/dsa-patterns/binary-search" },
+      { label: "Trees", href: "/dsa-patterns/trees" },
+      { label: "Graphs", href: "/dsa-patterns/graphs" },
+      { label: "Dynamic Programming", href: "/dsa-patterns/dynamic-programming" }
+    ]
+  },
+  {
+    title: "Developer Hub",
+    links: [
+      { label: "JavaScript Runtime", href: "/developer/javascript" },
+      { label: "TypeScript Generics", href: "/developer/typescript" },
+      { label: "React Fiber & Hooks", href: "/developer/react" },
+      { label: "Next.js App Router", href: "/developer/nextjs" },
+      { label: "Node.js Streams", href: "/developer/nodejs" },
+      { label: "PostgreSQL & SQL", href: "/developer/postgresql" }
+    ]
+  },
+  {
+    title: "Practice",
+    links: [
+      { label: "Interview Questions", href: "/interview-questions" },
+      { label: "Project Lab", href: "/projects" },
+      { label: "Roadmaps", href: "/roadmaps" },
+      { label: "Core CS & SQL", href: "/core-cs" }
+    ]
+  },
+  {
+    title: "Official Resources",
+    links: [
+      { label: "LeetCode", href: "https://leetcode.com", external: true },
+      { label: "MDN Web Docs", href: "https://developer.mozilla.org", external: true }
+    ]
+  }
+];
+
+const LINK_CLASSES =
+  "inline-flex items-center gap-1 text-sm text-body transition-colors motion-reduce:transition-none hover:text-accent-hover";
 
 export function Footer() {
   const pathname = usePathname();
   if (pathname === "/welcome") return null;
 
-  return (
-    <footer className="border-t border-[#99958E] bg-[#BBB7B0] text-[#383431] text-sm transition-colors">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 md:py-16">
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-8 lg:gap-12">
-          {/* Brand Column */}
-          <div className="md:col-span-1 space-y-4">
-            <Link href="/" className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-xl flex items-center justify-center text-white bg-[#A34823] shadow-sm">
-                <Flame className="w-4 h-4 text-white" />
-              </div>
-              <span className="text-lg font-bold tracking-tight text-[#272624]">
-                Prep
-                <span className="text-[#A34823]">
-                  Forge
-                </span>
-              </span>
-            </Link>
-            <p className="text-xs leading-relaxed text-[#383431]">
-              Centralized developer preparation platform curating high-signal DSA patterns, full-stack technologies, interview explanations, and portfolio projects.
-            </p>
-            <div className="flex items-center gap-2 text-xs font-mono text-[#383431]">
-              <ShieldCheck className="w-4 h-4 text-[#A34823]" />
-              <span>Direct official links only</span>
-            </div>
-          </div>
-
-          {/* DSA Patterns */}
-          <div>
-            <h4 className="text-xs font-semibold uppercase tracking-wider mb-4 font-mono text-[#272624]">
+  if (usesSlimFooter(pathname)) {
+    return (
+      <footer className="border-t border-border bg-surface-secondary text-body">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-6 gap-y-2 px-4 py-4 text-xs sm:px-6 lg:px-8">
+          <p className="whitespace-nowrap">&copy; PrepForge</p>
+          <nav aria-label="Footer" className="flex flex-wrap items-center gap-x-4 gap-y-1">
+            <Link href="/dsa-patterns" className="whitespace-nowrap hover:text-accent-hover">
               DSA Patterns
-            </h4>
-            <ul className="space-y-2.5 text-xs">
-              {["two-pointers", "sliding-window", "binary-search", "trees", "graphs", "dynamic-programming"].map((slug) => (
-                <li key={slug}>
-                  <Link
-                    href={`/dsa-patterns/${slug}`}
-                    className="transition capitalize text-[#383431] hover:text-[#A34823]"
-                  >
-                    {slug.replace(/-/g, " ")}
-                  </Link>
-                </li>
-              ))}
-            </ul>
+            </Link>
+            <Link href="/roadmaps" className="whitespace-nowrap hover:text-accent-hover">
+              Roadmaps
+            </Link>
+            <Link href="/interview-questions" className="whitespace-nowrap hover:text-accent-hover">
+              Interview Prep
+            </Link>
+            <Link href="/projects" className="whitespace-nowrap hover:text-accent-hover">
+              Project Lab
+            </Link>
+          </nav>
+        </div>
+      </footer>
+    );
+  }
+
+  return (
+    <footer className="border-t border-border bg-surface-secondary text-body">
+      <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 md:py-14 lg:px-8">
+        <div className="grid grid-cols-2 gap-x-6 gap-y-10 md:grid-cols-3 lg:grid-cols-6 lg:gap-x-8">
+          <div className="col-span-2 space-y-4 md:col-span-3 lg:col-span-2">
+            <Link href="/" className="inline-flex items-center gap-2.5">
+              <span className="flex h-9 w-9 items-center justify-center rounded-control bg-accent text-accent-text shadow-sm">
+                <Flame className="h-5 w-5" aria-hidden="true" />
+              </span>
+              <span className="tabular-nums text-base font-bold tracking-widest text-heading">PREPFORGE</span>
+            </Link>
+            <p className="tabular-nums text-xs font-semibold uppercase tracking-wider text-heading">
+              BUILD SKILLS. CRACK INTERVIEWS.
+            </p>
+            <p className="max-w-xs text-sm leading-relaxed">
+              Curated DSA patterns, developer roadmaps, interview questions and portfolio projects in one place.
+            </p>
           </div>
 
-          {/* Developer Hub */}
-          <div>
-            <h4 className="text-xs font-semibold uppercase tracking-wider mb-4 font-mono text-[#272624]">
-              Developer Hub
-            </h4>
-            <ul className="space-y-2.5 text-xs">
-              {[
-                { label: "JavaScript Runtime", href: "/developer/javascript" },
-                { label: "TypeScript Generics", href: "/developer/typescript" },
-                { label: "React Fiber & Hooks", href: "/developer/react" },
-                { label: "Next.js App Router", href: "/developer/nextjs" },
-                { label: "Node.js Streams", href: "/developer/nodejs" },
-                { label: "PostgreSQL & SQL", href: "/developer/postgresql" },
-              ].map((item) => (
-                <li key={item.href}>
-                  <Link
-                    href={item.href}
-                    className="transition text-[#383431] hover:text-[#A34823]"
-                  >
-                    {item.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          {/* Practice & Resources */}
-          <div>
-            <h4 className="text-xs font-semibold uppercase tracking-wider mb-4 font-mono text-[#272624]">
-              Practice &amp; Roadmaps
-            </h4>
-            <ul className="space-y-2.5 text-xs">
-              <li>
-                <Link
-                  href="/interview-questions"
-                  className="transition text-[#383431] hover:text-[#A34823]"
-                >
-                  Technical Interview Directory
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/projects"
-                  className="transition text-[#383431] hover:text-[#A34823]"
-                >
-                  Project Lab Ideas &amp; Specs
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/roadmaps"
-                  className="transition text-[#383431] hover:text-[#A34823]"
-                >
-                  Structured Learning Roadmaps
-                </Link>
-              </li>
-              <li>
-                <a
-                  href="https://leetcode.com"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 transition text-[#383431] hover:text-[#A34823]"
-                >
-                  <span>LeetCode Official</span>
-                  <ExternalLink className="w-3 h-3 text-[#383431]" />
-                </a>
-              </li>
-              <li>
-                <a
-                  href="https://developer.mozilla.org"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 transition text-[#383431] hover:text-[#A34823]"
-                >
-                  <span>MDN Web Docs</span>
-                  <ExternalLink className="w-3 h-3 text-[#383431]" />
-                </a>
-              </li>
-            </ul>
-          </div>
+          {FOOTER_GROUPS.map(group => (
+            <nav key={group.title} aria-label={group.title}>
+              <h2 className="mb-4 tabular-nums text-xs font-semibold uppercase tracking-wider text-heading">
+                {group.title}
+              </h2>
+              <ul className="space-y-2.5">
+                {group.links.map(link => (
+                  <li key={link.href}>
+                    {link.external ? (
+                      <a href={link.href} target="_blank" rel="noopener noreferrer" className={LINK_CLASSES}>
+                        <span>{link.label}</span>
+                        <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                      </a>
+                    ) : (
+                      <Link href={link.href} className={LINK_CLASSES}>
+                        {link.label}
+                      </Link>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          ))}
         </div>
 
-        {/* Bottom Bar */}
-        <div className="mt-12 pt-8 border-t border-[#99958E] flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#383431]">
-          <p>
-            &copy; 2026 PrepForge. Engineered for ambitious software engineers.
+        <div className="mt-12 flex flex-col items-start justify-between gap-3 border-t border-border pt-6 text-xs sm:flex-row sm:items-center">
+          <p className="tabular-nums font-semibold uppercase tracking-wider text-heading">
+            LEARN · PRACTICE · BUILD
           </p>
-          <div className="flex items-center gap-1">
-            <span>Built with Next.js, TypeScript &amp; Tailwind CSS</span>
-          </div>
+          <p>&copy; PrepForge</p>
         </div>
       </div>
     </footer>

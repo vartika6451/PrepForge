@@ -1,5 +1,5 @@
 import {
-  WebDevQuestion,
+  WebDevQuestionSummary,
   PracticeMode,
   ConfidenceLevel,
   MistakeCategory,
@@ -21,9 +21,9 @@ const MISTAKE_LABELS: Record<MistakeCategory, string> = {
 
 export function computeLearningInsights(
   store: UserPracticeStore,
-  allQuestions: WebDevQuestion[]
+  allQuestions: WebDevQuestionSummary[]
 ): LearningInsights {
-  const questionMap = new Map<string, WebDevQuestion>();
+  const questionMap = new Map<string, WebDevQuestionSummary>();
   allQuestions.forEach((q) => questionMap.set(q.slug, q));
 
   const attempts = store.attempts || {};

@@ -17,6 +17,12 @@ import {
   getProjectsForTech,
 } from "@/lib/data";
 import { DifficultyBadge } from "@/components/ui/DifficultyBadge";
+import { Container } from "@/components/ui/Container";
+import { Card } from "@/components/ui/Card";
+import { Badge } from "@/components/ui/Badge";
+import { Button } from "@/components/ui/Button";
+import { BookmarkProvider } from "@/components/bookmarks/BookmarkProvider";
+import { BookmarkButton } from "@/components/bookmarks/BookmarkButton";
 
 interface PageProps {
   params: Promise<{ slug: string }>;
@@ -40,6 +46,11 @@ export async function generateMetadata(props: PageProps): Promise<Metadata> {
   return {
     title: `${tech.name} Learning Roadmap, Interview Questions & Resources`,
     description: tech.description,
+    openGraph: {
+      title: `${tech.name} Learning Roadmap | PrepForge`,
+      description: tech.description,
+      type: "article",
+    },
   };
 }
 
@@ -362,31 +373,29 @@ export default async function TechnologyDetailPage(props: PageProps) {
   const roadmapStages = getTechRoadmapStages(slug);
 
   return (
-    <div className="min-h-screen bg-[#AAA7A3] text-[#272624]">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 md:py-16 space-y-16">
+    <div className="min-h-screen bg-canvas text-heading">
+      <Container className="space-y-14 py-10 md:py-14">
         {/* Breadcrumb Navigation */}
         <nav
-          className="flex items-center gap-2 text-xs font-mono text-[#383431]"
+          className="flex items-center gap-2 text-xs tabular-nums text-body"
           aria-label="Breadcrumb"
         >
-          <Link href="/" className="hover:text-[#272624] transition">
+          <Link href="/" className="hover:text-heading transition">
             Home
           </Link>
-          <ChevronRight className="w-3.5 h-3.5 text-[#5A5652]" />
-          <Link href="/developer" className="hover:text-[#272624] transition">
+          <ChevronRight className="w-3.5 h-3.5 text-body/80" />
+          <Link href="/developer" className="hover:text-heading transition">
             Developer Hub
           </Link>
-          <ChevronRight className="w-3.5 h-3.5 text-[#5A5652]" />
+          <ChevronRight className="w-3.5 h-3.5 text-body/80" />
           <span className="text-accent-hover font-semibold">{tech.name}</span>
         </nav>
 
         {/* Header Banner */}
-        <div className="p-8 rounded-3xl border border-[#99958E] bg-[#CFCCC6] space-y-6 shadow-sm">
+        <Card padding="lg" className="space-y-6">
           <div className="flex flex-wrap items-center justify-between gap-4">
-            <span className="text-xs px-2.5 py-1 rounded-full font-mono font-medium border border-[#A34823]/30 bg-[#C9A28E]/40 text-accent-hover">
-              {tech.category}
-            </span>
-            <div className="flex items-center gap-3 text-xs text-[#383431] font-mono">
+            <Badge tone="accent">{tech.category}</Badge>
+            <div className="flex items-center gap-3 text-xs text-body tabular-nums">
               <span>{freeResources.length} Free Guides</span>
               <span>•</span>
               <span>{interviewQuestions.length} Interview Qs</span>
@@ -396,62 +405,62 @@ export default async function TechnologyDetailPage(props: PageProps) {
           </div>
 
           <div>
-            <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-[#272624] tracking-tight">
+            <h1 className="text-title font-bold text-heading sm:text-display">
               {tech.name} Masterclass
             </h1>
             <p className="text-lg text-accent-hover font-medium mt-2">
               {tech.tagline}
             </p>
-            <p className="text-sm text-[#383431] mt-2 max-w-3xl leading-relaxed">
+            <p className="text-sm text-body mt-2 max-w-3xl leading-relaxed">
               {tech.description}
             </p>
           </div>
 
           {/* Quick jump nav anchors */}
-          <div className="flex flex-wrap gap-2 pt-4 border-t border-[#99958E] text-xs">
+          <div className="flex flex-wrap gap-2 pt-4 border-t border-border text-xs">
             <a
               href="#roadmap"
-              className="px-3 py-1.5 rounded-lg bg-[#BBB7B0] text-[#272624] hover:bg-[#A59B9F] border border-[#99958E] transition"
+              className="rounded-full border border-border bg-surface-secondary px-3 py-1.5 text-heading transition-colors hover:bg-canvas focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
             >
               A. Roadmap
             </a>
             <a
               href="#free-resources"
-              className="px-3 py-1.5 rounded-lg bg-[#BBB7B0] text-[#272624] hover:bg-[#A59B9F] border border-[#99958E] transition"
+              className="rounded-full border border-border bg-surface-secondary px-3 py-1.5 text-heading transition-colors hover:bg-canvas focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
             >
               B. Free Resources ({freeResources.length})
             </a>
             <a
               href="#paid-courses"
-              className="px-3 py-1.5 rounded-lg bg-[#BBB7B0] text-[#272624] hover:bg-[#A59B9F] border border-[#99958E] transition"
+              className="rounded-full border border-border bg-surface-secondary px-3 py-1.5 text-heading transition-colors hover:bg-canvas focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
             >
               C. Paid Courses ({paidCourses.length})
             </a>
             <a
               href="#interview-questions"
-              className="px-3 py-1.5 rounded-lg bg-[#BBB7B0] text-[#272624] hover:bg-[#A59B9F] border border-[#99958E] transition"
+              className="rounded-full border border-border bg-surface-secondary px-3 py-1.5 text-heading transition-colors hover:bg-canvas focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
             >
               D. Interview Questions ({interviewQuestions.length})
             </a>
             <a
               href="#projects"
-              className="px-3 py-1.5 rounded-lg bg-[#BBB7B0] text-[#272624] hover:bg-[#A59B9F] border border-[#99958E] transition"
+              className="rounded-full border border-border bg-surface-secondary px-3 py-1.5 text-heading transition-colors hover:bg-canvas focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
             >
               E. Projects ({projects.length})
             </a>
           </div>
-        </div>
+        </Card>
 
         {/* SECTION A: LEARNING ROADMAP */}
         <section id="roadmap" className="space-y-6 scroll-mt-20">
-          <div className="border-b border-[#99958E] pb-4">
-            <span className="text-xs font-mono text-accent-hover uppercase tracking-wider font-semibold">
+          <div className="border-b border-border pb-4">
+            <span className="text-xs tabular-nums text-accent-hover uppercase tracking-wider font-semibold">
               Section A
             </span>
-            <h2 className="text-2xl font-bold text-[#272624] mt-1">
+            <h2 className="text-2xl font-bold text-heading mt-1">
               Structured Learning Roadmap
             </h2>
-            <p className="text-xs text-[#383431] mt-1">
+            <p className="text-xs text-body mt-1">
               Progress through {tech.name} mastery from basic syntax to production architecture.
             </p>
           </div>
@@ -460,20 +469,20 @@ export default async function TechnologyDetailPage(props: PageProps) {
             {roadmapStages.map((st, idx) => (
               <div
                 key={st.stage}
-                className="p-6 rounded-2xl border border-[#99958E] bg-[#CFCCC6] space-y-4 relative shadow-sm"
+                className="p-6 rounded-card border border-border bg-surface space-y-4 relative shadow-sm"
               >
                 <div className="flex items-center justify-between">
-                  <span className="px-2 py-0.5 rounded text-[11px] font-mono font-bold uppercase bg-[#BBB7B0] text-accent-hover border border-[#99958E]">
+                  <span className="px-2 py-0.5 rounded text-[11px] tabular-nums font-bold uppercase bg-surface-secondary text-accent-hover border border-border">
                     Level 0{idx + 1}
                   </span>
-                  <span className="text-xs font-mono text-[#383431]">{st.stage}</span>
+                  <span className="text-xs tabular-nums text-body">{st.stage}</span>
                 </div>
 
                 <div>
-                  <h3 className="text-base font-bold text-[#272624]">{st.title}</h3>
+                  <h3 className="text-base font-bold text-heading">{st.title}</h3>
                 </div>
 
-                <ul className="space-y-2 text-xs text-[#383431]">
+                <ul className="space-y-2 text-xs text-body">
                   {st.skills.map((skill, sIdx) => (
                     <li key={sIdx} className="flex items-start gap-2">
                       <CheckCircle2 className="w-3.5 h-3.5 text-accent-hover mt-0.5 shrink-0" />
@@ -488,48 +497,50 @@ export default async function TechnologyDetailPage(props: PageProps) {
 
         {/* SECTION B: FREE LEARNING RESOURCES */}
         <section id="free-resources" className="space-y-6 scroll-mt-20">
-          <div className="border-b border-[#99958E] pb-4">
-            <span className="text-xs font-mono text-accent-hover uppercase tracking-wider font-semibold">
+          <div className="border-b border-border pb-4">
+            <span className="text-xs tabular-nums text-accent-hover uppercase tracking-wider font-semibold">
               Section B
             </span>
-            <h2 className="text-2xl font-bold text-[#272624] mt-1">
+            <h2 className="text-2xl font-bold text-heading mt-1">
               Free Official Documentation &amp; Curated Tutorials ({freeResources.length})
             </h2>
-            <p className="text-xs text-[#383431] mt-1">
+            <p className="text-xs text-body mt-1">
               Authoritative industry references, official handbooks, and interactive sandbox guides.
             </p>
           </div>
 
           {freeResources.length === 0 ? (
-            <p className="text-xs text-[#383431] py-6">Official documentation links being verified.</p>
+            <p className="text-xs text-body py-6">Official documentation links being verified.</p>
           ) : (
+            <BookmarkProvider types={["resource"]}>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
               {freeResources.map((res) => (
                 <div
                   key={res.id}
-                  className="p-6 rounded-2xl border border-[#99958E] bg-[#CFCCC6] hover:bg-[#BBB7B0] transition flex flex-col justify-between space-y-4 shadow-sm"
+                  className="p-6 rounded-card border border-border bg-surface hover:bg-surface-secondary transition flex flex-col justify-between space-y-4 shadow-sm"
                 >
                   <div className="space-y-3">
                     <div className="flex items-center justify-between">
-                      <span className="px-2 py-0.5 rounded text-[10px] font-mono text-accent-hover bg-[#C9A28E]/40 border border-[#A34823]/30">
+                      <span className="px-2 py-0.5 rounded text-[10px] tabular-nums text-accent-hover bg-accent-muted/40 border border-accent/30">
                         {res.resourceType}
                       </span>
-                      <span className="text-[10px] font-mono text-[#383431]">
+                      <span className="flex items-center gap-2 text-[10px] tabular-nums text-body">
                         {res.level}
+                        <BookmarkButton itemType="resource" itemId={res.id} label={res.title} />
                       </span>
                     </div>
 
-                    <h3 className="text-base font-bold text-[#272624]">
+                    <h3 className="text-base font-bold text-heading">
                       {res.title}
                     </h3>
 
-                    <p className="text-xs text-[#383431] leading-relaxed">
+                    <p className="text-xs text-body leading-relaxed">
                       {res.description}
                     </p>
                   </div>
 
-                  <div className="pt-4 border-t border-[#99958E] flex items-center justify-between text-xs">
-                    <span className="text-[#383431] font-mono text-[11px] truncate max-w-[160px]">
+                  <div className="pt-4 border-t border-border flex items-center justify-between text-xs">
+                    <span className="text-body tabular-nums text-[11px] truncate max-w-[160px]">
                       {res.provider}
                     </span>
                     <a
@@ -545,25 +556,26 @@ export default async function TechnologyDetailPage(props: PageProps) {
                 </div>
               ))}
             </div>
+            </BookmarkProvider>
           )}
         </section>
 
         {/* SECTION C: PAID COURSES */}
         <section id="paid-courses" className="space-y-6 scroll-mt-20">
-          <div className="border-b border-[#99958E] pb-4">
-            <span className="text-xs font-mono text-accent-hover uppercase tracking-wider font-semibold">
+          <div className="border-b border-border pb-4">
+            <span className="text-xs tabular-nums text-accent-hover uppercase tracking-wider font-semibold">
               Section C
             </span>
-            <h2 className="text-2xl font-bold text-[#272624] mt-1">
+            <h2 className="text-2xl font-bold text-heading mt-1">
               Verified Paid Courses ({paidCourses.length})
             </h2>
-            <p className="text-xs text-[#383431] mt-1">
+            <p className="text-xs text-body mt-1">
               Top-rated commercial instruction from recognized industry authors with verified course scopes.
             </p>
           </div>
 
           {paidCourses.length === 0 ? (
-            <div className="p-6 rounded-2xl border border-[#99958E] bg-[#CFCCC6] text-[#383431] text-xs">
+            <div className="p-6 rounded-card border border-border bg-surface text-body text-xs">
               Free official documentation is currently recommended as the primary source for {tech.name}.
             </div>
           ) : (
@@ -571,32 +583,32 @@ export default async function TechnologyDetailPage(props: PageProps) {
               {paidCourses.map((c) => (
                 <div
                   key={c.id}
-                  className="p-6 rounded-2xl border border-[#99958E] bg-[#CFCCC6] hover:bg-[#BBB7B0] transition flex flex-col justify-between space-y-4 shadow-sm"
+                  className="p-6 rounded-card border border-border bg-surface hover:bg-surface-secondary transition flex flex-col justify-between space-y-4 shadow-sm"
                 >
                   <div className="space-y-3">
                     <div className="flex items-center justify-between">
-                      <span className="text-xs font-mono text-accent-hover bg-[#C9A28E]/40 border border-[#A34823]/30 px-2.5 py-0.5 rounded-full font-medium">
+                      <span className="text-xs tabular-nums text-accent-hover bg-accent-muted/40 border border-accent/30 px-2.5 py-0.5 rounded-full font-medium">
                         {c.pricingCategory} • {c.level}
                       </span>
-                      <span className="text-xs font-mono text-[#383431]">{c.provider}</span>
+                      <span className="text-xs tabular-nums text-body">{c.provider}</span>
                     </div>
 
                     <div>
-                      <h3 className="text-base font-bold text-[#272624]">{c.title}</h3>
-                      <p className="text-xs text-[#383431] mt-1">
-                        Instructor: <strong className="text-[#272624]">{c.instructor}</strong>
+                      <h3 className="text-base font-bold text-heading">{c.title}</h3>
+                      <p className="text-xs text-body mt-1">
+                        Instructor: <strong className="text-heading">{c.instructor}</strong>
                       </p>
                     </div>
 
                     <div className="space-y-1.5 pt-1">
-                      <span className="text-[11px] font-mono text-[#383431] uppercase font-semibold">
+                      <span className="text-[11px] tabular-nums text-body uppercase font-semibold">
                         Coverage Highlights:
                       </span>
                       <div className="flex flex-wrap gap-1.5">
                         {c.topicCoverage.map((topic) => (
                           <span
                             key={topic}
-                            className="text-[10px] px-2 py-0.5 rounded bg-[#BBB7B0] text-[#272624] border border-[#99958E] font-mono"
+                            className="text-[10px] px-2 py-0.5 rounded bg-surface-secondary text-heading border border-border"
                           >
                             {topic}
                           </span>
@@ -605,12 +617,12 @@ export default async function TechnologyDetailPage(props: PageProps) {
                     </div>
                   </div>
 
-                  <div className="pt-4 border-t border-[#99958E] flex justify-end">
+                  <div className="pt-4 border-t border-border flex justify-end">
                     <a
                       href={c.officialUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold text-white bg-[#A34823] hover:bg-[#8F3D1C] transition cursor-pointer"
+                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold text-white bg-accent hover:bg-accent-hover transition cursor-pointer"
                     >
                       <span>View Official Course Page</span>
                       <ExternalLink className="w-3.5 h-3.5 text-white" />
@@ -624,20 +636,20 @@ export default async function TechnologyDetailPage(props: PageProps) {
 
         {/* SECTION D: INTERVIEW QUESTIONS */}
         <section id="interview-questions" className="space-y-6 scroll-mt-20">
-          <div className="border-b border-[#99958E] pb-4">
-            <span className="text-xs font-mono text-accent-hover uppercase tracking-wider font-semibold">
+          <div className="border-b border-border pb-4">
+            <span className="text-xs tabular-nums text-accent-hover uppercase tracking-wider font-semibold">
               Section D
             </span>
-            <h2 className="text-2xl font-bold text-[#272624] mt-1">
+            <h2 className="text-2xl font-bold text-heading mt-1">
               Frequently Asked Interview Questions ({interviewQuestions.length})
             </h2>
-            <p className="text-xs text-[#383431] mt-1">
+            <p className="text-xs text-body mt-1">
               Deep-dive technical questions organized by topic with original explanations and code snippets.
             </p>
           </div>
 
           {interviewQuestions.length === 0 ? (
-            <div className="p-6 rounded-2xl border border-[#99958E] bg-[#CFCCC6] text-[#383431] text-xs">
+            <div className="p-6 rounded-card border border-border bg-surface text-body text-xs">
               Interview questions for {tech.name} are currently being added. Explore other topics in the Interview Questions directory.
             </div>
           ) : (
@@ -646,27 +658,27 @@ export default async function TechnologyDetailPage(props: PageProps) {
                 <Link
                   key={iq.id}
                   href={`/interview-questions/${iq.technologySlug}/${iq.slug}`}
-                  className="group p-6 rounded-2xl border border-[#99958E] bg-[#CFCCC6] hover:bg-[#BBB7B0] hover:border-[#A34823]/50 transition flex flex-col justify-between space-y-4 shadow-sm"
+                  className="group p-6 rounded-card border border-border bg-surface hover:bg-surface-secondary hover:border-accent/50 transition flex flex-col justify-between space-y-4 shadow-sm"
                 >
                   <div className="space-y-2.5">
                     <div className="flex items-center gap-2">
-                      <span className="text-xs font-mono text-accent-hover uppercase font-semibold">
+                      <span className="text-xs tabular-nums text-accent-hover uppercase font-semibold">
                         {iq.topic}
                       </span>
-                      <span className="text-[#5A5652]">•</span>
+                      <span className="text-body/80">•</span>
                       <DifficultyBadge difficulty={iq.difficulty} />
                     </div>
 
-                    <h3 className="text-base font-bold text-[#272624] group-hover:text-accent-hover transition">
+                    <h3 className="text-base font-bold text-heading group-hover:text-accent-hover transition">
                       {iq.title}
                     </h3>
 
-                    <p className="text-xs text-[#383431] line-clamp-3 leading-relaxed">
+                    <p className="text-xs text-body line-clamp-3 leading-relaxed">
                       {iq.explanation}
                     </p>
                   </div>
 
-                  <div className="pt-4 border-t border-[#99958E] flex items-center justify-between text-xs text-[#383431] font-mono">
+                  <div className="pt-4 border-t border-border flex items-center justify-between text-xs text-body tabular-nums">
                     <span>{iq.keyTakeaways.length} Key Takeaways</span>
                     <span className="text-accent-hover group-hover:translate-x-1 transition flex items-center gap-1 font-sans font-medium">
                       Read Explanation <ArrowRight className="w-3.5 h-3.5" />
@@ -680,20 +692,20 @@ export default async function TechnologyDetailPage(props: PageProps) {
 
         {/* SECTION E: PROJECTS */}
         <section id="projects" className="space-y-6 scroll-mt-20">
-          <div className="border-b border-[#99958E] pb-4">
-            <span className="text-xs font-mono text-accent-hover uppercase tracking-wider font-semibold">
+          <div className="border-b border-border pb-4">
+            <span className="text-xs tabular-nums text-accent-hover uppercase tracking-wider font-semibold">
               Section E
             </span>
-            <h2 className="text-2xl font-bold text-[#272624] mt-1">
+            <h2 className="text-2xl font-bold text-heading mt-1">
               Applied Portfolio Projects ({projects.length})
             </h2>
-            <p className="text-xs text-[#383431] mt-1">
+            <p className="text-xs text-body mt-1">
               Real-world software projects that put {tech.name} into practice with concrete implementation milestones.
             </p>
           </div>
 
           {projects.length === 0 ? (
-            <div className="p-6 rounded-2xl border border-[#99958E] bg-[#CFCCC6] text-[#383431] text-xs">
+            <div className="p-6 rounded-card border border-border bg-surface text-body text-xs">
               Visit the Project Lab to explore multi-technology full-stack blueprints.
             </div>
           ) : (
@@ -702,26 +714,26 @@ export default async function TechnologyDetailPage(props: PageProps) {
                 <Link
                   key={proj.id}
                   href={`/projects/${proj.slug}`}
-                  className="group p-6 rounded-2xl border border-[#99958E] bg-[#CFCCC6] hover:bg-[#BBB7B0] hover:border-[#A34823]/50 transition flex flex-col justify-between space-y-4 shadow-sm"
+                  className="group p-6 rounded-card border border-border bg-surface hover:bg-surface-secondary hover:border-accent/50 transition flex flex-col justify-between space-y-4 shadow-sm"
                 >
                   <div className="space-y-3">
                     <div className="flex items-center justify-between">
-                      <span className="text-xs font-mono text-accent-hover font-medium">
+                      <span className="text-xs tabular-nums text-accent-hover font-medium">
                         {proj.category}
                       </span>
                       <DifficultyBadge difficulty={proj.difficulty} />
                     </div>
 
-                    <h3 className="text-base font-bold text-[#272624] group-hover:text-accent-hover transition">
+                    <h3 className="text-base font-bold text-heading group-hover:text-accent-hover transition">
                       {proj.title}
                     </h3>
 
-                    <p className="text-xs text-[#383431] line-clamp-3 leading-relaxed">
+                    <p className="text-xs text-body line-clamp-3 leading-relaxed">
                       {proj.description}
                     </p>
                   </div>
 
-                  <div className="pt-4 border-t border-[#99958E] flex items-center justify-between text-xs text-[#383431]">
+                  <div className="pt-4 border-t border-border flex items-center justify-between text-xs text-body">
                     <span>{proj.milestones.length} Implementation Phases</span>
                     <span className="text-accent-hover group-hover:translate-x-1 transition flex items-center gap-1 font-medium">
                       View Blueprint <ArrowRight className="w-3.5 h-3.5" />
@@ -734,16 +746,16 @@ export default async function TechnologyDetailPage(props: PageProps) {
         </section>
 
         {/* Back button */}
-        <div className="pt-8 border-t border-[#99958E] flex justify-between items-center text-xs">
-          <Link
-            href="/developer"
-            className="inline-flex items-center gap-1.5 text-[#383431] hover:text-[#272624] transition font-medium"
-          >
-            <ChevronRight className="w-4 h-4 rotate-180" />
-            <span>Back to Web Development Hub</span>
-          </Link>
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-6">
+          <Button href="/developer" variant="ghost" size="sm">
+            <ChevronRight aria-hidden="true" className="h-4 w-4 rotate-180" />
+            Back to Web Development Hub
+          </Button>
+          <Button href="/roadmaps" variant="secondary" size="sm">
+            Browse roadmaps
+          </Button>
         </div>
-      </div>
+      </Container>
     </div>
   );
 }

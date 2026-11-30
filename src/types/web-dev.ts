@@ -44,6 +44,12 @@ export interface QuestionReference {
   url: string;
 }
 
+/** Lightweight question fields used by lists, progress views and insights. */
+export type WebDevQuestionSummary = Pick<
+  WebDevQuestion,
+  "id" | "slug" | "title" | "summary" | "topic" | "mode" | "difficulty"
+>;
+
 export interface WebDevQuestion {
   id: string;
   slug: string;

@@ -14,12 +14,12 @@ Functional bugs found while auditing `prepforge-overhaul`. Security issues are i
 | B-04 | High | Calendar and planner start on a hardcoded date, 2026-10-17 | Fixed |
 | B-05 | Medium | ⌘K / Ctrl+K search shortcut advertised but not wired; Escape did nothing | Fixed |
 | B-06 | Medium | README setup steps reference a missing `.env.example` and an uninstalled `ts-node` | Fixed |
-| B-07 | Medium | Two separate progress systems (localStorage and Postgres) | Open |
-| B-08 | Medium | Server-side "today" uses the server timezone, not the user's | Open |
+| B-07 | Medium | Two separate progress systems (localStorage and Postgres) | Open (not done in stage 2) |
+| B-08 | Medium | Server-side "today" uses the server timezone, not the user's | Fixed |
 | B-09 | Low | The SQL "tester" never runs SQL and accepts any `SELECT` | Open |
 | B-10 | Low | Prisma schema and seed are unused at runtime | Fixed |
-| B-11 | Low | Notifications GET performs inserts; concurrent calls can duplicate | Open |
-| B-12 | Low | Revision completion can be posted repeatedly, creating duplicate schedules | Open |
+| B-11 | Low | Notifications GET performs inserts; concurrent calls can duplicate | Fixed |
+| B-12 | Low | Revision completion can be posted repeatedly, creating duplicate schedules | Fixed |
 | B-13 | Low | package-lock.json out of sync with transitive deps; lockfile regenerated and repaired on a CI runner, committed | Fixed |
 
 ## Details
@@ -80,6 +80,7 @@ Functional bugs found while auditing `prepforge-overhaul`. Security issues are i
   - Rewrote the README database section.
 
 ### B-07 Two progress systems (Medium): Open
+- **Stage 2 status:** not changed. Syncing the web-dev `localStorage` progress to Postgres needs a new table, an import of existing local data and conflict rules, and was left out rather than done partly. New modules (roadmaps, projects, interview, bookmarks) store progress in Postgres.
 - **What happens:**
   - `src/lib/web-dev-progress.ts` keeps web-dev practice progress in `localStorage`, keyed by slug.
   - The `/api/questions/*`, `/api/revisions` and `/api/bookmarks` routes keep DSA, interview and core-CS progress in Postgres, keyed by `questions.id`.
@@ -89,9 +90,9 @@ Functional bugs found while auditing `prepforge-overhaul`. Security issues are i
   - `/developer/revision` and `/revisions` show different queues.
 - **Proposed fix:** see `IMPROVEMENT_ROADMAP.md`, phase 2.
 
-### B-08 Server timezone for "today" (Medium): Open
+### B-08 Server timezone for "today" (Medium): Fixed
 - **What happens:** routes such as `dashboard`, `revisions`, `notifications`, `planner/*` and `calendar/summary` compute today on the server, which is UTC on Vercel.
-- **Proposed fix:** add `profiles.timezone`, filled from `Intl.DateTimeFormat().resolvedOptions().timeZone` at onboarding, and compute dates in that zone.
+- **Fix:** migration 0003 adds `profiles.timezone` (default `UTC`). Onboarding and settings send the browser zone. `src/lib/time.ts` and `src/lib/user-time.ts` (`getUserToday`) compute dates in that zone for the dashboard, revisions, notifications, planner, calendar summary, question progress and analytics stats helpers. Not run against a database in the build sandbox.
 
 ### B-09 SQL tester is a mock (Low): Open
 - **What happens:** `src/app/api/questions/sql-test/route.ts` pattern-matches two questions and returns "Verified" for any other `SELECT`.
@@ -104,16 +105,17 @@ Functional bugs found while auditing `prepforge-overhaul`. Security issues are i
   - `prisma/seed.ts` seeds only technologies and patterns, and its other imports are unused.
 - **Fix:** removed `prisma`, `@prisma/client` and the `prisma/` directory. Raw SQL in `db/migrations` is the only schema. Git history keeps the old files.
 
-### B-11 Notifications GET writes (Low): Open
+### B-11 Notifications GET writes (Low): Fixed
 - **What happens:** `api/notifications/route.ts` inserts reminder notifications inside a GET, using a check-then-insert sequence.
-- **Proposed fix:** add a unique key per user, type and day, then `ON CONFLICT DO NOTHING`, or generate notifications in a scheduled job.
+- **Fix:** migration 0003 adds `notifications.dedupe_key` with a unique partial index on `(user_id, dedupe_key)`. Inserts use `ON CONFLICT ... DO NOTHING`, so concurrent calls cannot duplicate. The GET still writes; a scheduled job remains an option. Migration 0003 also adds the partial unique index `uq_revision_open_per_question` (one open revision per user and question).
 
 ### B-17 Progress route reset confidence and stacked revisions (Low): Fixed
 - **What happens:** every progress post wrote `confidence_level = 3` even when the client sent none, so a notes-only save reset it. `scheduleRevision` used `ON CONFLICT DO NOTHING` on a table with no unique constraint, so each solve toggle added another open revision.
 - **Fix:** confidence is only written when sent (default 3 on first insert). A revision is inserted only if the user has no open one for that question. The DSA list also stops sending `scheduleRevision` when one is already open. The request shape is unchanged. Not run against a database in the build sandbox.
 
-### B-12 Repeated revision completion (Low): Open
-- **What happens:** `api/revisions/[id]/complete` doesn't check `is_completed`, so repeated posts insert extra future schedules.
+### B-12 Repeated revision completion (Low): Fixed
+- **What happens:** `api/revisions/[id]/complete` didn't check `is_completed`, so repeated posts inserted extra future schedules and bumped `revised_count` again.
+- **Fix:** the UPDATE now has `AND is_completed = FALSE` and is scoped by `user_id`. When it matches no row the route returns 409 and does nothing else (no counter bump, no new schedule). The revisions page refreshes its list on 409. Not run against a database in the build sandbox.
 
 ### B-13 Stale package-lock.json (Low): Fixed
 - **What happens:** `npm ci` fails in CI because `package-lock.json` is missing or has mismatched transitive entries (for example vitest, vite, rolldown, source-map-js). Top-level dependencies match.

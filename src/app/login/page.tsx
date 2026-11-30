@@ -3,8 +3,12 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Flame, Eye, EyeOff, ArrowRight, ShieldCheck, AlertCircle } from "lucide-react";
+import { Eye, EyeOff, ArrowRight, ShieldCheck } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
+import { AuthCard } from "@/components/auth/AuthCard";
+import { Button } from "@/components/ui/Button";
+import { CONTROL_CLASSES } from "@/components/ui/Field";
+import { Input } from "@/components/ui/Input";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -65,39 +69,24 @@ export default function LoginPage() {
 
   return (
     <div className="min-h-[calc(100vh-4rem)] flex items-center justify-center px-4 py-12">
-      <div className="w-full max-w-md">
-        {/* Brand header */}
-        <div className="text-center mb-8">
-          <Link href="/" className="inline-flex items-center gap-2 mb-4 group">
-            <div className="w-10 h-10 rounded-xl bg-accent flex items-center justify-center text-white shadow-lg group-hover:scale-105 transition transform">
-              <Flame className="w-6 h-6 text-white" />
-            </div>
-            <span className="text-2xl font-bold tracking-tight text-heading">
-              Prep<span className="text-accent-hover">Forge</span>
-            </span>
-          </Link>
-          <h1 className="text-2xl font-bold text-heading tracking-tight">Welcome back</h1>
-          <p className="text-sm text-body mt-1">
-            Sign in to continue your personalized preparation journey.
-          </p>
-        </div>
-
-        {/* Card */}
-        <div className="rounded-2xl border border-border bg-surface p-6 sm:p-8 shadow-2xl">
-          {error && (
-            <div className="mb-6 p-3.5 rounded-xl bg-surface-secondary border border-status-danger/40 text-xs text-status-danger flex items-start gap-2.5">
-              <AlertCircle className="w-4 h-4 text-status-danger flex-shrink-0 mt-0.5" />
-              <span>{error}</span>
-            </div>
-          )}
-
+      <AuthCard
+        title="Welcome back"
+        subtitle="Sign in to continue your personalized preparation journey."
+        error={error}
+        footer={
+          <div className="mt-6 flex items-center justify-center gap-2 text-xs text-body">
+            <ShieldCheck className="w-4 h-4 text-status-success" aria-hidden="true" />
+            <span>Secure HTTP-only JWT sessions • Private user isolation</span>
+          </div>
+        }
+      >
           {/* Google Sign In Button */}
-          <button
+          <Button
             onClick={handleGoogleOAuth}
-            type="button"
-            className="w-full py-2.5 px-4 rounded-xl border border-border bg-surface-secondary hover:bg-canvas hover:border-accent text-xs sm:text-sm font-medium text-heading transition flex items-center justify-center gap-2.5 mb-6 shadow-sm"
+            variant="secondary"
+            className="w-full mb-6"
           >
-            <svg className="w-4 h-4" viewBox="0 0 24 24">
+            <svg className="w-4 h-4" viewBox="0 0 24 24" aria-hidden="true">
               <path
                 fill="#4285F4"
                 d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
@@ -116,32 +105,28 @@ export default function LoginPage() {
               />
             </svg>
             <span>Continue with Google</span>
-          </button>
+          </Button>
 
           <div className="relative mb-6">
             <div className="absolute inset-0 flex items-center">
               <div className="w-full border-t border-border" />
             </div>
             <div className="relative flex justify-center text-xs uppercase">
-              <span className="bg-surface px-3 text-body font-mono">Or log in with email</span>
+              <span className="bg-surface px-3 text-body tabular-nums">Or log in with email</span>
             </div>
           </div>
 
           {/* Form */}
           <form onSubmit={handleSubmit} className="space-y-4">
-            <div>
-              <label htmlFor="login-field-1" className="block text-xs font-medium text-body mb-1.5">
-                Email Address
-              </label>
-              <input id="login-field-1"
-                type="email"
-                required
-                value={email}
-                onChange={e => setEmail(e.target.value)}
-                placeholder="alex@example.com"
-                className="w-full px-3.5 py-2.5 rounded-xl border border-border bg-surface-secondary text-sm text-heading placeholder-body focus:outline-none focus:border-accent focus:ring-1 focus:ring-accent transition"
-              />
-            </div>
+            <Input
+              id="login-field-1"
+              label="Email Address"
+              type="email"
+              required
+              value={email}
+              onChange={e => setEmail(e.target.value)}
+              placeholder="alex@example.com"
+            />
 
             <div>
               <div className="flex items-center justify-between mb-1.5">
@@ -163,7 +148,7 @@ export default function LoginPage() {
                 value={password}
                 onChange={e => setPassword(e.target.value)}
                 placeholder="••••••••"
-                className="w-full px-3.5 py-2.5 rounded-xl border border-border bg-surface-secondary text-sm text-heading placeholder-body focus:outline-none focus:border-accent focus:ring-1 focus:ring-accent transition"
+                className={CONTROL_CLASSES}
               />
             </div>
 
@@ -190,10 +175,10 @@ export default function LoginPage() {
               </Link>
             </div>
 
-            <button
+            <Button
               type="submit"
               disabled={loading}
-              className="w-full mt-2 py-2.5 px-4 rounded-xl text-sm font-semibold text-white bg-accent hover:bg-accent-hover shadow-md transition disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+              className="w-full mt-2"
             >
               {loading ? (
                 <span>Signing in...</span>
@@ -203,7 +188,7 @@ export default function LoginPage() {
                   <ArrowRight className="w-4 h-4" />
                 </>
               )}
-            </button>
+            </Button>
           </form>
 
           <div className="mt-6 text-center text-xs text-body">
@@ -212,13 +197,7 @@ export default function LoginPage() {
               Create an account
             </Link>
           </div>
-        </div>
-
-        <div className="mt-6 flex items-center justify-center gap-2 text-xs text-body">
-          <ShieldCheck className="w-4 h-4 text-status-success" />
-          <span>Secure HTTP-only JWT sessions • Private user isolation</span>
-        </div>
-      </div>
+      </AuthCard>
     </div>
   );
 }

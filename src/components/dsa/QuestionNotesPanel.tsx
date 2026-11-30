@@ -82,7 +82,7 @@ export function QuestionNotesPanel({
   return (
     <div className="mt-3 pt-3 border-t border-border space-y-3 text-xs">
       <div className="space-y-1.5">
-        <label htmlFor={notesId} className="font-mono font-medium text-heading">
+        <label htmlFor={notesId} className="tabular-nums font-medium text-heading">
           Personal notes
         </label>
         <textarea
@@ -95,7 +95,7 @@ export function QuestionNotesPanel({
           className="w-full px-3 py-2 rounded-lg bg-surface-secondary border border-border text-xs text-heading placeholder:text-body focus:outline-none focus:border-accent"
         />
         <div className="flex items-center justify-between gap-3">
-          <span className="text-body font-mono">
+          <span className="text-body tabular-nums">
             {notes.length}/{MAX_NOTES_LENGTH}
           </span>
           <button
@@ -114,7 +114,7 @@ export function QuestionNotesPanel({
           <span className="text-body">A revision is already scheduled for this problem.</span>
         ) : (
           <>
-            <label htmlFor={daysId} className="font-mono font-medium text-heading">
+            <label htmlFor={daysId} className="tabular-nums font-medium text-heading">
               Revise in
             </label>
             <select

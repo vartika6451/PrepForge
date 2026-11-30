@@ -1,6 +1,8 @@
 import { z } from "zod";
+import { TASK_CATEGORIES } from "@/lib/task-categories";
+import { REPEAT_DAYS } from "@/lib/recurrence";
 
-export const TASK_CATEGORIES = ["dsa", "development", "core_cs", "sql", "system_design", "custom"] as const;
+export { TASK_CATEGORIES };
 export const TASK_PRIORITIES = ["low", "medium", "high", "urgent"] as const;
 
 /** Calendar date in YYYY-MM-DD form that is also a real date (rejects 2026-02-31). */
@@ -22,7 +24,7 @@ export const createTaskSchema = z.object({
   priority: z.enum(TASK_PRIORITIES).default("medium"),
   estimatedMinutes: z.number().int().min(5).max(480).default(45),
   dueDate: isoDateSchema,
-  repeatDays: z.array(z.string().max(12)).max(7).optional(),
+  repeatDays: z.array(z.enum(REPEAT_DAYS)).max(7).optional(),
   relatedQuestionId: z.string().max(100).optional()
 });
 
@@ -32,11 +34,21 @@ export const updateTaskSchema = z
     actualMinutes: z.number().int().min(0).max(1440).optional(),
     notes: z.string().max(2000).optional(),
     title: z.string().trim().min(2).max(255).optional(),
+    description: z.string().max(2000).optional(),
+    category: z.enum(TASK_CATEGORIES).optional(),
+    /** Weekdays the task repeats on. An empty array or null clears recurrence. */
+    repeatDays: z.array(z.enum(REPEAT_DAYS)).max(7).nullable().optional(),
     priority: z.enum(TASK_PRIORITIES).optional(),
     estimatedMinutes: z.number().int().min(5).max(480).optional(),
     dueDate: isoDateSchema.optional()
   })
   .strict();
+
+/** Body for POST /api/tasks/[id]/occurrence: set one occurrence of a recurring task done or pending. */
+export const occurrenceSchema = z.object({
+  date: isoDateSchema,
+  isCompleted: z.boolean()
+});
 
 export type CreateTaskInput = z.infer<typeof createTaskSchema>;
 export type UpdateTaskInput = z.infer<typeof updateTaskSchema>;

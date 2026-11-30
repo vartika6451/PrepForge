@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
 import { query } from "@/lib/db";
+import { getUserToday } from "@/lib/user-time";
 
 export const dynamic = "force-dynamic";
 
@@ -14,7 +15,7 @@ export async function GET(req: NextRequest) {
     const { searchParams } = new URL(req.url);
     const filter = searchParams.get("filter") || "all"; // all, upcoming, overdue, completed
 
-    const todayStr = new Date().toISOString().split("T")[0];
+    const todayStr = await getUserToday(user.id);
 
     let sql = `
       SELECT rs.id, rs.question_id, rs.scheduled_date, rs.is_completed, rs.completed_at,

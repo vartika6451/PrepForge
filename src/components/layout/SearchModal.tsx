@@ -1,13 +1,20 @@
 "use client";
 
-import React, { useState, useEffect, useRef, useMemo } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { Search, X, ExternalLink, ArrowRight, BookOpen, Code, Terminal, Layers, Compass, Hash } from "lucide-react";
-import { searchGlobal } from "@/lib/data";
-import { SearchResultItem } from "@/types";
+import type { SearchResultItem } from "@/types";
 
 const FOCUSABLE =
   'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+const SEARCH_DEBOUNCE_MS = 200;
+
+interface ResolvedSearch {
+  query: string;
+  results: SearchResultItem[];
+  failed: boolean;
+}
 
 interface SearchModalProps {
   isOpen: boolean;
@@ -27,10 +34,36 @@ export function SearchModal({ isOpen, onClose }: SearchModalProps) {
     }
   }
 
-  const results = useMemo(() => {
-    if (!query.trim()) return [];
-    return searchGlobal(query);
-  }, [query]);
+  const [resolved, setResolved] = useState<ResolvedSearch | null>(null);
+  const trimmedQuery = query.trim();
+
+  // Debounced server search. State is only set from async callbacks.
+  useEffect(() => {
+    if (!isOpen || !trimmedQuery) return;
+    const controller = new AbortController();
+    const timer = setTimeout(async () => {
+      try {
+        const res = await fetch(`/api/search?q=${encodeURIComponent(trimmedQuery)}`, {
+          signal: controller.signal,
+        });
+        if (!res.ok) throw new Error(`Search failed with status ${res.status}`);
+        const data: { results?: SearchResultItem[] } = await res.json();
+        setResolved({ query: trimmedQuery, results: data.results ?? [], failed: false });
+      } catch (err) {
+        if (err instanceof DOMException && err.name === "AbortError") return;
+        setResolved({ query: trimmedQuery, results: [], failed: true });
+      }
+    }, SEARCH_DEBOUNCE_MS);
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, [isOpen, trimmedQuery]);
+
+  const isCurrent = resolved !== null && resolved.query === trimmedQuery;
+  const isLoading = trimmedQuery !== "" && !isCurrent;
+  const results = isCurrent ? resolved.results : [];
+  const failed = isCurrent && resolved.failed;
 
   useEffect(() => {
     if (isOpen) {
@@ -81,17 +114,17 @@ export function SearchModal({ isOpen, onClose }: SearchModalProps) {
   const getTypeIcon = (type: SearchResultItem["type"]) => {
     switch (type) {
       case "pattern":
-        return <Layers className="w-4 h-4 text-[#A34823]" />;
+        return <Layers className="w-4 h-4 text-accent" />;
       case "question":
-        return <Code className="w-4 h-4 text-[#A34823]" />;
+        return <Code className="w-4 h-4 text-accent" />;
       case "technology":
-        return <Terminal className="w-4 h-4 text-[#A34823]" />;
+        return <Terminal className="w-4 h-4 text-accent" />;
       case "interview":
-        return <BookOpen className="w-4 h-4 text-[#A34823]" />;
+        return <BookOpen className="w-4 h-4 text-accent" />;
       case "project":
-        return <Compass className="w-4 h-4 text-[#A34823]" />;
+        return <Compass className="w-4 h-4 text-accent" />;
       case "roadmap":
-        return <Hash className="w-4 h-4 text-[#A34823]" />;
+        return <Hash className="w-4 h-4 text-accent" />;
     }
   };
 
@@ -105,12 +138,12 @@ export function SearchModal({ isOpen, onClose }: SearchModalProps) {
         role="dialog"
         aria-modal="true"
         aria-label="Search PrepForge"
-        className="w-full max-w-2xl rounded-2xl border border-[#99958E] bg-[#CFCCC6] shadow-2xl overflow-hidden"
+        className="w-full max-w-2xl rounded-2xl border border-border bg-surface shadow-2xl overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Search Input Bar */}
-        <div className="flex items-center px-4 py-3.5 border-b border-[#99958E] gap-3 bg-[#BBB7B0]/40">
-          <Search className="w-5 h-5 text-[#383431] shrink-0" />
+        <div className="flex items-center px-4 py-3.5 border-b border-border gap-3 bg-surface-secondary/40">
+          <Search className="w-5 h-5 text-body shrink-0" />
           <input
             ref={inputRef}
             type="search"
@@ -118,66 +151,75 @@ export function SearchModal({ isOpen, onClose }: SearchModalProps) {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search DSA patterns, interview questions, technologies, projects..."
-            className="w-full bg-transparent text-sm text-[#272624] placeholder:text-[#5A5652] focus:outline-none"
+            className="w-full bg-transparent text-sm text-heading placeholder:text-[#5A5652] focus:outline-none"
           />
           {query ? (
             <button
               type="button"
               aria-label="Clear search"
               onClick={() => setQuery("")}
-              className="p-1 rounded-md text-[#383431] hover:text-[#272624] hover:bg-[#BBB7B0]"
+              className="p-1 rounded-md text-body hover:text-heading hover:bg-surface-secondary"
             >
               <X className="w-4 h-4" />
             </button>
           ) : (
-            <kbd className="hidden sm:inline-block px-2 py-0.5 text-[10px] font-mono text-[#272624] bg-[#BBB7B0] rounded border border-[#99958E]">
+            <kbd className="hidden sm:inline-block px-2 py-0.5 text-[10px] font-mono text-heading bg-surface-secondary rounded border border-border">
               ESC
             </kbd>
           )}
         </div>
 
         {/* Results Container */}
-        <div className="max-h-[60vh] overflow-y-auto p-2 divide-y divide-[#99958E]/40">
-          {!query.trim() ? (
-            <div className="py-12 text-center text-[#383431]">
-              <Search className="w-8 h-8 mx-auto mb-2 opacity-40 text-[#272624]" />
-              <p className="text-sm font-semibold text-[#272624]">Search PrepForge Knowledge Base</p>
-              <p className="text-xs text-[#383431] mt-1 max-w-sm mx-auto">
+        <div className="max-h-[60vh] overflow-y-auto p-2 divide-y divide-border-subtle">
+          {!trimmedQuery ? (
+            <div className="py-12 text-center text-body">
+              <Search className="w-8 h-8 mx-auto mb-2 opacity-40 text-heading" />
+              <p className="text-sm font-semibold text-heading">Search PrepForge Knowledge Base</p>
+              <p className="text-xs text-body mt-1 max-w-sm mx-auto">
                 Type a pattern (e.g. &ldquo;sliding window&rdquo;), technology (&ldquo;nodejs&rdquo;), question (&ldquo;event loop&rdquo;), or project idea.
               </p>
             </div>
+          ) : isLoading ? (
+            <div role="status" className="py-12 text-center text-body">
+              <p className="text-sm font-semibold text-heading">Searching&hellip;</p>
+            </div>
+          ) : failed ? (
+            <div role="alert" className="py-12 text-center text-body">
+              <p className="text-sm font-semibold text-heading">Search is unavailable right now</p>
+              <p className="text-xs text-body mt-1">Check your connection and try again.</p>
+            </div>
           ) : results.length === 0 ? (
-            <div className="py-12 text-center text-[#383431]">
-              <p className="text-sm text-[#272624] font-semibold">No results found for &ldquo;{query}&rdquo;</p>
-              <p className="text-xs text-[#383431] mt-1">Try another keyword or browse the navigation directories above.</p>
+            <div className="py-12 text-center text-body">
+              <p className="text-sm text-heading font-semibold">No results found for &ldquo;{query}&rdquo;</p>
+              <p className="text-xs text-body mt-1">Try another keyword or browse the navigation directories above.</p>
             </div>
           ) : (
             <div className="py-1 space-y-1">
               {results.map((item) => {
                 const isExternal = item.url.startsWith("http");
                 const content = (
-                  <div className="flex items-center justify-between p-3 rounded-xl hover:bg-[#BBB7B0] transition group cursor-pointer">
+                  <div className="flex items-center justify-between p-3 rounded-xl hover:bg-surface-secondary transition group cursor-pointer">
                     <div className="flex items-start gap-3 min-w-0 pr-2">
-                      <div className="p-2 rounded-lg bg-[#BBB7B0] border border-[#99958E] shrink-0 mt-0.5">
+                      <div className="p-2 rounded-lg bg-surface-secondary border border-border shrink-0 mt-0.5">
                         {getTypeIcon(item.type)}
                       </div>
                       <div className="min-w-0">
                         <div className="flex items-center gap-2">
-                          <span className="text-sm font-semibold text-[#272624] group-hover:text-[#A34823] transition truncate">
+                          <span className="text-sm font-semibold text-heading group-hover:text-accent transition truncate">
                             {item.title}
                           </span>
                           {item.badge && (
                             <span
-                              className="text-[10px] font-medium px-2 py-0.5 rounded-full border border-[#99958E] bg-[#BBB7B0] text-[#272624]"
+                              className="text-[10px] font-medium px-2 py-0.5 rounded-full border border-border bg-surface-secondary text-heading"
                             >
                               {item.badge}
                             </span>
                           )}
                         </div>
-                        <p className="text-xs text-[#383431] mt-0.5 truncate">{item.subtitle}</p>
+                        <p className="text-xs text-body mt-0.5 truncate">{item.subtitle}</p>
                       </div>
                     </div>
-                    <div className="shrink-0 text-[#383431] group-hover:text-[#272624]">
+                    <div className="shrink-0 text-body group-hover:text-heading">
                       {isExternal ? (
                         <ExternalLink className="w-4 h-4" />
                       ) : (

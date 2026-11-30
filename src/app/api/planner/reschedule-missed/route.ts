@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
 import { query } from "@/lib/db";
+import { getUserToday } from "@/lib/user-time";
 
 export async function POST() {
   try {
@@ -9,7 +10,7 @@ export async function POST() {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    const todayStr = new Date().toISOString().split("T")[0];
+    const todayStr = await getUserToday(user.id);
 
     // Find all past incomplete tasks
     const missedRes = await query(

@@ -2,17 +2,34 @@
 
 import React, { useState, useEffect, useCallback } from "react";
 import { useRouter } from "next/navigation";
+import dynamic from "next/dynamic";
 import {
-  BarChart2,
   CheckCircle2,
   Clock,
   Calendar,
   AlertCircle,
   Award
 } from "lucide-react";
+import { EmptyState } from "@/components/ui/EmptyState";
 import { Skeleton } from "@/components/ui/Skeleton";
+import { Button } from "@/components/ui/Button";
+import { Container } from "@/components/ui/Container";
+import { PageHeader } from "@/components/ui/PageHeader";
 import { StateMessage } from "@/components/ui/StateMessage";
 import { useAuth } from "@/context/AuthContext";
+
+const AnalyticsCharts = dynamic(() => import("@/components/analytics/AnalyticsCharts"), {
+  ssr: false,
+  loading: () => <Skeleton className="h-64" />
+});
+
+const DISTRIBUTION_LABELS: Record<string, string> = {
+  dsa: "DSA problems",
+  core_cs: "Core CS and SQL",
+  interview: "Interview questions revised",
+  roadmap: "Roadmap topics",
+  projects: "Projects completed"
+};
 
 interface TopicStat {
   topic: string;
@@ -22,6 +39,16 @@ interface TopicStat {
 
 interface AnalyticsData {
   activeDays: number;
+  currentStreak: number;
+  longestStreak: number;
+  questionsCompleted: number;
+  completedByType: Record<string, number>;
+  topics: { completed: number; total: number };
+  interview: { revised: number; total: number; percent: number };
+  projects: { completed: number; total: number };
+  learningDistribution: { key: string; count: number; percent: number }[];
+  monthlyConsistency: { month: string; activeDays: number; elapsedDays: number; percent: number }[];
+  weeklyActivity: { date: string; day: string; tasks: number; dsa: number; minutes: number }[];
   tasks: { totalPlanned: number; totalCompleted: number; overallCompletionRate: number };
   dsaByDifficulty: { Easy: number; Medium: number; Hard: number };
   devCategories: { category: string; total: number; completed: number }[];
@@ -97,11 +124,12 @@ export default function AnalyticsPage() {
 
   if (loading || authLoading) {
     return (
+      <Container className="py-8 md:py-10">
       <div
         role="status"
         aria-busy="true"
         aria-label="Loading analytics"
-        className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-6"
+        className="space-y-6"
       >
         <Skeleton className="h-28" />
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
@@ -111,98 +139,116 @@ export default function AnalyticsPage() {
         </div>
         <Skeleton className="h-64" />
       </div>
+      </Container>
     );
   }
 
   if (error || !data) {
     return (
-      <div className="max-w-md mx-auto px-4 py-20">
+      <Container size="prose" className="py-20">
         <StateMessage
           tone="error"
           title="Unable to display analytics"
           description={error ?? undefined}
           action={
-            <button
+            <Button
               type="button"
               onClick={() => {
                 setLoading(true);
                 void refresh();
               }}
-              className="px-4 py-2 rounded-xl bg-accent hover:bg-accent-hover text-white text-xs font-semibold"
+              size="sm"
             >
               Retry
-            </button>
+            </Button>
           }
         />
-      </div>
+      </Container>
     );
   }
 
-  const { activeDays, tasks, dsaByDifficulty, devCategories, weeklyHours, heatmap, insights } = data;
+  const { activeDays, tasks, dsaByDifficulty, weeklyHours, heatmap, insights } = data;
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+    <Container className="py-8 md:py-10 space-y-8">
       {/* Header */}
-      <div className="p-6 sm:p-8 rounded-2xl border border-border bg-surface shadow-sm space-y-2">
-        <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-surface-secondary border border-border text-accent-hover text-xs font-medium">
-          <BarChart2 className="w-3.5 h-3.5" />
-          <span>Real Database Analytics</span>
-        </div>
-        <h1 className="text-2xl sm:text-3xl font-extrabold text-heading tracking-tight">
-          Performance & Consistency Insights
-        </h1>
-        <p className="text-xs sm:text-sm text-body max-w-2xl">
-          Visual statistics calculated directly from your persistent activity logs, solved problems, and preparation schedule.
-        </p>
-      </div>
+      <PageHeader
+        eyebrow="Performance analytics"
+        title="Performance & Consistency Insights"
+        description="Visual statistics calculated directly from your persistent activity logs, solved problems, and preparation schedule."
+        actions={
+          <>
+            <Button href="/revisions" variant="secondary" size="sm">
+              Revisions
+            </Button>
+            <Button href="/calendar" variant="secondary" size="sm">
+              Calendar
+            </Button>
+          </>
+        }
+      />
 
       {/* Top Level KPIs */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-        <div className="p-5 rounded-2xl border border-border bg-surface">
-          <div className="text-xs text-body">Total Active Days</div>
-          <div className="text-2xl font-black text-heading font-mono mt-1">
-            {activeDays} <span className="text-xs font-normal text-body font-sans">days</span>
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="p-5 rounded-card border border-border bg-surface">
+          <div className="text-xs text-body">Questions completed</div>
+          <div className="text-2xl font-black text-heading tabular-nums mt-1">{data.questionsCompleted}</div>
+          <div className="text-[10px] tabular-nums text-body mt-1">
+            DSA {dsaByDifficulty.Easy + dsaByDifficulty.Medium + dsaByDifficulty.Hard} (E {dsaByDifficulty.Easy} / M {dsaByDifficulty.Medium} / H {dsaByDifficulty.Hard})
           </div>
-          <div className="text-[11px] text-status-success mt-1">Proven study routine</div>
         </div>
 
-        <div className="p-5 rounded-2xl border border-border bg-surface">
-          <div className="text-xs text-body">Task Completion Rate</div>
-          <div className="text-2xl font-black text-heading font-mono mt-1">
-            {tasks.overallCompletionRate}%
+        <div className="p-5 rounded-card border border-border bg-surface">
+          <div className="text-xs text-body">Topics completed</div>
+          <div className="text-2xl font-black text-heading tabular-nums mt-1">
+            {data.topics.completed} <span className="text-xs font-normal text-body font-sans">of {data.topics.total}</span>
           </div>
+          <div className="text-[11px] text-body mt-1">Roadmap topics</div>
+        </div>
+
+        <div className="p-5 rounded-card border border-border bg-surface">
+          <div className="text-xs text-body">Task completion</div>
+          <div className="text-2xl font-black text-heading tabular-nums mt-1">{tasks.overallCompletionRate}%</div>
           <div className="text-[11px] text-body mt-1">
             {tasks.totalCompleted} of {tasks.totalPlanned} tasks
           </div>
         </div>
 
-        <div className="p-5 rounded-2xl border border-border bg-surface">
-          <div className="text-xs text-body">DSA Solved</div>
-          <div className="text-2xl font-black text-heading font-mono mt-1">
-            {dsaByDifficulty.Easy + dsaByDifficulty.Medium + dsaByDifficulty.Hard}
+        <div className="p-5 rounded-card border border-border bg-surface">
+          <div className="text-xs text-body">Active days</div>
+          <div className="text-2xl font-black text-heading tabular-nums mt-1">{activeDays}</div>
+          <div className="text-[11px] text-body mt-1">
+            Streak {data.currentStreak} (best {data.longestStreak})
           </div>
-          <div className="text-[10px] font-mono text-body mt-1">
-            E: {dsaByDifficulty.Easy} • M: {dsaByDifficulty.Medium} • H: {dsaByDifficulty.Hard}
-          </div>
-        </div>
-
-        <div className="p-5 rounded-2xl border border-border bg-surface">
-          <div className="text-xs text-body">Mastered Dev Topics</div>
-          <div className="text-2xl font-black text-heading font-mono mt-1">
-            {devCategories.reduce((acc, c) => acc + c.completed, 0)}
-          </div>
-          <div className="text-[11px] text-status-info mt-1">Interview architecture</div>
         </div>
       </div>
 
+      {activeDays === 0 && data.learningDistribution.length === 0 ? (
+        <EmptyState
+          title="No activity to chart yet"
+          description="Complete a task, solve a question or finish a roadmap topic and your charts will appear here."
+          action={
+            <Button href="/dashboard" size="sm">
+              Go to dashboard
+            </Button>
+          }
+        />
+      ) : (
+        <AnalyticsCharts
+          weekly={data.weeklyActivity}
+          monthly={data.monthlyConsistency}
+          distribution={data.learningDistribution.map(d => ({ ...d, label: DISTRIBUTION_LABELS[d.key] ?? d.key }))}
+        />
+      )}
+
       {/* 90-Day Activity Heatmap */}
-      <div className="p-6 rounded-2xl border border-border bg-surface shadow-sm space-y-4">
+      <div className="p-6 rounded-card border border-border bg-surface shadow-sm space-y-4">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <Calendar className="w-4 h-4 text-accent-hover" />
             <h3 className="text-sm font-bold text-heading">90-Day Activity Heatmap</h3>
           </div>
-          <div className="flex items-center gap-1.5 text-[10px] font-mono text-body">
+          <div className="flex items-center gap-1.5 text-[10px] tabular-nums text-body">
             <span>Less</span>
             <span className="w-2.5 h-2.5 rounded-sm bg-surface-secondary border border-border" />
             <span className="w-2.5 h-2.5 rounded-sm bg-accent-muted" />
@@ -240,13 +286,13 @@ export default function AnalyticsPage() {
       {/* Grid: Study Hours per Week & Topic Breakdown */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
         {/* Weekly Study Hours */}
-        <div className="p-6 rounded-2xl border border-border bg-surface shadow-sm space-y-4">
+        <div className="p-6 rounded-card border border-border bg-surface shadow-sm space-y-4">
           <div className="flex items-center justify-between pb-3 border-b border-border">
             <div className="flex items-center gap-2">
               <Clock className="w-4 h-4 text-accent-hover" />
               <h3 className="text-sm font-bold text-heading">Study Hours by Week</h3>
             </div>
-            <span className="text-[10px] font-mono text-body">Last 4 Weeks</span>
+            <span className="text-[10px] tabular-nums text-body">Last 4 Weeks</span>
           </div>
 
           <div className="flex items-end justify-between gap-4 h-48 pt-6 px-4">
@@ -254,14 +300,14 @@ export default function AnalyticsPage() {
               const heightPercent = Math.min(100, Math.max(10, (w.hours / 25) * 100));
               return (
                 <div key={w.label} className="flex-1 flex flex-col items-center gap-2">
-                  <div className="text-[11px] font-mono text-body font-bold">{w.hours}h</div>
+                  <div className="text-[11px] tabular-nums text-body font-bold">{w.hours}h</div>
                   <div className="w-full bg-surface-secondary rounded-t-xl h-32 flex items-end p-1">
                     <div
                       className="w-full bg-accent rounded-t-lg transition-all duration-300"
                       style={{ height: `${heightPercent}%` }}
                     />
                   </div>
-                  <div className="text-xs font-mono text-body">{w.label}</div>
+                  <div className="text-xs tabular-nums text-body">{w.label}</div>
                 </div>
               );
             })}
@@ -269,7 +315,7 @@ export default function AnalyticsPage() {
         </div>
 
         {/* Strongest & Weakest Topics Insight */}
-        <div className="p-6 rounded-2xl border border-border bg-surface shadow-sm space-y-4">
+        <div className="p-6 rounded-card border border-border bg-surface shadow-sm space-y-4">
           <div className="flex items-center gap-2 pb-3 border-b border-border">
             <Award className="w-4 h-4 text-status-warning" />
             <h3 className="text-sm font-bold text-heading">Pattern Strengths & Areas to Target</h3>
@@ -286,7 +332,7 @@ export default function AnalyticsPage() {
               ) : (
                 <div className="space-y-1.5 pl-5">
                   {insights.strongestTopics.map((t) => (
-                    <div key={t.topic} className="flex items-center justify-between text-body font-mono">
+                    <div key={t.topic} className="flex items-center justify-between text-body tabular-nums">
                       <span>{t.topic}</span>
                       <span className="text-status-success font-bold">{t.solved_count} solved</span>
                     </div>
@@ -305,7 +351,7 @@ export default function AnalyticsPage() {
               ) : (
                 <div className="space-y-1.5 pl-5">
                   {insights.weakestTopics.map((t) => (
-                    <div key={t.topic} className="flex items-center justify-between text-body font-mono">
+                    <div key={t.topic} className="flex items-center justify-between text-body tabular-nums">
                       <span>{t.topic}</span>
                       <span className="text-body">0 of {t.total_in_topic} done</span>
                     </div>
@@ -316,6 +362,6 @@ export default function AnalyticsPage() {
           </div>
         </div>
       </div>
-    </div>
+    </Container>
   );
 }

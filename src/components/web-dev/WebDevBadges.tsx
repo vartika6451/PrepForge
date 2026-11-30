@@ -29,9 +29,9 @@ export function ModeBadge({ mode, className = "" }: { mode: PracticeMode; classN
   if (mode === "explain") {
     return (
       <span
-        className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-xs font-medium border border-[#99958E] bg-[#CFCCC6] text-[#272624] ${className}`}
+        className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-xs font-medium border border-border bg-surface text-heading ${className}`}
       >
-        <MessageSquareText className="w-3 h-3 text-[#A34823]" />
+        <MessageSquareText className="w-3 h-3 text-accent-hover" />
         <span>Explain</span>
       </span>
     );
@@ -40,9 +40,9 @@ export function ModeBadge({ mode, className = "" }: { mode: PracticeMode; classN
   if (mode === "debug") {
     return (
       <span
-        className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-xs font-medium border border-[#99958E] bg-[#CFCCC6] text-[#272624] ${className}`}
+        className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-xs font-medium border border-border bg-surface text-heading ${className}`}
       >
-        <Bug className="w-3 h-3 text-[#A34823]" />
+        <Bug className="w-3 h-3 text-accent-hover" />
         <span>Debug</span>
       </span>
     );
@@ -50,9 +50,9 @@ export function ModeBadge({ mode, className = "" }: { mode: PracticeMode; classN
 
   return (
     <span
-      className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-xs font-medium border border-[#99958E] bg-[#CFCCC6] text-[#272624] ${className}`}
+      className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-xs font-medium border border-border bg-surface text-heading ${className}`}
     >
-      <Code2 className="w-3 h-3 text-[#A34823]" />
+      <Code2 className="w-3 h-3 text-accent-hover" />
       <span>Build</span>
     </span>
   );
@@ -67,11 +67,11 @@ export function WebDevDifficultyBadge({
 }) {
   let styleClass = "";
   if (difficulty === "foundation") {
-    styleClass = "border-[#99958E] bg-[#BBB7B0] text-[#383431]";
+    styleClass = "border-border bg-surface-secondary text-body";
   } else if (difficulty === "applied") {
-    styleClass = "border-[#99958E] bg-[#CFCCC6] text-[#272624] font-medium";
+    styleClass = "border-border bg-surface text-heading font-medium";
   } else {
-    styleClass = "border-[#A34823]/40 bg-[#C9A28E]/40 text-[#272624] font-semibold";
+    styleClass = "border-accent/40 bg-accent-muted/40 text-heading font-semibold";
   }
 
   return (
@@ -96,7 +96,7 @@ export function TopicBadge({
 
   return (
     <span
-      className={`inline-flex items-center px-2 py-0.5 rounded text-xs font-mono border border-[#99958E] bg-[#BBB7B0] text-[#272624] ${className}`}
+      className={`inline-flex items-center px-2 py-0.5 rounded text-xs tabular-nums border border-border bg-surface-secondary text-heading ${className}`}
     >
       {name}
     </span>

@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
 import { query } from "@/lib/db";
+import { getUserToday } from "@/lib/user-time";
 
 export const dynamic = "force-dynamic";
 
@@ -11,56 +12,46 @@ export async function GET() {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    // Dynamic generation of system notifications (e.g. overdue tasks or revisions)
-    const todayStr = new Date().toISOString().split("T")[0];
+    // Dynamic generation of system notifications (e.g. overdue tasks or revisions).
+    // Each alert carries a per-day dedupe_key; the unique index on
+    // (user_id, dedupe_key) plus ON CONFLICT DO NOTHING makes concurrent
+    // requests safe (B-11), so no check-then-insert race is possible.
+    const todayStr = await getUserToday(user.id);
 
-    // Check overdue tasks
     const overdueRes = await query(
       `SELECT count(*)::int as count FROM tasks WHERE user_id = $1 AND due_date < $2 AND is_completed = FALSE`,
       [user.id, todayStr]
     );
     const overdueCount = overdueRes.rows[0]?.count || 0;
     if (overdueCount > 0) {
-      // Check if alert already created today
-      const existingAlert = await query(
-        `SELECT id FROM notifications 
-         WHERE user_id = $1 AND type = 'task_due' AND created_at >= CURRENT_DATE`,
-        [user.id]
+      await query(
+        `INSERT INTO notifications (user_id, title, message, type, link_url, dedupe_key)
+         VALUES ($1, 'Overdue Tasks Alert ⚠', $2, 'task_due', '/planner', $3)
+         ON CONFLICT (user_id, dedupe_key) WHERE dedupe_key IS NOT NULL DO NOTHING`,
+        [
+          user.id,
+          `You have ${overdueCount} task${overdueCount > 1 ? "s" : ""} overdue. Use the Study Planner to reschedule them to today!`,
+          `task_due:${todayStr}`
+        ]
       );
-      if (existingAlert.rowCount === 0) {
-        await query(
-          `INSERT INTO notifications (user_id, title, message, type, link_url)
-           VALUES ($1, 'Overdue Tasks Alert ⚠️', $2, 'task_due', '/planner')`,
-          [
-            user.id,
-            `You have ${overdueCount} task${overdueCount > 1 ? "s" : ""} overdue. Use the Study Planner to reschedule them to today!`
-          ]
-        );
-      }
     }
 
-    // Check upcoming revisions due today
     const revsRes = await query(
       `SELECT count(*)::int as count FROM revision_schedules WHERE user_id = $1 AND scheduled_date <= $2 AND is_completed = FALSE`,
       [user.id, todayStr]
     );
     const revCount = revsRes.rows[0]?.count || 0;
     if (revCount > 0) {
-      const existingRevAlert = await query(
-        `SELECT id FROM notifications 
-         WHERE user_id = $1 AND type = 'revision_due' AND created_at >= CURRENT_DATE`,
-        [user.id]
+      await query(
+        `INSERT INTO notifications (user_id, title, message, type, link_url, dedupe_key)
+         VALUES ($1, 'Spaced Repetition Due 🧠', $2, 'revision_due', '/revisions', $3)
+         ON CONFLICT (user_id, dedupe_key) WHERE dedupe_key IS NOT NULL DO NOTHING`,
+        [
+          user.id,
+          `You have ${revCount} question revision${revCount > 1 ? "s" : ""} scheduled for today to cement your memory.`,
+          `revision_due:${todayStr}`
+        ]
       );
-      if (existingRevAlert.rowCount === 0) {
-        await query(
-          `INSERT INTO notifications (user_id, title, message, type, link_url)
-           VALUES ($1, 'Spaced Repetition Due 🧠', $2, 'revision_due', '/revisions')`,
-          [
-            user.id,
-            `You have ${revCount} question revision${revCount > 1 ? "s" : ""} scheduled for today to cement your memory.`
-          ]
-        );
-      }
     }
 
     const notifRes = await query(

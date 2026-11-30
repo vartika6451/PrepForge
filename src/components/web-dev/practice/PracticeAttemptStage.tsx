@@ -48,17 +48,17 @@ export function PracticeAttemptStage({
   return (
     <div className="space-y-6 animate-in fade-in duration-200">
       {/* 1. Quiet Collapsible Drawer for Problem Reference */}
-      <div className="rounded-xl border border-[#99958E] bg-[#CFCCC6] overflow-hidden shadow-xs transition-colors">
+      <div className="rounded-xl border border-border bg-surface overflow-hidden shadow-xs transition-colors">
         <button
           onClick={() => setShowPromptRef(!showPromptRef)}
           type="button"
-          className="w-full px-4 py-3 flex items-center justify-between text-xs font-mono text-[#272624] hover:bg-[#BBB7B0]/60 transition cursor-pointer"
+          className="w-full px-4 py-3 flex items-center justify-between text-xs tabular-nums text-heading hover:bg-surface-secondary/60 transition cursor-pointer"
         >
           <div className="flex items-center gap-2 font-medium">
-            <FileText className="w-3.5 h-3.5 text-[#A34823]" />
+            <FileText className="w-3.5 h-3.5 text-accent-hover" />
             <span>Problem Scenario &amp; Requirements Reference</span>
           </div>
-          <div className="flex items-center gap-1 text-[#383431]">
+          <div className="flex items-center gap-1 text-body">
             <span>{showPromptRef ? "Hide" : "Review"}</span>
             {showPromptRef ? (
               <ChevronUp className="w-3.5 h-3.5" />
@@ -69,19 +69,19 @@ export function PracticeAttemptStage({
         </button>
 
         {showPromptRef && (
-          <div className="px-4 pb-4 pt-2 border-t border-[#99958E]/60 space-y-3 text-xs text-[#272624] leading-relaxed animate-in fade-in duration-150">
+          <div className="px-4 pb-4 pt-2 border-t border-border/60 space-y-3 text-xs text-heading leading-relaxed animate-in fade-in duration-150">
             <div>
-              <span className="font-semibold text-[#A34823] text-xs block mb-1">
+              <span className="font-semibold text-accent-hover text-xs block mb-1">
                 Scenario
               </span>
-              <p className="text-[#383431] whitespace-pre-line">{question.scenario}</p>
+              <p className="text-body whitespace-pre-line">{question.scenario}</p>
             </div>
 
             <div>
-              <span className="font-semibold text-[#A34823] text-xs block mb-1">
+              <span className="font-semibold text-accent-hover text-xs block mb-1">
                 Requirements
               </span>
-              <ul className="space-y-1 list-disc pl-4 text-[#383431]">
+              <ul className="space-y-1 list-disc pl-4 text-body">
                 {question.requirements.map((req, i) => (
                   <li key={i}>{req}</li>
                 ))}
@@ -123,24 +123,24 @@ export function PracticeAttemptStage({
 
       {/* 3. Subtle, Unobtrusive Hints Accordion */}
       {hints.length > 0 && (
-        <div className="border border-[#99958E] bg-[#CFCCC6] rounded-xl overflow-hidden shadow-xs">
+        <div className="border border-border bg-surface rounded-xl overflow-hidden shadow-xs">
           <div className="px-4 py-2.5 flex items-center justify-between">
             <button
               onClick={() => setShowHints(!showHints)}
               type="button"
-              className="flex items-center gap-2 text-xs font-mono text-[#272624] hover:text-[#A34823] transition cursor-pointer"
+              className="flex items-center gap-2 text-xs tabular-nums text-heading hover:text-accent-hover transition cursor-pointer"
             >
-              <Lightbulb className="w-3.5 h-3.5 text-[#A34823]" />
+              <Lightbulb className="w-3.5 h-3.5 text-accent-hover" />
               <span className="font-medium">
                 Need a hint?{" "}
-                <span className="text-[#383431] font-normal">
+                <span className="text-body font-normal">
                   ({revealedHints.length} of {hints.length} revealed)
                 </span>
               </span>
               {showHints ? (
-                <ChevronUp className="w-3.5 h-3.5 text-[#383431]" />
+                <ChevronUp className="w-3.5 h-3.5 text-body" />
               ) : (
-                <ChevronDown className="w-3.5 h-3.5 text-[#383431]" />
+                <ChevronDown className="w-3.5 h-3.5 text-body" />
               )}
             </button>
 
@@ -151,7 +151,7 @@ export function PracticeAttemptStage({
                   onRevealHint(nextHintIndex);
                 }}
                 type="button"
-                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium text-[#A34823] hover:bg-[#BBB7B0]/60 transition cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium text-accent-hover hover:bg-surface-secondary/60 transition cursor-pointer"
               >
                 <span>Reveal Hint #{nextHintIndex + 1}</span>
               </button>
@@ -159,16 +159,16 @@ export function PracticeAttemptStage({
           </div>
 
           {showHints && revealedHints.length > 0 && (
-            <div className="px-4 pb-3.5 pt-1 border-t border-[#99958E]/40 space-y-2 animate-in fade-in duration-150">
+            <div className="px-4 pb-3.5 pt-1 border-t border-border/40 space-y-2 animate-in fade-in duration-150">
               {revealedHints.map((hintIdx) => (
                 <div
                   key={hintIdx}
-                  className="p-3 rounded-lg bg-[#BBB7B0]/50 border-l-2 border-[#A34823] text-xs space-y-1"
+                  className="p-3 rounded-lg bg-surface-secondary/50 border-l-2 border-accent text-xs space-y-1"
                 >
-                  <span className="font-mono font-semibold text-[#A34823] text-[11px] block">
+                  <span className="tabular-nums font-semibold text-accent-hover text-[11px] block">
                     Hint #{hintIdx + 1}
                   </span>
-                  <p className="text-[#272624] leading-relaxed">{hints[hintIdx]}</p>
+                  <p className="text-heading leading-relaxed">{hints[hintIdx]}</p>
                 </div>
               ))}
             </div>
@@ -177,11 +177,11 @@ export function PracticeAttemptStage({
       )}
 
       {/* 4. Action Bar */}
-      <div className="pt-4 border-t border-[#99958E]/60 flex items-center justify-between">
+      <div className="pt-4 border-t border-border/60 flex items-center justify-between">
         <button
           onClick={onBackToUnderstand}
           type="button"
-          className="inline-flex items-center gap-1.5 text-xs text-[#383431] hover:text-[#272624] transition cursor-pointer font-medium"
+          className="inline-flex items-center gap-1.5 text-xs text-body hover:text-heading transition cursor-pointer font-medium"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
           <span>Back to Problem</span>
@@ -190,7 +190,7 @@ export function PracticeAttemptStage({
         <button
           onClick={onContinueToReview}
           type="button"
-          className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-[#A34823] hover:bg-[#8F3D1C] text-white font-medium text-xs sm:text-sm shadow-xs transition cursor-pointer"
+          className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-accent hover:bg-accent-hover text-white font-medium text-xs sm:text-sm shadow-xs transition cursor-pointer"
         >
           <span>Check &amp; Compare Solution</span>
           <ArrowRight className="w-4 h-4" />

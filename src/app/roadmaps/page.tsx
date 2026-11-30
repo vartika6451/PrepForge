@@ -1,87 +1,114 @@
 import React from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Hash, ArrowRight, Clock } from "lucide-react";
+import { ArrowRight, Clock } from "lucide-react";
 import { getRoadmaps } from "@/lib/data";
+import { Container } from "@/components/ui/Container";
+import { PageHeader } from "@/components/ui/PageHeader";
+import { Card } from "@/components/ui/Card";
+import { Badge } from "@/components/ui/Badge";
+import { Button } from "@/components/ui/Button";
+import { DevRoadmapGrid } from "@/components/roadmaps/DevRoadmapGrid";
+import { getDevRoadmaps } from "@/data/dev-roadmaps";
 
 export const metadata: Metadata = {
   title: "Structured Developer Career Roadmaps",
   description:
     "End-to-end curriculum tracks connecting DSA problem-solving patterns, full-stack technologies, interview preparation, and portfolio projects.",
+  openGraph: {
+    title: "Developer Roadmaps | PrepForge",
+    description: "Step-by-step learning tracks that connect DSA patterns, technologies, interviews and projects.",
+    type: "website",
+  },
 };
 
 export default function RoadmapsPage() {
   const roadmaps = getRoadmaps();
+  const devRoadmaps = getDevRoadmaps();
+  const totalStages = roadmaps.reduce((sum, rm) => sum + rm.stages.length, 0);
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 md:py-16 space-y-12">
-      {/* Header */}
-      <div className="space-y-3 max-w-3xl">
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-mono text-accent-hover bg-[#C9A28E]/40 border border-[#A34823]/30">
-          <Hash className="w-3.5 h-3.5" />
-          <span>Curated Preparation Journeys</span>
-        </div>
-        <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-[#272624] tracking-tight">
-          Developer Roadmaps
-        </h1>
-        <p className="text-sm sm:text-base text-[#383431] leading-relaxed">
-          Structured, step-by-step learning roadmaps that unify DSA algorithmic patterns, modern runtime technologies, technical interview questions, and real-world project milestones.
-        </p>
-      </div>
+    <Container className="space-y-8 py-10 md:py-14">
+      <PageHeader
+        eyebrow="Curated preparation journeys"
+        title="Developer Roadmaps"
+        description="Step-by-step tracks that connect DSA patterns, technologies, interview questions and portfolio projects."
+        actions={
+          <Button href="/developer" variant="secondary" size="sm">
+            Browse technologies
+          </Button>
+        }
+      />
 
-      {/* Grid of Roadmaps */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+      <ul className="flex flex-wrap gap-2" aria-label="Roadmap summary">
+        <li>
+          <Badge tone="accent">{roadmaps.length + devRoadmaps.length} roadmaps</Badge>
+        </li>
+        <li>
+          <Badge>{totalStages} stages in total</Badge>
+        </li>
+      </ul>
+
+      <section className="space-y-4" aria-labelledby="skill-roadmaps">
+        <h2 id="skill-roadmaps" className="text-xl font-bold text-heading">
+          Skill roadmaps
+        </h2>
+        <p className="text-sm text-body">
+          Beginner, intermediate and advanced topics with official documentation links. Sign in to tick off topics.
+        </p>
+        <DevRoadmapGrid roadmaps={devRoadmaps} />
+      </section>
+
+      <h2 className="pt-4 text-xl font-bold text-heading">Career tracks</h2>
+      <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
         {roadmaps.map((rm) => (
           <Link
             key={rm.id}
             href={`/roadmaps/${rm.slug}`}
-            className="group p-8 rounded-3xl border border-[#99958E] bg-[#CFCCC6] hover:bg-[#BBB7B0] hover:border-[#A34823]/50 transition flex flex-col justify-between space-y-6 shadow-sm"
+            className="group block rounded-card focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
           >
-            <div className="space-y-4">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="px-3 py-1 rounded-full text-xs font-mono font-medium text-accent-hover bg-[#C9A28E]/40 border border-[#A34823]/30">
-                  {rm.targetRole}
-                </span>
-                <span className="text-xs font-mono text-[#383431] flex items-center gap-1.5">
-                  <Clock className="w-3.5 h-3.5 text-[#5A5652]" />
-                  {rm.estimatedDuration}
-                </span>
-              </div>
+            <Card interactive padding="lg" className="flex h-full flex-col justify-between gap-6">
+              <div className="space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <Badge tone="accent">{rm.targetRole}</Badge>
+                  <span className="flex items-center gap-1.5 tabular-nums text-xs text-body">
+                    <Clock aria-hidden="true" className="h-3.5 w-3.5" />
+                    {rm.estimatedDuration}
+                  </span>
+                </div>
 
-              <h2 className="text-2xl font-bold text-[#272624] group-hover:text-accent-hover transition">
-                {rm.title}
-              </h2>
+                <h3 className="text-2xl font-bold text-heading transition-colors group-hover:text-accent-hover">
+                  {rm.title}
+                </h3>
 
-              <p className="text-sm text-[#383431] leading-relaxed">
-                {rm.summary}
-              </p>
+                <p className="text-sm leading-relaxed text-body">{rm.summary}</p>
 
-              {/* Stages Summary */}
-              <div className="space-y-2 pt-2">
-                <span className="text-xs font-mono text-[#383431] uppercase tracking-wider font-semibold">
-                  Curriculum Stages ({rm.stages.length} Phases):
-                </span>
-                <div className="space-y-1.5">
-                  {rm.stages.map((st) => (
-                    <div key={st.stage} className="flex items-center gap-2 text-xs text-[#383431]">
-                      <span className="w-5 h-5 rounded-md bg-[#BBB7B0] border border-[#99958E] text-accent-hover flex items-center justify-center font-mono font-bold text-[10px]">
-                        0{st.stage}
-                      </span>
-                      <span className="truncate">{st.title}</span>
-                      <span className="text-[#5A5652] text-[10px] ml-auto shrink-0 font-mono">({st.duration})</span>
-                    </div>
-                  ))}
+                <div className="space-y-2 pt-2">
+                  <p className="tabular-nums text-xs font-semibold uppercase tracking-wider text-body">
+                    Curriculum stages ({rm.stages.length})
+                  </p>
+                  <ul className="space-y-1.5">
+                    {rm.stages.map((st) => (
+                      <li key={st.stage} className="flex items-center gap-2 text-xs text-body">
+                        <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-md border border-border bg-surface-secondary tabular-nums text-[10px] font-bold text-accent-hover">
+                          {st.stage}
+                        </span>
+                        <span className="truncate">{st.title}</span>
+                        <span className="ml-auto shrink-0 tabular-nums text-[10px] text-body/80">({st.duration})</span>
+                      </li>
+                    ))}
+                  </ul>
                 </div>
               </div>
-            </div>
 
-            <div className="pt-6 border-t border-[#99958E] flex items-center justify-between text-xs text-accent-hover font-semibold">
-              <span>View Full Interactive Roadmap</span>
-              <ArrowRight className="w-4 h-4 group-hover:translate-x-1.5 transition" />
-            </div>
+              <div className="flex items-center justify-between border-t border-border pt-4 text-xs font-semibold text-accent-hover">
+                <span>View full roadmap</span>
+                <ArrowRight aria-hidden="true" className="h-4 w-4 transition-transform group-hover:translate-x-1 motion-reduce:transition-none" />
+              </div>
+            </Card>
           </Link>
         ))}
       </div>
-    </div>
+    </Container>
   );
 }

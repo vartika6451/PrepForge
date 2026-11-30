@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
 import { query } from "@/lib/db";
+import { addDaysToDateString } from "@/lib/time";
+import { getUserToday } from "@/lib/user-time";
 import { z } from "zod";
 
 const progressSchema = z.object({
@@ -56,7 +58,7 @@ export async function POST(req: NextRequest, { params }: RouteParams) {
 
     const isSolved = status === "solved" || status === "mastered";
     const solvedAt = isSolved ? new Date().toISOString() : null;
-    const todayStr = new Date().toISOString().split("T")[0];
+    const todayStr = await getUserToday(user.id);
 
     // 2. Upsert user_question_progress
     const progressRes = await query(
@@ -115,9 +117,7 @@ export async function POST(req: NextRequest, { params }: RouteParams) {
 
     // 4. Handle revision scheduling
     if (scheduleRevision) {
-      const revisionDate = new Date();
-      revisionDate.setDate(revisionDate.getDate() + (revisionDays ?? 3));
-      const revDateStr = revisionDate.toISOString().split("T")[0];
+      const revDateStr = addDaysToDateString(todayStr, revisionDays ?? 3);
 
       await query(
         `INSERT INTO revision_schedules (user_id, question_id, scheduled_date, notes)
@@ -125,7 +125,8 @@ export async function POST(req: NextRequest, { params }: RouteParams) {
          WHERE NOT EXISTS (
            SELECT 1 FROM revision_schedules
            WHERE user_id = $1 AND question_id = $2 AND is_completed = FALSE
-         )`,
+         )
+         ON CONFLICT DO NOTHING`,
         [user.id, questionId, revDateStr, personalNotes || "Spaced repetition revision"]
       );
     }

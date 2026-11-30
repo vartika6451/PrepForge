@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { getCurrentUser } from "@/lib/auth";
 import { query } from "@/lib/db";
+import { addDaysToDateString, DEFAULT_TIME_ZONE, getTodayInTimeZone } from "@/lib/time";
+import { timeZoneSchema } from "@/lib/validation/timezone";
 
 const onboardingSchema = z.object({
   fullName: z.string().min(2, "Name must be at least 2 characters"),
@@ -14,7 +16,8 @@ const onboardingSchema = z.object({
   preferredDays: z.array(z.string()).min(1, "Select at least one study day"),
   focusAreas: z.array(z.string()).min(1, "Select at least one focus area"),
   preferredLanguage: z.enum(["C++", "Java", "Python", "JavaScript"]).default("Python"),
-  bio: z.string().optional()
+  bio: z.string().optional(),
+  timezone: timeZoneSchema.optional()
 });
 
 export async function POST(req: NextRequest) {
@@ -45,7 +48,8 @@ export async function POST(req: NextRequest) {
       preferredDays,
       focusAreas,
       preferredLanguage,
-      bio
+      bio,
+      timezone
     } = parsed.data;
 
     // 1. Update Profile
@@ -55,6 +59,7 @@ export async function POST(req: NextRequest) {
            target_companies = $4, experience_level = $5, target_date = $6,
            daily_study_hours = $7, preferred_days = $8, focus_areas = $9,
            preferred_language = $10, bio = $11, onboarding_completed = TRUE,
+           timezone = COALESCE($13, timezone),
            updated_at = NOW()
        WHERE user_id = $12`,
       [
@@ -69,7 +74,8 @@ export async function POST(req: NextRequest) {
         focusAreas,
         preferredLanguage,
         bio || "",
-        user.id
+        user.id,
+        timezone ?? null
       ]
     );
 
@@ -105,20 +111,18 @@ export async function POST(req: NextRequest) {
 
     // 5. Generate 14-day study tasks based on preferred study days
     const dayNames = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
-    const today = new Date();
+    const todayStr = getTodayInTimeZone(timezone ?? DEFAULT_TIME_ZONE);
     let scheduledDaysCount = 0;
     let dsaIndex = 0;
     let devIndex = 0;
     let csIndex = 0;
 
     for (let offset = 0; offset < 21 && scheduledDaysCount < 14; offset++) {
-      const taskDate = new Date(today);
-      taskDate.setDate(today.getDate() + offset);
-      const dayName = dayNames[taskDate.getDay()];
+      const dateStr = addDaysToDateString(todayStr, offset);
+      const dayName = dayNames[new Date(`${dateStr}T00:00:00Z`).getUTCDay()];
 
       if (!preferredDays.includes(dayName)) continue;
       scheduledDaysCount++;
-      const dateStr = taskDate.toISOString().split("T")[0];
 
       // Schedule DSA task if in focus areas
       if (focusAreas.includes("DSA") && dsaQuestions.rows[dsaIndex]) {

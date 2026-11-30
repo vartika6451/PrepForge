@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
 import { query } from "@/lib/db";
+import { addDaysToDateString } from "@/lib/time";
+import { getUserToday } from "@/lib/user-time";
 
 export async function POST(req: NextRequest) {
   try {
@@ -31,7 +33,7 @@ export async function POST(req: NextRequest) {
 
     // 1. CRITICAL: Never overwrite completed historical tasks!
     // Delete only FUTURE incomplete tasks from today onwards
-    const todayStr = new Date().toISOString().split("T")[0];
+    const todayStr = await getUserToday(user.id);
     await query(
       `DELETE FROM tasks
        WHERE user_id = $1 AND due_date >= $2 AND is_completed = FALSE`,
@@ -88,7 +90,6 @@ export async function POST(req: NextRequest) {
 
     // 4. Schedule tasks
     const dayNames = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
-    const today = new Date();
     let scheduledDays = 0;
     let dsaIdx = 0;
     let devIdx = 0;
@@ -96,13 +97,11 @@ export async function POST(req: NextRequest) {
     let totalScheduledTasks = 0;
 
     for (let offset = 0; offset < 45 && scheduledDays < planDurationDays; offset++) {
-      const taskDate = new Date(today);
-      taskDate.setDate(today.getDate() + offset);
-      const dayName = dayNames[taskDate.getDay()];
+      const dateStr = addDaysToDateString(todayStr, offset);
+      const dayName = dayNames[new Date(`${dateStr}T00:00:00Z`).getUTCDay()];
 
       if (!preferredDays.includes(dayName)) continue;
       scheduledDays++;
-      const dateStr = taskDate.toISOString().split("T")[0];
 
       // Schedule DSA task
       if (focusAreas.includes("DSA") && dsaQuestions.rows[dsaIdx]) {

@@ -110,7 +110,7 @@ Public content pages (DSA patterns, roadmaps, interview questions, projects) ren
    ```bash
    cp .env.example .env.local
    ```
-   `DATABASE_URL` and `AUTH_SECRET` (32+ characters, e.g. `openssl rand -base64 48`) are required. The app refuses to sign sessions without `AUTH_SECRET`.
+   `DATABASE_URL` and `AUTH_SECRET` (32+ characters, e.g. `openssl rand -base64 48`) are required. The app refuses to sign sessions without `AUTH_SECRET`. `RESEND_API_KEY` and `EMAIL_FROM` (both) enable password reset emails through Resend; without them development prints the reset link to the server console and production sends nothing.
 2. Apply the versioned migrations in `db/migrations/` (idempotent, tracked in `schema_migrations`):
    ```bash
    npm run db:migrate
@@ -139,6 +139,12 @@ See `SECURITY_AUDIT.md`, `AUDIT_REPORT.md` and `IMPROVEMENT_ROADMAP.md` for the 
 - **Global Search (`⌘K` / `Ctrl+K`)**: Press `⌘K` or click the search control in the header to search across all patterns, questions, technologies, and projects in real time.
 - **Pattern Recognition**: Each pattern detail page specifies exact recognition clues to help you identify when to apply the pattern during real interviews.
 - **Genuine Problem Links**: External DSA problem links open genuine problem URLs on LeetCode/HackerRank safely in a new tab (`rel="noopener noreferrer"`).
+- **Skill roadmaps**: six roadmaps with level tabs, topic checklists and progress that is saved to your account.
+- **Interview prep**: 18 categories and 74 questions with revised status.
+- **Project Lab**: 24 projects with save, start, milestones and notes.
+- **Calendar and planner**: month and week views, editable and recurring tasks, missed-task tracking.
+- **Bookmarks and notes**: save resources, projects and questions, with private notes.
+- **Dashboard and analytics**: streaks, consistency, distribution and progress from your real activity.
 - **Phased Project Blueprints**: Each project details a real-world problem statement, core features checklist, phased implementation milestones, and official documentation links.
 
 ---
@@ -152,5 +158,6 @@ The project is structured for 1-click deployment on [Vercel](https://vercel.com)
    git push origin vartika
    ```
 2. Import the repository into the Vercel dashboard.
-3. Configure `NEXT_PUBLIC_APP_URL` (and optional `DATABASE_URL` if using Postgres).
-4. Deploy!
+3. Configure `DATABASE_URL`, `AUTH_SECRET`, `NEXT_PUBLIC_APP_URL` and, for password reset emails, `RESEND_API_KEY` and `EMAIL_FROM`.
+4. Against the production database run `npm run db:migrate`, then `npm run db:seed` again (it is idempotent and loads new catalogue questions). Repeat after every release that adds migrations or questions.
+5. Deploy!

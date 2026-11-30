@@ -9,7 +9,7 @@ import {
   WebDevQuestion,
   QuestionStatus,
 } from "@/types/web-dev";
-import { WebDevTopicWithCount, getFeaturedQuestion } from "@/lib/data/web-dev";
+import type { WebDevTopicWithCount } from "@/lib/data/web-dev";
 import { getQuestionStatus, useUserPracticeStore } from "@/lib/web-dev-progress";
 import { WebDevHubHeader } from "./WebDevHubHeader";
 import { PracticeModeSelector } from "./PracticeModeSelector";
@@ -18,15 +18,18 @@ import { FeaturedChallenge } from "./FeaturedChallenge";
 import { TopicGrid } from "./TopicGrid";
 import { QuestionLibrary } from "./QuestionLibrary";
 import { ProgressInsightsSnippet } from "./ProgressInsightsSnippet";
+import { Container } from "@/components/ui/Container";
 
 interface WebDevHubClientProps {
   initialQuestions: WebDevQuestion[];
   topicsWithCounts: WebDevTopicWithCount[];
+  featuredByMode: Record<PracticeMode | "all", WebDevQuestion>;
 }
 
 export function WebDevHubClient({
   initialQuestions,
   topicsWithCounts,
+  featuredByMode,
 }: WebDevHubClientProps) {
   const store = useUserPracticeStore();
   const router = useRouter();
@@ -130,14 +133,12 @@ export function WebDevHubClient({
   }, [initialQuestions, activeMode, activeTopic, activeDifficulty, activeStatus, searchQuery, store]);
 
   // Featured challenge updates predictably with mode
-  const featured = useMemo(() => {
-    return getFeaturedQuestion(activeMode);
-  }, [activeMode]);
+  const featured = featuredByMode[activeMode];
 
   return (
-    <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-10 space-y-8">
+    <Container className="space-y-8 py-8 md:py-10">
       {/* Section A — Compact header with resume draft and revision badge */}
-      <WebDevHubHeader />
+      <WebDevHubHeader questions={initialQuestions} />
 
       {/* Section B — Quick practice actions: Explain, Debug, Build, Quick Interview Round */}
       <PracticeModeSelector
@@ -154,6 +155,7 @@ export function WebDevHubClient({
       {/* Section E — Explore by topic with real progress */}
       <TopicGrid
         topics={topicsWithCounts}
+        questions={initialQuestions}
         activeTopic={activeTopic}
         onSelectTopic={handleSelectTopic}
       />
@@ -177,7 +179,7 @@ export function WebDevHubClient({
       />
 
       {/* Section G — Small progress insights entry point (only when progress exists) */}
-      <ProgressInsightsSnippet />
-    </div>
+      <ProgressInsightsSnippet questions={initialQuestions} />
+    </Container>
   );
 }

@@ -1,0 +1,96 @@
+name: Screenshots
+
+on:
+  push:
+    branches: [prepforge-phase2]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  screenshots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: prepforge
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/prepforge
+      # Screenshot-only placeholder. Never use this value anywhere real.
+      AUTH_SECRET: screenshot-only-placeholder-secret-not-for-production-use-0123456789
+      NEXT_PUBLIC_APP_URL: http://localhost:3000
+      # Server runs on plain http://localhost; skip the CSP https upgrade (read at build time).
+      DISABLE_HTTPS_UPGRADE: "1"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Migrate database
+        run: npm run db:migrate
+
+      - name: Seed questions
+        run: npm run db:seed
+
+      - name: Build
+        run: npm run build
+
+      - name: Start server
+        run: |
+          npm run start > server.log 2>&1 &
+          for i in $(seq 1 60); do
+            if curl -fsS -o /dev/null http://localhost:3000/login; then
+              echo "Server is up after ${i}s"
+              exit 0
+            fi
+            sleep 1
+          done
+          echo "Server did not start within 60s"
+          cat server.log
+          exit 1
+
+      - name: Install Playwright (not saved to package files)
+        run: |
+          npm i --no-save --no-package-lock --no-audit --no-fund playwright@1.49.1
+          npx playwright install --with-deps chromium
+
+      - name: Verify package files are unchanged
+        run: git diff --exit-code package.json package-lock.json
+
+      - name: Capture screenshots
+        run: node scripts/screenshots.mjs
+
+      - name: Upload screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: screenshots
+          path: screenshots/
+          retention-days: 7
+          if-no-files-found: warn
+
+      - name: Upload server log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: server-log
+          path: server.log
+          retention-days: 7
+          if-no-files-found: warn

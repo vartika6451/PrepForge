@@ -37,7 +37,7 @@ Legend: **Fixed** = code changed in this branch. **Open** = documented, not yet 
 | S-18 | Low | Follow-up writes in `tasks/[id]` not scoped by `user_id` | Fixed |
 | S-19 | Low | Stats inflation by re-posting "completed"/"solved" | Fixed |
 | S-20 | Low | `sql-test` crashes on non-string input | Fixed |
-| S-21 | Medium | No email delivery: password reset and email verification cannot complete in production | Open |
+| S-21 | Medium | No email delivery: password reset and email verification cannot complete in production | Partly fixed (reset email done, verification open) |
 | S-22 | Low | CSP allows `'unsafe-inline'` scripts | Open |
 | S-23 | Low | Rate limiter is in-memory, per server instance | Open |
 | S-24 | Low | Profile data export (GET) needs no re-authentication | Open |
@@ -120,6 +120,7 @@ Legend: **Fixed** = code changed in this branch. **Open** = documented, not yet 
   - `Referrer-Policy`
   - `Permissions-Policy`
   - HSTS in production
+- **Local testing:** production CSP includes `upgrade-insecure-requests`. Serving over plain `http://localhost` makes the browser upgrade requests to https, which fails with `net::ERR_SSL_PROTOCOL_ERROR`. Setting `DISABLE_HTTPS_UPGRADE=1` at build time omits that directive. Only `.github/workflows/screenshots.yml` sets it; never set it in a real deployment.
 - **Open:** see S-22.
 
 ### S-09 TLS verification disabled for the database (Medium): Fixed
@@ -184,9 +185,10 @@ Legend: **Fixed** = code changed in this branch. **Open** = documented, not yet 
 ### S-20 `sql-test` input handling (Low): Fixed
 Non-string input returns 400 instead of throwing. Input is capped at 10,000 characters. Note that the route never executes SQL: it is a pattern-matching mock (see `BUGS_AND_FIXES.md` B-09).
 
-### S-21 No email delivery (Medium): Open
-- **Problem:** no mail provider is integrated. In production a reset link is generated and never delivered, and email verification cannot exist.
-- **Next step:** integrate a provider (for example Resend, SES or Postmark) behind an interface and add `EMAIL_*` variables. Alternatively, move to Supabase Auth, which handles reset and verification mail.
+### S-21 No email delivery (Medium): Partly fixed
+- **Fixed:** `src/lib/email` has a `Mailer` interface and a Resend implementation that calls the Resend HTTP API with the built-in `fetch` (no new dependency). It is active only when both `RESEND_API_KEY` and `EMAIL_FROM` are set. `POST /api/auth/forgot-password` now sends the reset email through it, scheduled with `after()` from `next/server` so the response time does not reveal whether the account exists and the send is not cut off on serverless hosts. Email HTML escapes the user name and the link.
+- **Without configuration:** development prints the reset link to the server console. Production logs a warning without the link, sends nothing, and still returns the same generic response. Delivery errors are logged by status only and never change the response, so the endpoint cannot reveal whether an account exists.
+- **Still open:** email verification (`users.email_verified` exists but nothing sets it) and hiding "email already registered" on signup, which depends on verification. Not run against a real Resend account in the build sandbox.
 
 ### S-22 CSP allows inline scripts (Low): Open
 Next.js injects inline bootstrap scripts. Removing `'unsafe-inline'` needs per-request nonces generated in `proxy.ts`. That makes every page dynamic, which is a performance trade-off to decide deliberately.

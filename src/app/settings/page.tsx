@@ -13,8 +13,12 @@ import {
   Save
 } from "lucide-react";
 import { Skeleton } from "@/components/ui/Skeleton";
+import { Button } from "@/components/ui/Button";
+import { Container } from "@/components/ui/Container";
+import { PageHeader } from "@/components/ui/PageHeader";
 import { StateMessage } from "@/components/ui/StateMessage";
 import { useAuth } from "@/context/AuthContext";
+import { getBrowserTimeZone } from "@/lib/time";
 
 interface ProfileResponse {
   full_name?: string;
@@ -149,7 +153,8 @@ export default function SettingsPage() {
           targetDate: targetDate || null,
           dailyStudyHours: dailyHours,
           preferredLanguage,
-          bio
+          bio,
+          timezone: getBrowserTimeZone()
         })
       });
 
@@ -256,54 +261,56 @@ export default function SettingsPage() {
 
   if (authLoading || !profileLoaded) {
     return (
+      <Container className="py-8 md:py-10">
       <div
         role="status"
         aria-busy="true"
         aria-label="Loading settings"
-        className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6"
+        className="space-y-6"
       >
         <Skeleton className="h-24" />
         <Skeleton className="h-10" />
         <Skeleton className="h-72" />
       </div>
+      </Container>
     );
   }
 
   if (loadError) {
     return (
-      <div className="max-w-md mx-auto px-4 py-20">
+      <Container size="prose" className="py-20">
         <StateMessage
           tone="error"
           title="Unable to display settings"
           description={loadError}
           action={
-            <button
+            <Button
               type="button"
               onClick={() => void fetchProfile()}
-              className="px-4 py-2 rounded-xl bg-accent hover:bg-accent-hover text-white text-xs font-semibold"
+              size="sm"
             >
               Retry
-            </button>
+            </Button>
           }
         />
-      </div>
+      </Container>
     );
   }
 
   return (
-    <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+    <Container className="py-8 md:py-10">
+    <div className="mx-auto max-w-5xl space-y-8">
       {/* Header */}
-      <div className="p-6 sm:p-8 rounded-2xl border border-border bg-surface shadow-sm space-y-2">
-        <div className="flex items-center gap-2">
-          <Settings className="w-5 h-5 text-accent-hover" />
-          <h1 className="text-xl sm:text-2xl font-bold text-heading tracking-tight">
-            Account & Preparation Settings
-          </h1>
-        </div>
-        <p className="text-xs text-body">
-          Manage your personal profile, target goals, security credentials, and export your study history.
-        </p>
-      </div>
+      <PageHeader
+        eyebrow="Account"
+        title="Account & Preparation Settings"
+        description="Manage your personal profile, target goals, security credentials, and export your study history."
+        actions={
+          <Button href="/analytics" variant="secondary" size="sm">
+            Analytics
+          </Button>
+        }
+      />
 
       {message && (
         <div role="status" className="p-3.5 rounded-xl bg-surface-secondary border border-border text-xs text-status-success flex items-center gap-2">
@@ -319,7 +326,7 @@ export default function SettingsPage() {
       )}
 
       {/* Tabs */}
-      <div className="flex items-center gap-2 border-b border-border pb-2">
+      <div className="grid grid-cols-2 gap-2 border-b border-border pb-2 sm:flex sm:items-center">
         {[
           { id: "profile", label: "Profile & Targets", icon: User },
           { id: "preferences", label: "Preferences & Theme", icon: Bell },
@@ -337,14 +344,14 @@ export default function SettingsPage() {
                 setMessage(null);
                 setError(null);
               }}
-              className={`px-3.5 py-2 rounded-xl text-xs font-semibold transition flex items-center gap-1.5 ${
+              className={`px-3.5 py-2 rounded-xl text-xs font-semibold transition flex min-w-0 items-center justify-center gap-1.5 sm:justify-start ${
                 activeTab === tab.id
-                  ? "bg-accent text-white shadow-md"
+                  ? "bg-accent text-accent-text shadow-card"
                   : "bg-surface text-body hover:text-heading"
               }`}
             >
               <Icon aria-hidden="true" className="w-3.5 h-3.5" />
-              <span>{tab.label}</span>
+              <span className="min-w-0 truncate">{tab.label}</span>
             </button>
           );
         })}
@@ -352,7 +359,7 @@ export default function SettingsPage() {
 
       {/* Profile Form */}
       {activeTab === "profile" && (
-        <form onSubmit={handleSaveProfile} className="p-6 rounded-2xl border border-border bg-surface shadow-sm space-y-6">
+        <form onSubmit={handleSaveProfile} className="p-6 rounded-card border border-border bg-surface shadow-sm space-y-6">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label htmlFor="settings-field-1" className="block text-xs font-medium text-body mb-1.5">Full Name</label>
@@ -444,7 +451,7 @@ export default function SettingsPage() {
             <button
               type="submit"
               disabled={saving}
-              className="px-5 py-2 rounded-xl bg-accent hover:bg-accent-hover text-white text-xs font-semibold flex items-center gap-1.5"
+              className="px-5 py-2 rounded-xl bg-accent hover:bg-accent-hover text-accent-text text-xs font-semibold flex items-center gap-1.5"
             >
               <Save className="w-3.5 h-3.5" />
               <span>{saving ? "Saving..." : "Save Profile"}</span>
@@ -455,7 +462,7 @@ export default function SettingsPage() {
 
       {/* Preferences Tab */}
       {activeTab === "preferences" && (
-        <div className="p-6 rounded-2xl border border-border bg-surface shadow-sm space-y-6">
+        <div className="p-6 rounded-card border border-border bg-surface shadow-sm space-y-6">
           <div className="space-y-4">
             <div className="flex items-center justify-between p-3.5 rounded-xl border border-border bg-surface-secondary">
               <div>
@@ -505,7 +512,7 @@ export default function SettingsPage() {
               type="button"
               onClick={handleSavePreferences}
               disabled={saving}
-              className="px-5 py-2 rounded-xl bg-accent hover:bg-accent-hover text-white text-xs font-semibold"
+              className="px-5 py-2 rounded-xl bg-accent hover:bg-accent-hover text-accent-text text-xs font-semibold"
             >
               Save Preferences
             </button>
@@ -515,7 +522,7 @@ export default function SettingsPage() {
 
       {/* Security Tab */}
       {activeTab === "security" && (
-        <form onSubmit={handleChangePassword} className="p-6 rounded-2xl border border-border bg-surface shadow-sm space-y-4 max-w-md">
+        <form onSubmit={handleChangePassword} className="p-6 rounded-card border border-border bg-surface shadow-sm space-y-4 max-w-md">
           <h3 className="text-sm font-bold text-heading mb-2">Change Account Password</h3>
           <div>
             <label htmlFor="settings-field-8" className="block text-xs font-medium text-body mb-1">Current Password</label>
@@ -556,7 +563,7 @@ export default function SettingsPage() {
           <button
             type="submit"
             disabled={saving}
-            className="w-full py-2.5 rounded-xl bg-accent hover:bg-accent-hover text-white text-xs font-semibold mt-2"
+            className="w-full py-2.5 rounded-xl bg-accent hover:bg-accent-hover text-accent-text text-xs font-semibold mt-2"
           >
             {saving ? "Updating..." : "Update Password"}
           </button>
@@ -565,7 +572,7 @@ export default function SettingsPage() {
 
       {/* Data & Privacy Tab */}
       {activeTab === "data" && (
-        <div className="p-6 rounded-2xl border border-border bg-surface shadow-sm space-y-6">
+        <div className="p-6 rounded-card border border-border bg-surface shadow-sm space-y-6">
           <div className="space-y-4">
             <div className="p-4 rounded-xl border border-border bg-surface-secondary flex items-center justify-between">
               <div>
@@ -606,7 +613,7 @@ export default function SettingsPage() {
               <button
                 type="button"
                 onClick={handleDeleteAccount}
-                className="px-4 py-2 rounded-xl bg-status-danger hover:bg-status-danger text-white text-xs font-semibold flex items-center gap-1.5"
+                className="px-4 py-2 rounded-xl bg-status-danger  text-accent-text text-xs font-semibold flex items-center gap-1.5"
               >
                 <Trash2 className="w-3.5 h-3.5" />
                 <span>Delete Account</span>
@@ -616,5 +623,6 @@ export default function SettingsPage() {
         </div>
       )}
     </div>
+    </Container>
   );
 }

@@ -32,7 +32,7 @@ export async function GET(req: NextRequest) {
              rs.scheduled_date as next_revision_date
       FROM questions q
       LEFT JOIN user_question_progress uqp ON uqp.question_id = q.id AND uqp.user_id = $1
-      LEFT JOIN bookmarks b ON b.question_id = q.id AND b.user_id = $1
+      LEFT JOIN user_bookmarks b ON b.item_id = q.id AND b.item_type IN ('dsa_question', 'interview_question') AND b.user_id = $1
       LEFT JOIN revision_schedules rs ON rs.question_id = q.id AND rs.user_id = $1 AND rs.is_completed = FALSE
       WHERE 1=1
     `;
