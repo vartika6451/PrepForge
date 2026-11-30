@@ -15,6 +15,7 @@ import {
   Check
 } from "lucide-react";
 import { Modal } from "@/components/ui/Modal";
+import { TaskForm } from "@/components/tasks/TaskForm";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { StateMessage } from "@/components/ui/StateMessage";
 import { useAuth } from "@/context/AuthContext";
@@ -70,12 +71,7 @@ export default function PlannerPage() {
 
   // Add Task modal
   const [showAddModal, setShowAddModal] = useState(false);
-  const [title, setTitle] = useState("");
-  const [category, setCategory] = useState("dsa");
-  const [priority, setPriority] = useState("medium");
-  const [minutes, setMinutes] = useState(45);
   const [todayStr] = useState(() => toLocalDateString());
-  const [dueDate, setDueDate] = useState(() => toLocalDateString());
 
   // Reloads tasks from event handlers (mutations, retry).
   const fetchTasks = useCallback(async () => {
@@ -190,33 +186,6 @@ export default function PlannerPage() {
     try {
       const res = await fetch(`/api/tasks/${taskId}`, { method: "DELETE" });
       if (res.ok) fetchTasks();
-    } catch (err) {
-      console.error(err);
-    }
-  }
-
-  // Create Custom Task
-  async function handleCreateTask(e: React.FormEvent) {
-    e.preventDefault();
-    if (!title.trim()) return;
-
-    try {
-      const res = await fetch("/api/tasks", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          title: title.trim(),
-          category,
-          priority,
-          estimatedMinutes: minutes,
-          dueDate
-        })
-      });
-      if (res.ok) {
-        setTitle("");
-        setShowAddModal(false);
-        fetchTasks();
-      }
     } catch (err) {
       console.error(err);
     }
@@ -480,100 +449,18 @@ export default function PlannerPage() {
       {/* Add Custom Task Modal */}
       {showAddModal && (
         <Modal title="Add Custom Task" onClose={() => setShowAddModal(false)}>
-          <form onSubmit={handleCreateTask} className="space-y-3.5">
-            <div>
-              <label htmlFor="plan-task-1" className="block text-xs font-medium text-body mb-1">Task Title</label>
-              <input
-                id="plan-task-1"
-                type="text"
-                required
-                value={title}
-                onChange={e => setTitle(e.target.value)}
-                placeholder="e.g. Implement LRU Cache from scratch"
-                className="w-full px-3 py-2 rounded-xl border border-border bg-surface-secondary text-xs text-heading focus:outline-none focus:border-accent"
-              />
-            </div>
-
-            <div className="grid grid-cols-2 gap-3">
-              <div>
-                <label htmlFor="plan-task-2" className="block text-xs font-medium text-body mb-1">Category</label>
-                <select
-                  id="plan-task-2"
-                  value={category}
-                  onChange={e => setCategory(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl border border-border bg-surface-secondary text-xs text-heading focus:outline-none focus:border-accent"
-                >
-                  <option value="dsa">DSA</option>
-                  <option value="development">Development</option>
-                  <option value="core_cs">Core CS</option>
-                  <option value="sql">SQL</option>
-                  <option value="system_design">System Design</option>
-                  <option value="custom">Custom</option>
-                </select>
-              </div>
-
-              <div>
-                <label htmlFor="plan-task-3" className="block text-xs font-medium text-body mb-1">Priority</label>
-                <select
-                  id="plan-task-3"
-                  value={priority}
-                  onChange={e => setPriority(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl border border-border bg-surface-secondary text-xs text-heading focus:outline-none focus:border-accent"
-                >
-                  <option value="low">Low</option>
-                  <option value="medium">Medium</option>
-                  <option value="high">High</option>
-                  <option value="urgent">Urgent</option>
-                </select>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-2 gap-3">
-              <div>
-                <label htmlFor="plan-task-4" className="block text-xs font-medium text-body mb-1">Due Date</label>
-                <input
-                  id="plan-task-4"
-                  type="date"
-                  required
-                  value={dueDate}
-                  onChange={e => setDueDate(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl border border-border bg-surface-secondary text-xs text-heading focus:outline-none focus:border-accent"
-                />
-              </div>
-
-              <div>
-                <label htmlFor="plan-task-5" className="block text-xs font-medium text-body mb-1">
-                  Duration: {minutes}m
-                </label>
-                <input
-                  id="plan-task-5"
-                  type="number"
-                  min={15}
-                  max={360}
-                  step={15}
-                  value={minutes}
-                  onChange={e => setMinutes(Number(e.target.value))}
-                  className="w-full px-3 py-2 rounded-xl border border-border bg-surface-secondary text-xs text-heading focus:outline-none focus:border-accent"
-                />
-              </div>
-            </div>
-
-            <div className="pt-2 flex items-center justify-end gap-2">
-              <button
-                type="button"
-                onClick={() => setShowAddModal(false)}
-                className="px-3.5 py-2 rounded-xl text-xs font-medium text-body hover:text-heading"
-              >
-                Cancel
-              </button>
-              <button
-                type="submit"
-                className="px-4 py-2 rounded-xl bg-accent hover:bg-accent-hover text-white text-xs font-semibold"
-              >
-                Save Task
-              </button>
-            </div>
-          </form>
+          <TaskForm
+            idPrefix="plan-task"
+            dueDate={todayStr}
+            placeholder="e.g. Implement LRU Cache from scratch"
+            submitLabel="Save Task"
+            detailed
+            onCreated={() => {
+              setShowAddModal(false);
+              void fetchTasks();
+            }}
+            onCancel={() => setShowAddModal(false)}
+          />
         </Modal>
       )}
     </div>

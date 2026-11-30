@@ -20,6 +20,7 @@ import {
   RotateCcw
 } from "lucide-react";
 import { Modal } from "@/components/ui/Modal";
+import { TaskForm } from "@/components/tasks/TaskForm";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { StateMessage } from "@/components/ui/StateMessage";
 import { useAuth } from "@/context/AuthContext";
@@ -81,11 +82,6 @@ export default function DashboardPage() {
 
   // Quick Add Task Modal State
   const [showAddModal, setShowAddModal] = useState(false);
-  const [newTitle, setNewTitle] = useState("");
-  const [newCategory, setNewCategory] = useState("dsa");
-  const [newPriority, setNewPriority] = useState("medium");
-  const [newMinutes, setNewMinutes] = useState(45);
-  const [addingTask, setAddingTask] = useState(false);
 
   // Reloads the dashboard from event handlers (mutations).
   const fetchDashboard = useCallback(async () => {
@@ -151,36 +147,6 @@ export default function DashboardPage() {
       console.error("Toggle task error:", err);
     } finally {
       setTaskUpdating(null);
-    }
-  }
-
-  async function handleCreateTask(e: React.FormEvent) {
-    e.preventDefault();
-    if (!newTitle.trim()) return;
-    setAddingTask(true);
-    const todayStr = toLocalDateString();
-
-    try {
-      const res = await fetch("/api/tasks", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          title: newTitle.trim(),
-          category: newCategory,
-          priority: newPriority,
-          estimatedMinutes: newMinutes,
-          dueDate: todayStr
-        })
-      });
-      if (res.ok) {
-        setNewTitle("");
-        setShowAddModal(false);
-        fetchDashboard();
-      }
-    } catch (err) {
-      console.error("Create task error:", err);
-    } finally {
-      setAddingTask(false);
     }
   }
 
@@ -606,87 +572,17 @@ export default function DashboardPage() {
       {/* Quick Add Task Modal */}
       {showAddModal && (
         <Modal title="Add Focus Task for Today" onClose={() => setShowAddModal(false)}>
-          <form onSubmit={handleCreateTask} className="space-y-3.5">
-            <div>
-              <label htmlFor="dash-task-1" className="block text-xs font-medium text-body mb-1">Task Title</label>
-              <input
-                id="dash-task-1"
-                type="text"
-                required
-                value={newTitle}
-                onChange={e => setNewTitle(e.target.value)}
-                placeholder="e.g. Solve 3 Binary Search Mediums"
-                className="w-full px-3 py-2 rounded-xl border border-border bg-surface-secondary text-xs text-heading focus:outline-none focus:border-accent"
-              />
-            </div>
-
-            <div className="grid grid-cols-2 gap-3">
-              <div>
-                <label htmlFor="dash-task-2" className="block text-xs font-medium text-body mb-1">Category</label>
-                <select
-                  id="dash-task-2"
-                  value={newCategory}
-                  onChange={e => setNewCategory(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl border border-border bg-surface-secondary text-xs text-heading focus:outline-none focus:border-accent"
-                >
-                  <option value="dsa">DSA</option>
-                  <option value="development">Development</option>
-                  <option value="core_cs">Core CS</option>
-                  <option value="sql">SQL</option>
-                  <option value="system_design">System Design</option>
-                  <option value="custom">Custom</option>
-                </select>
-              </div>
-
-              <div>
-                <label htmlFor="dash-task-3" className="block text-xs font-medium text-body mb-1">Priority</label>
-                <select
-                  id="dash-task-3"
-                  value={newPriority}
-                  onChange={e => setNewPriority(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl border border-border bg-surface-secondary text-xs text-heading focus:outline-none focus:border-accent"
-                >
-                  <option value="low">Low</option>
-                  <option value="medium">Medium</option>
-                  <option value="high">High</option>
-                  <option value="urgent">Urgent</option>
-                </select>
-              </div>
-            </div>
-
-            <div>
-              <label htmlFor="dash-task-4" className="block text-xs font-medium text-body mb-1">
-                Estimated Minutes: {newMinutes}m
-              </label>
-              <input
-                id="dash-task-4"
-                type="range"
-                min={15}
-                max={180}
-                step={15}
-                value={newMinutes}
-                onChange={e => setNewMinutes(Number(e.target.value))}
-                className="w-full accent-accent"
-              />
-            </div>
-
-            <div className="pt-2 flex items-center justify-end gap-2">
-              <button
-                type="button"
-                onClick={() => setShowAddModal(false)}
-                className="px-3.5 py-2 rounded-xl text-xs font-medium text-body hover:text-heading"
-              >
-                Cancel
-              </button>
-              <button
-                type="submit"
-                disabled={addingTask}
-                className="px-4 py-2 rounded-xl bg-accent hover:bg-accent-hover text-white text-xs font-semibold"
-              >
-                {addingTask ? "Saving..." : "Add to Today"}
-              </button>
-            </div>
-          </form>
+          <TaskForm
+            idPrefix="dash-task"
+            dueDate={toLocalDateString()}
+            placeholder="e.g. Solve 3 Binary Search Mediums"
+            submitLabel="Add to Today"
+            onCreated={() => {
+              setShowAddModal(false);
+              void fetchDashboard();
+            }}
+            onCancel={() => setShowAddModal(false)}
+          />
         </Modal>
       )}
     </div>
