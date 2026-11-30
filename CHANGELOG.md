@@ -7,6 +7,9 @@ Plain-language list of what changed. Newest first.
 - Palette: softer warm greys (canvas #E3E0DA, surface #F3F1EC, border #CFCAC2) with the rust accent kept. The mauve header is now a light bar with a bottom border. No pure white surfaces. All text pairs are at least 4.5:1, checked by `tests/unit/contrast.test.ts`, which reads colours from `globals.css`.
 - Typography: monospace is limited to code, console and keyboard hints. Labels, numbers, chips and dates use the sans font with tabular numbers.
 - Cards: smaller radius and a single light shadow in place of stacked large radii and heavy shadows.
+- DSA patterns: grouped by category with compact cards, no "Pattern #NN", lighter filters; progress shows only for signed-in users.
+- Dashboard: fixed goal text spacing, readable difficulty labels, compact empty states.
+- Roadmap detail: 20px topic checkbox with a clear checked state, readable Free chips, tighter hero.
 
 ## Stage 2: platform modules (branch `prepforge-phase2`)
 
