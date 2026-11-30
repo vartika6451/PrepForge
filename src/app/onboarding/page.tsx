@@ -19,6 +19,7 @@ import { Container } from "@/components/ui/Container";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { useAuth } from "@/context/AuthContext";
 import { toLocalDateString } from "@/lib/dates";
+import { getBrowserTimeZone } from "@/lib/time";
 
 const TARGET_ROLES = [
   "Software Engineer",
@@ -187,7 +188,8 @@ export default function OnboardingPage() {
           preferredDays,
           focusAreas,
           preferredLanguage,
-          bio
+          bio,
+          timezone: getBrowserTimeZone()
         })
       });
 

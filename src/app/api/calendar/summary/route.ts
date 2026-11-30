@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
 import { query } from "@/lib/db";
+import { getUserToday } from "@/lib/user-time";
 
 export const dynamic = "force-dynamic";
 
@@ -90,7 +91,7 @@ export async function GET(req: NextRequest) {
 
     // 4. Construct day summary map
     const daysData: Record<string, DaySummary> = {};
-    const todayStr = new Date().toISOString().split("T")[0];
+    const todayStr = await getUserToday(user.id);
 
     const start = new Date(startDate);
     const end = new Date(endDate);

@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
 import { query } from "@/lib/db";
+import { addDaysToDateString } from "@/lib/time";
+import { getUserToday } from "@/lib/user-time";
 
 export const dynamic = "force-dynamic";
 
@@ -12,7 +14,7 @@ export async function GET() {
     }
 
     const userId = user.id;
-    const todayStr = new Date().toISOString().split("T")[0];
+    const todayStr = await getUserToday(userId);
 
     // 1. Fetch user profile
     const profileRes = await query(
@@ -131,29 +133,21 @@ export async function GET() {
     let tempStreak = 0;
 
     // Check from today or yesterday
-    const checkDate = new Date();
+    let checkDate = addDaysToDateString(todayStr, -1);
     const todayActive = activeDates.has(todayStr);
 
     if (todayActive) {
       currentStreak++;
-      checkDate.setDate(checkDate.getDate() - 1);
+    } else if (activeDates.has(checkDate)) {
+      // Active yesterday keeps the streak alive
     } else {
-      // Check if active yesterday to keep streak alive
-      const yesterday = new Date();
-      yesterday.setDate(yesterday.getDate() - 1);
-      const yStr = yesterday.toISOString().split("T")[0];
-      if (activeDates.has(yStr)) {
-        checkDate.setDate(checkDate.getDate() - 1);
-      } else {
-        checkDate.setDate(checkDate.getDate() - 100); // Broken streak
-      }
+      checkDate = addDaysToDateString(todayStr, -100); // Broken streak
     }
 
     while (currentStreak > 0) {
-      const dStr = checkDate.toISOString().split("T")[0];
-      if (activeDates.has(dStr)) {
+      if (activeDates.has(checkDate)) {
         currentStreak++;
-        checkDate.setDate(checkDate.getDate() - 1);
+        checkDate = addDaysToDateString(checkDate, -1);
       } else {
         break;
       }
@@ -181,10 +175,11 @@ export async function GET() {
     // 9. Weekly activity chart (Last 7 days)
     const weeklyChartData = [];
     for (let i = 6; i >= 0; i--) {
-      const d = new Date();
-      d.setDate(d.getDate() - i);
-      const dStr = d.toISOString().split("T")[0];
-      const dayName = d.toLocaleDateString("en-US", { weekday: "short" });
+      const dStr = addDaysToDateString(todayStr, -i);
+      const dayName = new Date(`${dStr}T00:00:00Z`).toLocaleDateString("en-US", {
+        weekday: "short",
+        timeZone: "UTC"
+      });
 
       const dayActivityRes = await query(
         `SELECT 
@@ -211,10 +206,10 @@ export async function GET() {
       `SELECT rs.id, rs.scheduled_date, q.id as question_id, q.title, q.difficulty, q.type
        FROM revision_schedules rs
        JOIN questions q ON q.id = rs.question_id
-       WHERE rs.user_id = $1 AND rs.is_completed = FALSE AND rs.scheduled_date >= CURRENT_DATE
+       WHERE rs.user_id = $1 AND rs.is_completed = FALSE AND rs.scheduled_date >= $2
        ORDER BY rs.scheduled_date ASC
        LIMIT 5`,
-      [userId]
+      [userId, todayStr]
     );
 
     let daysUntilInterview = null;
@@ -234,7 +229,8 @@ export async function GET() {
       profile,
       today: {
         date: todayStr,
-        displayDate: new Date().toLocaleDateString("en-US", {
+        displayDate: new Date(`${todayStr}T00:00:00Z`).toLocaleDateString("en-US", {
+          timeZone: "UTC",
           weekday: "long",
           month: "short",
           day: "numeric",

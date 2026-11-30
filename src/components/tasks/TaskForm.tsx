@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Select } from "@/components/ui/Select";
 import { useTaskForm } from "@/hooks/useTaskForm";
+import { TASK_CATEGORIES, TASK_CATEGORY_LABELS } from "@/lib/task-categories";
 
 interface TaskFormProps {
   /** Prefix for generated input ids. */
@@ -51,12 +52,11 @@ export function TaskForm({
           value={values.category}
           onChange={e => form.setCategory(e.target.value)}
         >
-          <option value="dsa">DSA</option>
-          <option value="development">Development</option>
-          <option value="core_cs">Core CS</option>
-          <option value="sql">SQL</option>
-          <option value="system_design">System Design</option>
-          <option value="custom">Custom</option>
+          {TASK_CATEGORIES.map(category => (
+            <option key={category} value={category}>
+              {TASK_CATEGORY_LABELS[category]}
+            </option>
+          ))}
         </Select>
 
         <Select

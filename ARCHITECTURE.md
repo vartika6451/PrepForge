@@ -91,13 +91,32 @@ Main tables (from `0001_initial_schema.sql`):
 | profiles, user_preferences | `user_id` UNIQUE | Profile and goals, settings |
 | questions | VARCHAR id (`q-1`, `cs-os-1`, …) | Public catalogue of DSA, interview and core-CS/SQL questions |
 | user_question_progress | (user_id, question_id) UNIQUE | Status, notes, confidence |
-| bookmarks | (user_id, question_id) UNIQUE | Saved questions |
-| revision_schedules | UUID | Spaced-repetition items |
+| bookmarks | (user_id, question_id) UNIQUE | Legacy question bookmarks. Backfilled into `user_bookmarks` by 0003, no longer written |
+| revision_schedules | UUID; partial UNIQUE (user_id, question_id) WHERE is_completed = FALSE | Spaced-repetition items, one open item per question |
 | tasks, task_completions | UUID; (task_id, date) UNIQUE | Calendar tasks and completion history |
 | daily_activity | (user_id, date) UNIQUE | Aggregates for streaks and charts |
 | preparation_plans, study_sessions, notifications | UUID | Planner, logged time, in-app notices |
 
 All user tables reference `users(id) ON DELETE CASCADE`.
+
+### Platform module tables (`0003_platform_modules.sql`)
+
+Catalogue content (roadmaps, projects, milestones) stays in `src/data/*.ts` and is addressed by stable text ids. There are no catalogue tables or FKs for it. Validate ids against `src/data` in the route.
+
+| Table | Key | Columns and rules |
+|---|---|---|
+| user_bookmarks | UUID; UNIQUE (user_id, item_type, item_id) | `item_type` in `dsa_question`, `interview_question`, `resource`, `project`, `topic`, `roadmap_topic`; `item_id` text (`q-1`, `iq-js-1`, slugs); `note`; `created_at`. `iq-*` ids use `interview_question`, other question ids use `dsa_question` |
+| user_notes | UUID; UNIQUE (user_id, item_type, item_id) | Same `item_type` set; `body` (max 5000); `created_at`, `updated_at` |
+| user_roadmap_progress | (user_id, roadmap_id, topic_id) | One row per completed topic; `completed_at`. Delete the row to un-complete |
+| user_project_progress | (user_id, project_id) | `status` in `saved`, `in_progress`, `completed`; `started_at`, `completed_at`, `notes`, timestamps. No row means not started |
+| user_project_milestones | (user_id, project_id, milestone_id) | One row per completed milestone; `completed_at` |
+| user_question_progress (extended) | (user_id, question_id) | New `revised_count`, `last_revised_at`. Interview-question revision reuses this table plus `revision_schedules` |
+
+Other 0003 changes: `profiles.timezone` (IANA name, default `UTC`); `tasks.category` also allows `interview`, `project`, `mock_interview`, `learning`; `notifications.dedupe_key` with a partial unique index on (user_id, dedupe_key) so alerts are inserted with `ON CONFLICT DO NOTHING` (B-11). All new user tables have RLS enabled with no policies.
+
+### Timezones
+
+`src/lib/time.ts` holds pure helpers (`isValidTimeZone`, `getTodayInTimeZone`, `addDaysToDateString`, `getBrowserTimeZone`). `src/lib/user-time.ts` (`getUserToday(userId)`) reads `profiles.timezone`. Server routes that need "today" (dashboard, revisions, notifications, planner, calendar summary, question progress) use it instead of `new Date().toISOString()`. The browser timezone is sent on onboarding and settings save and validated with `timeZoneSchema`.
 
 ## Environment
 

@@ -3,6 +3,7 @@ import { z } from "zod";
 import { isoDateSchema } from "@/lib/validation/tasks";
 import { getCurrentUser } from "@/lib/auth";
 import { query } from "@/lib/db";
+import { timeZoneSchema } from "@/lib/validation/timezone";
 
 export const dynamic = "force-dynamic";
 
@@ -21,7 +22,8 @@ const updateProfileSchema = z.object({
   preferredDays: textList,
   focusAreas: textList,
   preferredLanguage: optionalText(40),
-  bio: optionalText(1000)
+  bio: optionalText(1000),
+  timezone: timeZoneSchema.nullish()
 });
 
 export async function GET() {
@@ -36,7 +38,7 @@ export async function GET() {
               p.full_name, p.headline, p.target_role, p.target_companies,
               p.education_level, p.experience_level, p.target_date,
               p.daily_study_hours, p.preferred_days, p.focus_areas,
-              p.preferred_language, p.onboarding_completed, p.bio
+              p.preferred_language, p.onboarding_completed, p.bio, p.timezone
        FROM users u
        LEFT JOIN profiles p ON p.user_id = u.id
        WHERE u.id = $1`,
@@ -78,7 +80,8 @@ export async function PUT(req: NextRequest) {
       preferredDays,
       focusAreas,
       preferredLanguage,
-      bio
+      bio,
+      timezone
     } = parsed.data;
 
     // Update profile
@@ -96,6 +99,7 @@ export async function PUT(req: NextRequest) {
            focus_areas = COALESCE($10, focus_areas),
            preferred_language = COALESCE($11, preferred_language),
            bio = COALESCE($12, bio),
+           timezone = COALESCE($14, timezone),
            updated_at = NOW()
        WHERE user_id = $13`,
       [
@@ -111,7 +115,8 @@ export async function PUT(req: NextRequest) {
         focusAreas,
         preferredLanguage,
         bio,
-        user.id
+        user.id,
+        timezone ?? null
       ]
     );
 

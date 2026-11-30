@@ -14,10 +14,10 @@ export async function GET() {
               q.id, q.type, q.category, q.pattern_or_topic, q.title,
               q.difficulty, q.platform, q.external_url,
               COALESCE(uqp.status, 'not_started') as user_status
-       FROM bookmarks b
-       JOIN questions q ON q.id = b.question_id
+       FROM user_bookmarks b
+       JOIN questions q ON q.id = b.item_id
        LEFT JOIN user_question_progress uqp ON uqp.question_id = q.id AND uqp.user_id = $1
-       WHERE b.user_id = $1
+       WHERE b.user_id = $1 AND b.item_type IN ('dsa_question', 'interview_question')
        ORDER BY b.created_at DESC`,
       [user.id]
     );

@@ -1,6 +1,7 @@
 import { z } from "zod";
+import { TASK_CATEGORIES } from "@/lib/task-categories";
 
-export const TASK_CATEGORIES = ["dsa", "development", "core_cs", "sql", "system_design", "custom"] as const;
+export { TASK_CATEGORIES };
 export const TASK_PRIORITIES = ["low", "medium", "high", "urgent"] as const;
 
 /** Calendar date in YYYY-MM-DD form that is also a real date (rejects 2026-02-31). */

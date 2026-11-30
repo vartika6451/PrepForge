@@ -23,6 +23,7 @@ import { Skeleton } from "@/components/ui/Skeleton";
 import { StateMessage } from "@/components/ui/StateMessage";
 import { useAuth } from "@/context/AuthContext";
 import { toLocalDateString } from "@/lib/dates";
+import { TASK_CATEGORIES } from "@/lib/task-categories";
 
 type ViewMode = "month" | "week" | "day";
 
@@ -422,7 +423,7 @@ export default function CalendarPage() {
           <span className="text-xs text-body flex items-center gap-1 mr-1">
             <Filter className="w-3.5 h-3.5" /> Filter:
           </span>
-          {["all", "dsa", "development", "core_cs", "sql", "system_design", "custom"].map(cat => (
+          {["all", ...TASK_CATEGORIES].map(cat => (
             <button
               key={cat}
               type="button"

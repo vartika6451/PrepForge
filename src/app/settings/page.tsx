@@ -18,6 +18,7 @@ import { Container } from "@/components/ui/Container";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { StateMessage } from "@/components/ui/StateMessage";
 import { useAuth } from "@/context/AuthContext";
+import { getBrowserTimeZone } from "@/lib/time";
 
 interface ProfileResponse {
   full_name?: string;
@@ -152,7 +153,8 @@ export default function SettingsPage() {
           targetDate: targetDate || null,
           dailyStudyHours: dailyHours,
           preferredLanguage,
-          bio
+          bio,
+          timezone: getBrowserTimeZone()
         })
       });
 

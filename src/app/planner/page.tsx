@@ -22,6 +22,7 @@ import { Skeleton } from "@/components/ui/Skeleton";
 import { StateMessage } from "@/components/ui/StateMessage";
 import { useAuth } from "@/context/AuthContext";
 import { toLocalDateString } from "@/lib/dates";
+import { TASK_CATEGORIES } from "@/lib/task-categories";
 
 interface PlannerTask {
   id: string;
@@ -292,7 +293,7 @@ export default function PlannerPage() {
 
         {/* Category filters */}
         <div className="flex items-center gap-1.5 overflow-x-auto">
-          {["all", "dsa", "development", "core_cs", "sql", "system_design", "custom"].map(cat => (
+          {["all", ...TASK_CATEGORIES].map(cat => (
             <button
               key={cat}
               type="button"

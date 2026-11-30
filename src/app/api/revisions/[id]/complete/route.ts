@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
 import { query } from "@/lib/db";
+import { addDaysToDateString } from "@/lib/time";
+import { getUserToday } from "@/lib/user-time";
 
 interface RouteParams {
   params: Promise<{ id: string }>;
@@ -36,18 +38,25 @@ export async function POST(req: NextRequest, { params }: RouteParams) {
       [body.notes || null, revId]
     );
 
+    // Track revision counters on the progress row (no-op when the user has none)
+    await query(
+      `UPDATE user_question_progress
+       SET revised_count = revised_count + 1, last_revised_at = NOW(), updated_at = NOW()
+       WHERE user_id = $1 AND question_id = $2`,
+      [user.id, rev.question_id]
+    );
+
     // Schedule next spaced interval (e.g. 7 days if previously 3, 14 days if previously 7)
     let nextScheduledDate = null;
     if (body.scheduleNext !== false) {
       const nextInterval = (rev.interval_days || 3) * 2;
-      const nextDate = new Date();
-      nextDate.setDate(nextDate.getDate() + nextInterval);
-      const nextDateStr = nextDate.toISOString().split("T")[0];
+      const nextDateStr = addDaysToDateString(await getUserToday(user.id), nextInterval);
 
       await query(
         `INSERT INTO revision_schedules (
           user_id, question_id, scheduled_date, interval_days, repetition_number, notes
-        ) VALUES ($1, $2, $3, $4, $5, $6)`,
+        ) VALUES ($1, $2, $3, $4, $5, $6)
+        ON CONFLICT DO NOTHING`,
         [
           user.id,
           rev.question_id,
