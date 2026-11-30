@@ -93,7 +93,7 @@ export default function HomePage() {
     <div className="pb-20">
       <section className="border-b border-border bg-surface-secondary/50">
         <Container className="grid items-center gap-10 py-16 sm:py-20 lg:grid-cols-2 lg:gap-12 lg:py-24">
-          <div className="max-w-3xl space-y-6">
+          <div className="min-w-0 max-w-3xl space-y-6">
             <h1 className="text-4xl font-bold text-heading sm:text-display">
               BUILD SKILLS. CRACK INTERVIEWS.
             </h1>
@@ -116,7 +116,7 @@ export default function HomePage() {
           </div>
 
           {showcase && (
-            <Card padding="lg" className="w-full max-w-xl space-y-5 lg:ml-auto" aria-label="Featured pattern preview">
+            <Card padding="lg" className="w-full min-w-0 max-w-xl space-y-5 lg:ml-auto" aria-label="Featured pattern preview">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <Badge tone="accent">Featured pattern</Badge>
                 <span className="whitespace-nowrap text-xs text-body">{showcase.difficultyLevel}</span>
@@ -131,7 +131,7 @@ export default function HomePage() {
                   {showcase.recognitionHints.slice(0, 3).map(hint => (
                     <li key={hint} className="flex gap-2">
                       <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-accent" aria-hidden="true" />
-                      <span>{hint}</span>
+                      <span className="min-w-0">{hint}</span>
                     </li>
                   ))}
                 </ul>

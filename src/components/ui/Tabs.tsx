@@ -49,7 +49,7 @@ export function Tabs({ tabs, defaultTabId, label, className = "" }: TabsProps) {
 
   return (
     <div className={className}>
-      <div role="tablist" aria-label={label} className="flex gap-1 overflow-x-auto border-b border-border">
+      <div role="tablist" aria-label={label} className="flex max-w-full gap-1 overflow-x-auto border-b border-border">
         {tabs.map((tab, index) => {
           const selected = tab.id === active?.id;
           return (
