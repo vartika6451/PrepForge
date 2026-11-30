@@ -14,6 +14,9 @@ import {
 } from "lucide-react";
 import { InterviewQuestion, Technology } from "@/types";
 import { DifficultyBadge } from "@/components/ui/DifficultyBadge";
+import { Card } from "@/components/ui/Card";
+import { Button } from "@/components/ui/Button";
+import { EmptyState } from "@/components/ui/EmptyState";
 import { useAuth } from "@/context/AuthContext";
 
 interface UserProgress {
@@ -160,7 +163,7 @@ export function InterviewDirectory({ questions, technologies }: InterviewDirecto
   return (
     <div className="space-y-8">
       {/* Search & Filter Bar */}
-      <div className="p-5 sm:p-6 rounded-2xl border border-border bg-surface space-y-4 shadow-xs">
+      <Card padding="none" className="space-y-4 p-4 sm:p-6" role="search" aria-label="Filter interview questions">
         <div className="flex flex-col md:flex-row gap-4">
           {/* Search */}
           <div className="relative flex-1">
@@ -174,7 +177,7 @@ export function InterviewDirectory({ questions, technologies }: InterviewDirecto
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search interview questions by title, keyword, or concept..."
-              className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-surface-secondary border border-border text-sm text-heading placeholder:text-body focus:outline-none focus:border-accent"
+              className="w-full rounded-control border border-border bg-surface-secondary/60 py-2.5 pl-10 pr-4 text-sm text-heading placeholder:text-body/70 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent"
             />
           </div>
 
@@ -188,10 +191,10 @@ export function InterviewDirectory({ questions, technologies }: InterviewDirecto
                 setSelectedTech("all");
                 setSelectedTopic("all");
               }}
-              className={`px-3 py-1.5 rounded-lg text-xs font-medium shrink-0 transition cursor-pointer ${
+              className={`px-3 py-1.5 rounded-control text-xs font-medium shrink-0 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
                 selectedTech === "all"
-                  ? "bg-accent text-white shadow-xs"
-                  : "bg-surface-secondary border border-border text-heading hover:bg-border-subtle"
+                  ? "bg-accent text-accent-text shadow-sm"
+                  : "bg-surface-secondary border border-border text-heading hover:bg-canvas"
               }`}
             >
               All Tech
@@ -205,10 +208,10 @@ export function InterviewDirectory({ questions, technologies }: InterviewDirecto
                   setSelectedTech(t.slug);
                   setSelectedTopic("all");
                 }}
-                className={`px-3 py-1.5 rounded-lg text-xs font-medium shrink-0 transition cursor-pointer ${
+                className={`px-3 py-1.5 rounded-control text-xs font-medium shrink-0 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
                   selectedTech === t.slug
-                    ? "bg-accent text-white shadow-xs"
-                    : "bg-surface-secondary border border-border text-heading hover:bg-border-subtle"
+                    ? "bg-accent text-accent-text shadow-sm"
+                    : "bg-surface-secondary border border-border text-heading hover:bg-canvas"
                 }`}
               >
                 {t.name}
@@ -221,7 +224,7 @@ export function InterviewDirectory({ questions, technologies }: InterviewDirecto
         <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-border/60 text-xs">
           <div className="flex flex-wrap items-center gap-4">
             {/* Status Filter */}
-            <div className="flex items-center gap-1.5">
+            <div className="flex flex-wrap items-center gap-1.5">
               <span className="text-body font-mono">Status:</span>
               {[
                 { id: "all", label: "All" },
@@ -232,9 +235,9 @@ export function InterviewDirectory({ questions, technologies }: InterviewDirecto
                   key={s.id}
                   onClick={() => setSelectedStatus(s.id)}
                   aria-pressed={selectedStatus === s.id}
-                  className={`px-2.5 py-0.5 rounded-md transition ${
+                  className={`px-2.5 py-0.5 rounded-control transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
                     selectedStatus === s.id
-                      ? "bg-accent text-white font-medium"
+                      ? "bg-accent text-accent-text font-medium"
                       : "bg-surface text-body border border-border"
                   }`}
                 >
@@ -250,7 +253,7 @@ export function InterviewDirectory({ questions, technologies }: InterviewDirecto
                 id="interview-topic"
                 value={selectedTopic}
                 onChange={(e) => setSelectedTopic(e.target.value)}
-                className="bg-surface-secondary border border-border rounded-lg px-2.5 py-1 text-heading text-xs focus:outline-none focus:border-accent"
+                className="bg-surface-secondary border border-border rounded-control px-2.5 py-1 text-heading text-xs focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent"
               >
                 {topics.map((top) => (
                   <option key={top} value={top}>
@@ -261,14 +264,14 @@ export function InterviewDirectory({ questions, technologies }: InterviewDirecto
             </div>
 
             {/* Difficulty Filter */}
-            <div className="flex items-center gap-1.5">
+            <div className="flex flex-wrap items-center gap-1.5">
               <span className="text-body font-mono font-medium">Difficulty:</span>
               {["all", "Easy", "Medium", "Hard"].map((d) => (
                 <button
                   key={d}
                   onClick={() => setSelectedDifficulty(d)}
                   aria-pressed={selectedDifficulty === d}
-                  className={`px-2.5 py-0.5 rounded-md transition cursor-pointer ${
+                  className={`px-2.5 py-0.5 rounded-control transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
                     selectedDifficulty === d
                       ? "text-accent-hover font-bold bg-surface-secondary border border-border"
                       : "text-body hover:text-heading"
@@ -287,7 +290,7 @@ export function InterviewDirectory({ questions, technologies }: InterviewDirecto
             {hasActiveFilters && (
               <button
                 onClick={clearFilters}
-                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-surface-secondary border border-border text-heading hover:bg-border-subtle cursor-pointer"
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-control bg-surface-secondary border border-border text-heading hover:bg-canvas cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
               >
                 <X className="w-3.5 h-3.5" />
                 <span>Reset</span>
@@ -295,23 +298,20 @@ export function InterviewDirectory({ questions, technologies }: InterviewDirecto
             )}
           </div>
         </div>
-      </div>
+      </Card>
 
       {/* Questions Grid */}
       {filteredQuestions.length === 0 ? (
-        <div className="py-16 text-center rounded-2xl border border-border bg-surface">
-          <BookOpen className="w-10 h-10 text-body mx-auto mb-3 opacity-50" />
-          <h3 className="text-base font-semibold text-heading">No interview questions matched</h3>
-          <p className="text-xs text-body mt-1 max-w-sm mx-auto">
-            Try adjusting your search terms or clearing technology and topic filters.
-          </p>
-          <button
-            onClick={clearFilters}
-            className="mt-4 px-4 py-2 rounded-xl text-xs font-semibold text-white bg-accent hover:bg-accent-hover transition cursor-pointer"
-          >
-            Clear all filters
-          </button>
-        </div>
+        <EmptyState
+          icon={<BookOpen className="h-10 w-10" />}
+          title="No interview questions matched"
+          description="Try adjusting your search terms or clearing technology and topic filters."
+          action={
+            <Button onClick={clearFilters} size="sm">
+              Clear all filters
+            </Button>
+          }
+        />
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
           {filteredQuestions.map((q) => {
@@ -322,7 +322,7 @@ export function InterviewDirectory({ questions, technologies }: InterviewDirecto
             return (
               <article
                 key={q.id}
-                className={`group relative p-6 rounded-2xl border transition flex flex-col justify-between space-y-4 bg-surface border-border hover:border-accent ${
+                className={`group relative p-6 rounded-card border transition-shadow motion-reduce:transition-none flex flex-col justify-between space-y-4 bg-surface border-border shadow-card hover:shadow-card-hover hover:border-accent ${
                   isMastered ? "opacity-90" : ""
                 }`}
               >
