@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   ArrowRight,
@@ -99,16 +99,12 @@ export default function OnboardingPage() {
   const [customCompanyInput, setCustomCompanyInput] = useState("");
   const [experienceLevel, setExperienceLevel] = useState<"Beginner" | "Intermediate" | "Advanced">("Intermediate");
 
-  const [targetDate, setTargetDate] = useState("2026-12-31");
-
-  useEffect(() => {
-    // Scheduled as a callback so state is not set synchronously in the effect body.
-    queueMicrotask(() => {
-      const d = new Date();
-      d.setDate(d.getDate() + 90);
-      setTargetDate(toLocalDateString(d));
-    });
-  }, []);
+  // Default target date: 90 days from today (lazy initial state, no effect needed).
+  const [targetDate, setTargetDate] = useState(() => {
+    const d = new Date();
+    d.setDate(d.getDate() + 90);
+    return toLocalDateString(d);
+  });
 
   const [dailyStudyHours, setDailyStudyHours] = useState(3);
   const [preferredDays, setPreferredDays] = useState<string[]>([
@@ -118,14 +114,18 @@ export default function OnboardingPage() {
   const [preferredLanguage, setPreferredLanguage] = useState<"C++" | "Java" | "Python" | "JavaScript">("Python");
   const [bio] = useState("");
 
-  useEffect(() => {
-    // Scheduled as a callback so state is not set synchronously in the effect body.
-    queueMicrotask(() => {
-      if (user?.name) setFullName(user.name);
-      if (profile?.full_name) setFullName(profile.full_name);
-      if (profile?.target_role) setTargetRole(profile.target_role);
-    });
-  }, [user, profile]);
+  // Prefill from the account/profile when they load or change
+  // (adjust state during render instead of in an effect).
+  const [prefillSource, setPrefillSource] = useState<{ user: typeof user; profile: typeof profile }>({
+    user: null,
+    profile: null
+  });
+  if (prefillSource.user !== user || prefillSource.profile !== profile) {
+    setPrefillSource({ user, profile });
+    if (user?.name) setFullName(user.name);
+    if (profile?.full_name) setFullName(profile.full_name);
+    if (profile?.target_role) setTargetRole(profile.target_role);
+  }
 
   function toggleCompany(company: string) {
     if (selectedCompanies.includes(company)) {
