@@ -16,6 +16,7 @@ import {
   getInterviewQuestionBySlug,
   getTechnologyBySlug
 } from "@/lib/data";
+import { getInterviewCategoryName } from "@/data/interview-categories";
 import { DifficultyBadge } from "@/components/ui/DifficultyBadge";
 import { CodeBlock } from "@/components/ui/CodeBlock";
 import { Container } from "@/components/ui/Container";
@@ -101,7 +102,7 @@ export default async function InterviewQuestionDetailPage(props: PageProps) {
       <Card padding="lg" className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-2">
-            <Badge tone="accent">{tech?.name || question.technologySlug}</Badge>
+            <Badge tone="accent">{tech?.name || getInterviewCategoryName(question.technologySlug)}</Badge>
             <Badge>{question.topic}</Badge>
           </div>
           <DifficultyBadge difficulty={question.difficulty} />

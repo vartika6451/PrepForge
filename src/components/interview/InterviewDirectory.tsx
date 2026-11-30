@@ -1,311 +1,244 @@
 "use client";
 
-import { useState, useEffect, useMemo } from "react";
+import { useMemo, useState } from "react";
 import Link from "next/link";
 import {
-  Search,
-  BookOpen,
-  ArrowRight,
-  X,
-  CheckCircle2,
-  Circle,
   Bookmark,
-  BookmarkCheck
+  BookmarkCheck,
+  BookOpen,
+  CheckCircle2,
+  ChevronDown,
+  Circle,
+  RefreshCw,
+  X
 } from "lucide-react";
-import { InterviewQuestion, Technology } from "@/types";
-import { DifficultyBadge } from "@/components/ui/DifficultyBadge";
-import { Card } from "@/components/ui/Card";
+import type { InterviewQuestion } from "@/types";
+import type { InterviewCategory } from "@/data/interview-categories";
+import { getInterviewCategorySlug } from "@/data/interview-categories";
+import {
+  filterInterviewQuestions,
+  getCategoryProgress,
+  isRevised,
+  type InterviewViewFilter
+} from "@/lib/interview-progress";
+import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
+import { Card } from "@/components/ui/Card";
+import { CodeBlock } from "@/components/ui/CodeBlock";
+import { DifficultyBadge } from "@/components/ui/DifficultyBadge";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { Input } from "@/components/ui/Input";
+import { Select } from "@/components/ui/Select";
 import { useAuth } from "@/context/AuthContext";
-
-interface UserProgress {
-  status?: string;
-  isBookmarked?: boolean;
-}
+import { ProgressBar } from "@/components/roadmaps/ProgressBar";
+import { useInterviewState } from "./useInterviewState";
 
 interface InterviewDirectoryProps {
   questions: InterviewQuestion[];
-  technologies: Technology[];
+  categories: InterviewCategory[];
 }
 
-export function InterviewDirectory({ questions, technologies }: InterviewDirectoryProps) {
+const VIEW_OPTIONS: { id: InterviewViewFilter; label: string }[] = [
+  { id: "all", label: "All" },
+  { id: "unrevised", label: "Unrevised only" },
+  { id: "revised", label: "Revised" },
+  { id: "bookmarked", label: "Bookmarked only" }
+];
+
+function formatRevised(iso: string | null): string {
+  if (!iso) return "";
+  const date = new Date(iso);
+  return Number.isNaN(date.getTime()) ? "" : date.toLocaleDateString();
+}
+
+export function InterviewDirectory({ questions, categories }: InterviewDirectoryProps) {
   const { user } = useAuth();
+  const state = useInterviewState(user?.id ?? null);
 
   const [search, setSearch] = useState("");
-  const [selectedTech, setSelectedTech] = useState("all");
-  const [selectedDifficulty, setSelectedDifficulty] = useState("all");
-  const [selectedTopic, setSelectedTopic] = useState("all");
-  const [selectedStatus, setSelectedStatus] = useState("all"); // all, mastered, learning
+  const [category, setCategory] = useState("all");
+  const [difficulty, setDifficulty] = useState("all");
+  const [view, setView] = useState<InterviewViewFilter>("all");
+  const [expanded, setExpanded] = useState<Set<string>>(new Set());
 
-  const [userProgressMap, setUserProgressMap] = useState<Record<string, UserProgress>>({});
-  const [updatingId, setUpdatingId] = useState<string | null>(null);
+  const isGuest = state.status === "guest";
 
-  useEffect(() => {
-    if (user) {
-      fetch("/api/questions?type=development")
-        .then(res => res.json())
-        .then(data => {
-          if (data.questions) {
-            const map: Record<string, UserProgress> = {};
-            for (const q of data.questions) {
-              map[q.id] = {
-                status: q.user_status,
-                isBookmarked: q.is_bookmarked
-              };
-            }
-            setUserProgressMap(map);
-          }
-        })
-        .catch(err => console.error(err));
-    }
-  }, [user]);
+  const categoryProgress = useMemo(
+    () => getCategoryProgress(questions, state.items, getInterviewCategorySlug),
+    [questions, state.items]
+  );
 
-  async function handleToggleMastered(qId: string, currentStatus: string) {
-    if (!user) {
-      alert("Please sign in to save your learning progress.");
-      return;
-    }
-    setUpdatingId(qId);
-    const newStatus = currentStatus === "mastered" ? "not_started" : "mastered";
+  const filtered = useMemo(
+    () =>
+      filterInterviewQuestions(
+        questions,
+        { search, category, difficulty, view },
+        state.items,
+        getInterviewCategorySlug
+      ),
+    [questions, search, category, difficulty, view, state.items]
+  );
 
-    try {
-      const res = await fetch(`/api/questions/${qId}/progress`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          status: newStatus,
-          scheduleRevision: newStatus === "mastered"
-        })
-      });
-      if (res.ok) {
-        setUserProgressMap(prev => ({
-          ...prev,
-          [qId]: { ...prev[qId], status: newStatus }
-        }));
-      }
-    } catch (err) {
-      console.error(err);
-    } finally {
-      setUpdatingId(null);
-    }
-  }
+  const revisedTotal = questions.filter(q => isRevised(state.items[q.id])).length;
 
-  async function handleToggleBookmark(qId: string) {
-    if (!user) {
-      alert("Please sign in to bookmark questions.");
-      return;
-    }
-    try {
-      const res = await fetch(`/api/questions/${qId}/bookmark`, { method: "POST" });
-      if (res.ok) {
-        const data = await res.json();
-        setUserProgressMap(prev => ({
-          ...prev,
-          [qId]: { ...prev[qId], isBookmarked: data.isBookmarked }
-        }));
-      }
-    } catch (err) {
-      console.error(err);
-    }
-  }
+  const hasActiveFilters = search !== "" || category !== "all" || difficulty !== "all" || view !== "all";
 
-  const topics = useMemo(() => {
-    const set = new Set<string>();
-    questions.forEach((q) => {
-      if (selectedTech === "all" || q.technologySlug === selectedTech) {
-        set.add(q.topic);
-      }
-    });
-    return ["all", ...Array.from(set)];
-  }, [questions, selectedTech]);
-
-  const filteredQuestions = useMemo(() => {
-    return questions.filter((q) => {
-      const matchSearch =
-        search.trim() === "" ||
-        q.title.toLowerCase().includes(search.toLowerCase()) ||
-        q.explanation.toLowerCase().includes(search.toLowerCase()) ||
-        q.topic.toLowerCase().includes(search.toLowerCase());
-
-      const matchTech = selectedTech === "all" || q.technologySlug === selectedTech;
-      const matchDiff =
-        selectedDifficulty === "all" ||
-        q.difficulty.toLowerCase() === selectedDifficulty.toLowerCase();
-      const matchTopic = selectedTopic === "all" || q.topic === selectedTopic;
-
-      const progress = userProgressMap[q.id];
-      const isMastered = progress?.status === "mastered" || progress?.status === "solved";
-
-      let matchStatus = true;
-      if (selectedStatus === "mastered") matchStatus = isMastered;
-      else if (selectedStatus === "learning") matchStatus = !isMastered;
-
-      return matchSearch && matchTech && matchDiff && matchTopic && matchStatus;
-    });
-  }, [questions, search, selectedTech, selectedDifficulty, selectedTopic, selectedStatus, userProgressMap]);
-
-  const clearFilters = () => {
+  function clearFilters() {
     setSearch("");
-    setSelectedTech("all");
-    setSelectedDifficulty("all");
-    setSelectedTopic("all");
-    setSelectedStatus("all");
-  };
+    setCategory("all");
+    setDifficulty("all");
+    setView("all");
+  }
 
-  const hasActiveFilters =
-    search !== "" ||
-    selectedTech !== "all" ||
-    selectedDifficulty !== "all" ||
-    selectedTopic !== "all" ||
-    selectedStatus !== "all";
+  function toggleExpanded(id: string) {
+    setExpanded(prev => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  }
+
+  const categoryName = (slug: string) => categories.find(c => c.slug === getInterviewCategorySlug(slug))?.name ?? slug;
 
   return (
     <div className="space-y-8">
-      {/* Search & Filter Bar */}
-      <Card padding="none" className="space-y-4 p-4 sm:p-6" role="search" aria-label="Filter interview questions">
-        <div className="flex flex-col md:flex-row gap-4">
-          {/* Search */}
-          <div className="relative flex-1">
-            <Search aria-hidden="true" className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-body" />
-            <label htmlFor="interview-search" className="sr-only">
-              Search interview questions
-            </label>
-            <input
-              id="interview-search"
-              type="text"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search interview questions by title, keyword, or concept..."
-              className="w-full rounded-control border border-border bg-surface-secondary/60 py-2.5 pl-10 pr-4 text-sm text-heading placeholder:text-body/70 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent"
-            />
-          </div>
+      {/* Topic-wise progress */}
+      <section aria-labelledby="interview-progress-heading" className="space-y-3">
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <h2 id="interview-progress-heading" className="text-lg font-bold text-heading">
+            Topic-wise progress
+          </h2>
+          {isGuest ? (
+            <p className="text-sm text-body">
+              <Link href="/login" className="font-semibold text-accent-hover underline">
+                Sign in
+              </Link>{" "}
+              to bookmark questions and track what you have revised.
+            </p>
+          ) : (
+            <p className="text-sm text-body">
+              {revisedTotal} of {questions.length} questions revised
+            </p>
+          )}
+        </div>
+        <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {categories.map(c => {
+            const progress = categoryProgress[c.slug] ?? { total: 0, revised: 0, percent: 0 };
+            const active = category === c.slug;
+            return (
+              <li key={c.slug}>
+                <button
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => setCategory(active ? "all" : c.slug)}
+                  className={`w-full cursor-pointer rounded-card border p-3 text-left transition-colors motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
+                    active ? "border-accent bg-accent/10" : "border-border bg-surface hover:border-accent"
+                  }`}
+                >
+                  <span className="flex items-center justify-between gap-2 text-sm font-semibold text-heading">
+                    {c.name}
+                    <span className="text-xs font-normal text-body">
+                      {progress.revised}/{progress.total} revised
+                    </span>
+                  </span>
+                  <ProgressBar value={progress.percent} label={`${c.name} revision progress`} className="mt-2" />
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      </section>
 
-          {/* Technology Filter Pills */}
-          <div className="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0">
-            <span className="text-xs text-body font-mono shrink-0 font-medium">Tech:</span>
-            <button
-              type="button"
-              aria-pressed={selectedTech === "all"}
-              onClick={() => {
-                setSelectedTech("all");
-                setSelectedTopic("all");
-              }}
-              className={`px-3 py-1.5 rounded-control text-xs font-medium shrink-0 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
-                selectedTech === "all"
-                  ? "bg-accent text-accent-text shadow-sm"
-                  : "bg-surface-secondary border border-border text-heading hover:bg-canvas"
-              }`}
-            >
-              All Tech
-            </button>
-            {technologies.map((t) => (
-              <button
-                key={t.id}
-                type="button"
-                aria-pressed={selectedTech === t.slug}
-                onClick={() => {
-                  setSelectedTech(t.slug);
-                  setSelectedTopic("all");
-                }}
-                className={`px-3 py-1.5 rounded-control text-xs font-medium shrink-0 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
-                  selectedTech === t.slug
-                    ? "bg-accent text-accent-text shadow-sm"
-                    : "bg-surface-secondary border border-border text-heading hover:bg-canvas"
-                }`}
-              >
-                {t.name}
-              </button>
+      {/* Search and filters */}
+      <Card padding="none" className="space-y-4 p-4 sm:p-6" role="search" aria-label="Filter interview questions">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+          <Input
+            id="interview-search"
+            type="search"
+            label="Search"
+            value={search}
+            onChange={e => setSearch(e.target.value)}
+            placeholder="Title, topic or keyword"
+          />
+          <Select
+            id="interview-category"
+            label="Category"
+            value={category}
+            onChange={e => setCategory(e.target.value)}
+          >
+            <option value="all">All categories</option>
+            {categories.map(c => (
+              <option key={c.slug} value={c.slug}>
+                {c.name}
+              </option>
             ))}
-          </div>
+          </Select>
+          <Select
+            id="interview-difficulty"
+            label="Difficulty"
+            value={difficulty}
+            onChange={e => setDifficulty(e.target.value)}
+          >
+            <option value="all">All difficulties</option>
+            <option value="Easy">Easy</option>
+            <option value="Medium">Medium</option>
+            <option value="Hard">Hard</option>
+          </Select>
         </div>
 
-        {/* Secondary Filters: Topics & Difficulty */}
-        <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-border/60 text-xs">
-          <div className="flex flex-wrap items-center gap-4">
-            {/* Status Filter */}
-            <div className="flex flex-wrap items-center gap-1.5">
-              <span className="text-body font-mono">Status:</span>
-              {[
-                { id: "all", label: "All" },
-                { id: "mastered", label: "Mastered" },
-                { id: "learning", label: "To Review" }
-              ].map(s => (
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border/60 pt-3 text-xs">
+          <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Personal view">
+            {VIEW_OPTIONS.map(option => {
+              const needsAccount = option.id !== "all";
+              return (
                 <button
-                  key={s.id}
-                  onClick={() => setSelectedStatus(s.id)}
-                  aria-pressed={selectedStatus === s.id}
-                  className={`px-2.5 py-0.5 rounded-control transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
-                    selectedStatus === s.id
-                      ? "bg-accent text-accent-text font-medium"
-                      : "bg-surface text-body border border-border"
+                  key={option.id}
+                  type="button"
+                  aria-pressed={view === option.id}
+                  disabled={isGuest && needsAccount}
+                  onClick={() => setView(option.id)}
+                  className={`min-h-8 cursor-pointer rounded-control px-3 py-1 font-medium transition-colors motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-50 ${
+                    view === option.id
+                      ? "bg-accent text-accent-text"
+                      : "border border-border bg-surface text-heading hover:bg-surface-secondary"
                   }`}
                 >
-                  {s.label}
+                  {option.label}
                 </button>
-              ))}
-            </div>
-
-            {/* Topic Filter */}
-            <div className="flex items-center gap-2">
-              <label htmlFor="interview-topic" className="text-body font-mono font-medium">Topic:</label>
-              <select
-                id="interview-topic"
-                value={selectedTopic}
-                onChange={(e) => setSelectedTopic(e.target.value)}
-                className="bg-surface-secondary border border-border rounded-control px-2.5 py-1 text-heading text-xs focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent"
-              >
-                {topics.map((top) => (
-                  <option key={top} value={top}>
-                    {top === "all" ? "All Topics" : top}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            {/* Difficulty Filter */}
-            <div className="flex flex-wrap items-center gap-1.5">
-              <span className="text-body font-mono font-medium">Difficulty:</span>
-              {["all", "Easy", "Medium", "Hard"].map((d) => (
-                <button
-                  key={d}
-                  onClick={() => setSelectedDifficulty(d)}
-                  aria-pressed={selectedDifficulty === d}
-                  className={`px-2.5 py-0.5 rounded-control transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
-                    selectedDifficulty === d
-                      ? "text-accent-hover font-bold bg-surface-secondary border border-border"
-                      : "text-body hover:text-heading"
-                  }`}
-                >
-                  {d === "all" ? "All" : d}
-                </button>
-              ))}
-            </div>
+              );
+            })}
           </div>
-
           <div className="flex items-center gap-3">
-            <span className="font-mono text-body">
-              Showing {filteredQuestions.length} of {questions.length} questions
+            <span className="font-mono text-body" aria-live="polite">
+              Showing {filtered.length} of {questions.length} questions
             </span>
             {hasActiveFilters && (
-              <button
-                onClick={clearFilters}
-                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-control bg-surface-secondary border border-border text-heading hover:bg-canvas cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-              >
-                <X className="w-3.5 h-3.5" />
-                <span>Reset</span>
-              </button>
+              <Button type="button" variant="secondary" size="sm" onClick={clearFilters}>
+                <X aria-hidden="true" className="h-3.5 w-3.5" />
+                Reset
+              </Button>
             )}
           </div>
         </div>
       </Card>
 
-      {/* Questions Grid */}
-      {filteredQuestions.length === 0 ? (
+      {state.error && (
+        <p role="alert" className="text-sm text-status-danger">
+          {state.error}
+        </p>
+      )}
+      {state.status === "error" && (
+        <p role="status" className="text-sm text-body">
+          Your saved progress could not be loaded. Questions are still readable.
+        </p>
+      )}
+
+      {filtered.length === 0 ? (
         <EmptyState
           icon={<BookOpen className="h-10 w-10" />}
           title="No interview questions matched"
-          description="Try adjusting your search terms or clearing technology and topic filters."
+          description="Try different search terms or clear the category, difficulty and view filters."
           action={
             <Button onClick={clearFilters} size="sm">
               Clear all filters
@@ -313,84 +246,131 @@ export function InterviewDirectory({ questions, technologies }: InterviewDirecto
           }
         />
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-          {filteredQuestions.map((q) => {
-            const userP = userProgressMap[q.id];
-            const isMastered = userP?.status === "mastered" || userP?.status === "solved";
-            const isBookmarked = userP?.isBookmarked;
+        <ul className="space-y-4">
+          {filtered.map(q => {
+            const item = state.items[q.id];
+            const isOpen = expanded.has(q.id);
+            const isMastered = item?.status === "mastered" || item?.status === "solved";
+            const isBookmarked = Boolean(item?.isBookmarked);
+            const revisedCount = item?.revisedCount ?? 0;
+            const busy = state.pendingId === q.id;
+            const panelId = `answer-${q.id}`;
 
             return (
-              <article
-                key={q.id}
-                className={`group relative p-6 rounded-card border transition-shadow motion-reduce:transition-none flex flex-col justify-between space-y-4 bg-surface border-border shadow-card hover:shadow-card-hover hover:border-accent ${
-                  isMastered ? "opacity-90" : ""
-                }`}
-              >
-                <div className="space-y-3">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-2">
-                      <span className="text-[11px] font-mono uppercase px-2 py-0.5 rounded bg-surface-secondary text-accent-hover border border-border">
-                        {q.technologySlug}
-                      </span>
+              <li key={q.id}>
+                <article className="rounded-card border border-border bg-surface p-5 shadow-card">
+                  <div className="flex flex-wrap items-start justify-between gap-3">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <Badge tone="accent">{categoryName(q.technologySlug)}</Badge>
                       <span className="text-xs font-mono text-body">{q.topic}</span>
-                    </div>
-
-                    <div className="flex items-center gap-2">
                       <DifficultyBadge difficulty={q.difficulty} />
-                      <button
-                        type="button"
-                        onClick={() => handleToggleBookmark(q.id)}
-                        className="relative z-10 p-1 text-body hover:text-accent-hover"
-                        aria-label={isBookmarked ? `Remove bookmark: ${q.title}` : `Bookmark: ${q.title}`}
-                        aria-pressed={Boolean(isBookmarked)}
-                      >
-                        {isBookmarked ? (
-                          <BookmarkCheck aria-hidden="true" className="w-4 h-4 text-accent-hover" />
-                        ) : (
-                          <Bookmark aria-hidden="true" className="w-4 h-4" />
-                        )}
-                      </button>
+                      {revisedCount > 0 && (
+                        <Badge tone="success">
+                          Revised {revisedCount}x
+                          {item?.lastRevisedAt ? `, last ${formatRevised(item.lastRevisedAt)}` : ""}
+                        </Badge>
+                      )}
                     </div>
+                    <button
+                      type="button"
+                      disabled={isGuest || busy}
+                      onClick={() => state.toggleBookmark(q.id)}
+                      aria-pressed={isBookmarked}
+                      aria-label={isBookmarked ? `Remove bookmark: ${q.title}` : `Bookmark: ${q.title}`}
+                      className="rounded-control p-1.5 text-body hover:text-accent-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-50"
+                    >
+                      {isBookmarked ? (
+                        <BookmarkCheck aria-hidden="true" className="h-5 w-5 text-accent-hover" />
+                      ) : (
+                        <Bookmark aria-hidden="true" className="h-5 w-5" />
+                      )}
+                    </button>
                   </div>
 
-                  <h3 className="text-lg font-bold text-heading group-hover:text-accent-hover transition">
-                    <Link
-                      href={`/interview-questions/${q.technologySlug}/${q.slug}`}
-                      className="after:absolute after:inset-0 after:content-['']"
+                  <h3 className="mt-3 text-lg font-bold text-heading">
+                    <button
+                      type="button"
+                      aria-expanded={isOpen}
+                      aria-controls={panelId}
+                      onClick={() => toggleExpanded(q.id)}
+                      className="flex w-full cursor-pointer items-start justify-between gap-3 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                     >
-                      {q.title}
-                    </Link>
+                      <span>{q.title}</span>
+                      <ChevronDown
+                        aria-hidden="true"
+                        className={`mt-1 h-5 w-5 shrink-0 text-body transition-transform motion-reduce:transition-none ${
+                          isOpen ? "rotate-180" : ""
+                        }`}
+                      />
+                    </button>
                   </h3>
 
-                  <p className="text-xs text-body line-clamp-3 leading-relaxed">
-                    {q.explanation}
-                  </p>
-                </div>
+                  {isOpen && (
+                    <div id={panelId} className="mt-4 space-y-4 border-t border-border pt-4">
+                      <p className="whitespace-pre-line text-sm leading-relaxed text-body">{q.explanation}</p>
+                      {q.codeExample && <CodeBlock code={q.codeExample} title="Example" />}
+                      {q.outputPrediction && (
+                        <p className="text-sm text-body">
+                          <span className="font-semibold text-heading">Expected output: </span>
+                          <span className="whitespace-pre-line font-mono">{q.outputPrediction}</span>
+                        </p>
+                      )}
+                      <div>
+                        <h4 className="text-sm font-semibold text-heading">Key takeaways</h4>
+                        <ul className="mt-1 list-disc space-y-1 pl-5 text-sm text-body">
+                          {q.keyTakeaways.map(t => (
+                            <li key={t}>{t}</li>
+                          ))}
+                        </ul>
+                      </div>
+                      <Link
+                        href={`/interview-questions/${q.technologySlug}/${q.slug}`}
+                        className="text-sm font-semibold text-accent-hover underline"
+                      >
+                        Open full guide
+                      </Link>
+                    </div>
+                  )}
 
-                <div className="pt-4 border-t border-border flex items-center justify-between text-xs text-body font-mono">
-                  <button
-                    type="button"
-                    onClick={() => handleToggleMastered(q.id, userP?.status || "not_started")}
-                    disabled={updatingId === q.id}
-                    aria-pressed={isMastered}
-                    className="relative z-10 flex items-center gap-1.5 text-xs text-body hover:text-status-success transition"
-                  >
-                    {isMastered ? (
-                      <CheckCircle2 className="w-4 h-4 text-status-success" />
-                    ) : (
-                      <Circle className="w-4 h-4 text-body" />
+                  <div className="mt-4 flex flex-wrap items-center gap-3 border-t border-border pt-3">
+                    <Button
+                      type="button"
+                      variant="secondary"
+                      size="sm"
+                      disabled={isGuest || busy}
+                      onClick={() => state.markRevised(q.id)}
+                    >
+                      <RefreshCw aria-hidden="true" className="h-3.5 w-3.5" />
+                      Mark as revised
+                    </Button>
+                    <button
+                      type="button"
+                      disabled={isGuest || busy}
+                      aria-pressed={isMastered}
+                      onClick={() => state.toggleMastered(q.id, !isMastered)}
+                      className="inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-control px-2 text-xs font-medium text-body hover:text-status-success focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-50"
+                    >
+                      {isMastered ? (
+                        <CheckCircle2 aria-hidden="true" className="h-4 w-4 text-status-success" />
+                      ) : (
+                        <Circle aria-hidden="true" className="h-4 w-4" />
+                      )}
+                      {isMastered ? "Mastered" : "Mark mastered"}
+                    </button>
+                    {isGuest && (
+                      <span className="text-xs text-body">
+                        <Link href="/login" className="font-semibold text-accent-hover underline">
+                          Sign in
+                        </Link>{" "}
+                        to save progress.
+                      </span>
                     )}
-                    <span>{isMastered ? "Mastered" : "Mark Mastered"}</span>
-                  </button>
-
-                  <span aria-hidden="true" className="text-accent-hover group-hover:translate-x-1 transition flex items-center gap-1 font-sans font-medium">
-                    Read Guide <ArrowRight className="w-3.5 h-3.5" />
-                  </span>
-                </div>
-              </article>
+                  </div>
+                </article>
+              </li>
             );
           })}
-        </div>
+        </ul>
       )}
     </div>
   );

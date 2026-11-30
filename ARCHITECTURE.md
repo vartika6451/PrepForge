@@ -157,3 +157,11 @@ The full list is in `AUDIT_REPORT.md`.
 - **Two progress stores.** localStorage holds web-dev practice. Postgres holds everything else.
 - **Large client pages from `vartika`.** They use their own dark palette.
 - **Web-dev pages still serialize the question set into the page payload** (hub, practice, interview). Large client pages (dashboard, calendar, onboarding, core-cs) are not code split.
+
+## Interview preparation
+
+`src/data/interview-questions.ts` holds the curated `iq-*` questions (ids are never renumbered). `technologySlug` is the URL segment and the question's category; `src/data/interview-categories.ts` lists the 18 categories (Java, JavaScript, TypeScript, React, Next.js, Node.js, Express, Python, FastAPI, SQL, DBMS, Operating Systems, Computer Networks, OOP, System Design, REST APIs, Authentication, HR Questions) and maps the legacy `postgresql` slug into SQL. `scripts/seed-questions.ts` already upserts every interview question into `questions`, so new ids need only `npm run db:seed`.
+
+`/interview-questions` renders `InterviewDirectory` with search, category and difficulty filters, personal views (unrevised, revised, bookmarked), expandable answers and a per-category revised progress panel. Pure filtering and progress maths live in `src/lib/interview-progress.ts`. `useInterviewState` loads and saves user state; guests can read everything and see a sign-in prompt instead of tracking controls.
+
+API (all scoped by `user_id`, 401 when signed out): `GET /api/interview-questions/progress` returns status, bookmark, `revisedCount` and `lastRevisedAt` for touched questions. `POST /api/interview-questions/progress` with `{questionId}` (zod, id must exist in the catalogue) upserts `user_question_progress` and increments `revised_count`. Bookmarks reuse `POST /api/questions/[id]/bookmark` (`user_bookmarks`, type `interview_question`) and mastered reuses `POST /api/questions/[id]/progress`.

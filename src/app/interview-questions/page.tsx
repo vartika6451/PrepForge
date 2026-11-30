@@ -1,6 +1,7 @@
 import React from "react";
 import type { Metadata } from "next";
-import { getInterviewQuestions, getTechnologies } from "@/lib/data";
+import { getInterviewQuestions } from "@/lib/data";
+import { INTERVIEW_CATEGORIES } from "@/data/interview-categories";
 import { Container } from "@/components/ui/Container";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { Badge } from "@/components/ui/Badge";
@@ -20,7 +21,6 @@ export const metadata: Metadata = {
 
 export default function InterviewQuestionsPage() {
   const questions = getInterviewQuestions();
-  const technologies = getTechnologies();
 
   return (
     <Container className="space-y-8 py-10 md:py-14">
@@ -40,11 +40,11 @@ export default function InterviewQuestionsPage() {
           <Badge tone="accent">{questions.length} questions</Badge>
         </li>
         <li>
-          <Badge>{technologies.length} technologies</Badge>
+          <Badge>{INTERVIEW_CATEGORIES.length} categories</Badge>
         </li>
       </ul>
 
-      <InterviewDirectory questions={questions} technologies={technologies} />
+      <InterviewDirectory questions={questions} categories={INTERVIEW_CATEGORIES} />
     </Container>
   );
 }
