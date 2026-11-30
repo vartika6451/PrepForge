@@ -20,7 +20,7 @@ export function StateMessage({
   return (
     <div
       role={tone === "error" ? "alert" : "status"}
-      className={`rounded-2xl border border-border bg-surface p-8 text-center space-y-3 ${className}`}
+      className={`rounded-card border border-border bg-surface p-8 text-center space-y-3 ${className}`}
     >
       <h2 className={`text-lg font-bold ${titleColour}`}>{title}</h2>
       {description && <p className="text-sm text-body leading-relaxed">{description}</p>}
