@@ -46,7 +46,7 @@ export async function POST(req: NextRequest, { params }: RouteParams) {
           await client.query(
             `INSERT INTO user_notes (user_id, item_type, item_id, body)
              VALUES ($1, $2, $3, $4)
-             ON CONFLICT (user_id, item_type, item_id) DO NOTHING`,
+             ON CONFLICT (user_id, item_type, item_id) DO UPDATE SET body = EXCLUDED.body, updated_at = NOW()`,
             [user.id, itemType, questionId, note]
           );
         }

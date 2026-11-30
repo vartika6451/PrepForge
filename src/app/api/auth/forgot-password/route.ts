@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse } from "next/server";
+import { after, NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import crypto from "crypto";
 import { query } from "@/lib/db";
@@ -60,9 +60,13 @@ export async function POST(req: NextRequest) {
       // Delivery failures are logged inside sendEmail and never change the response.
       // The reset link is printed only in development, never in production logs.
       const mail = buildPasswordResetEmail({ name: updated.rows[0]?.name, resetUrl });
-      // Not awaited: waiting for the provider would make known accounts respond slower than unknown ones.
-      void sendEmail({ to: email, ...mail }, process.env.NODE_ENV === "development" ? resetUrl : undefined).catch(
-        () => undefined
+      // Sent through after(): the response is not delayed (known and unknown accounts answer alike)
+      // and the platform keeps the invocation alive until the send finishes, which a bare
+      // un-awaited promise does not guarantee on serverless hosts.
+      after(() =>
+        sendEmail({ to: email, ...mail }, process.env.NODE_ENV === "development" ? resetUrl : undefined).catch(
+          () => undefined
+        )
       );
     }
 

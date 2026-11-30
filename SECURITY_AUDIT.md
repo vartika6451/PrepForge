@@ -185,7 +185,7 @@ Legend: **Fixed** = code changed in this branch. **Open** = documented, not yet 
 Non-string input returns 400 instead of throwing. Input is capped at 10,000 characters. Note that the route never executes SQL: it is a pattern-matching mock (see `BUGS_AND_FIXES.md` B-09).
 
 ### S-21 No email delivery (Medium): Partly fixed
-- **Fixed:** `src/lib/email` has a `Mailer` interface and a Resend implementation that calls the Resend HTTP API with the built-in `fetch` (no new dependency). It is active only when both `RESEND_API_KEY` and `EMAIL_FROM` are set. `POST /api/auth/forgot-password` now sends the reset email through it. Email HTML escapes the user name and the link.
+- **Fixed:** `src/lib/email` has a `Mailer` interface and a Resend implementation that calls the Resend HTTP API with the built-in `fetch` (no new dependency). It is active only when both `RESEND_API_KEY` and `EMAIL_FROM` are set. `POST /api/auth/forgot-password` now sends the reset email through it, scheduled with `after()` from `next/server` so the response time does not reveal whether the account exists and the send is not cut off on serverless hosts. Email HTML escapes the user name and the link.
 - **Without configuration:** development prints the reset link to the server console. Production logs a warning without the link, sends nothing, and still returns the same generic response. Delivery errors are logged by status only and never change the response, so the endpoint cannot reveal whether an account exists.
 - **Still open:** email verification (`users.email_verified` exists but nothing sets it) and hiding "email already registered" on signup, which depends on verification. Not run against a real Resend account in the build sandbox.
 
