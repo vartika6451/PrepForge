@@ -1,16 +1,31 @@
 "use client";
 
 import React, { useState, useEffect, useMemo } from "react";
-import { ExternalLink, CheckCircle2, Circle, Bookmark, BookmarkCheck, Search } from "lucide-react";
-import { DSAQuestion } from "@/types";
+import { ExternalLink, CheckCircle2, Circle, Bookmark, BookmarkCheck, Search, NotebookPen } from "lucide-react";
+import type { DSAQuestion } from "@/types";
 import { DifficultyBadge } from "@/components/ui/DifficultyBadge";
 import { PlatformBadge } from "@/components/ui/PlatformBadge";
 import { StateMessage } from "@/components/ui/StateMessage";
 import { useAuth } from "@/context/AuthContext";
+import { QuestionNotesPanel, revisionDateFromToday } from "@/components/dsa/QuestionNotesPanel";
 
 interface UserProgress {
   status?: string;
   isBookmarked?: boolean;
+  personalNotes?: string;
+  hasRevisionScheduled?: boolean;
+  /** YYYY-MM-DD of the open revision, if any. */
+  nextRevisionDate?: string | null;
+}
+
+function todayIso(): string {
+  return new Date().toISOString().split("T")[0];
+}
+
+function revisionLabel(p: UserProgress | undefined): string | null {
+  if (!p?.hasRevisionScheduled || !p.nextRevisionDate) return null;
+  const date = p.nextRevisionDate.slice(0, 10);
+  return date < todayIso() ? `Revision overdue (${date})` : `Revision due ${date}`;
 }
 
 interface PatternQuestionsListProps {
@@ -28,6 +43,7 @@ export function PatternQuestionsList({ questions }: PatternQuestionsListProps) {
   // User state map: questionId -> { status, isBookmarked }
   const [userProgressMap, setUserProgressMap] = useState<Record<string, UserProgress>>({});
   const [updatingId, setUpdatingId] = useState<string | null>(null);
+  const [openNotesId, setOpenNotesId] = useState<string | null>(null);
 
   useEffect(() => {
     if (user) {
@@ -39,7 +55,10 @@ export function PatternQuestionsList({ questions }: PatternQuestionsListProps) {
             for (const q of data.questions) {
               map[q.id] = {
                 status: q.user_status,
-                isBookmarked: q.is_bookmarked
+                isBookmarked: q.is_bookmarked,
+                personalNotes: q.personal_notes ?? "",
+                hasRevisionScheduled: Boolean(q.has_revision_scheduled),
+                nextRevisionDate: q.next_revision_date ?? null
               };
             }
             setUserProgressMap(map);
@@ -63,7 +82,8 @@ export function PatternQuestionsList({ questions }: PatternQuestionsListProps) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           status: newStatus,
-          scheduleRevision: newStatus === "solved"
+          // Only schedule when no open revision exists, so repeat toggles do not stack reminders.
+          scheduleRevision: newStatus === "solved" && !userProgressMap[qId]?.hasRevisionScheduled
         })
       });
       if (res.ok) {
@@ -71,7 +91,10 @@ export function PatternQuestionsList({ questions }: PatternQuestionsListProps) {
           ...prev,
           [qId]: {
             ...prev[qId],
-            status: newStatus
+            status: newStatus,
+            ...(newStatus === "solved" && !prev[qId]?.hasRevisionScheduled
+              ? { hasRevisionScheduled: true, nextRevisionDate: revisionDateFromToday(3) }
+              : {})
           }
         }));
       }
@@ -105,7 +128,8 @@ export function PatternQuestionsList({ questions }: PatternQuestionsListProps) {
   }
 
   const difficulties = ["all", "Easy", "Medium", "Hard"];
-  const platforms = ["all", "LeetCode", "HackerRank", "Codeforces"];
+  // Only offer platforms that actually appear in this pattern's list.
+  const platforms = ["all", ...Array.from(new Set(questions.map(q => q.platform)))];
 
   const filtered = useMemo(() => {
     return questions.filter(q => {
@@ -126,13 +150,44 @@ export function PatternQuestionsList({ questions }: PatternQuestionsListProps) {
       let matchStatus = true;
       if (selectedStatus === "solved") matchStatus = isSolved;
       else if (selectedStatus === "not_started") matchStatus = !isSolved;
+      else if (selectedStatus === "revision") matchStatus = Boolean(progress?.hasRevisionScheduled);
 
       return matchDiff && matchPlat && matchQuery && matchStatus;
     });
   }, [questions, selectedDifficulty, selectedPlatform, selectedStatus, query, userProgressMap]);
 
+  const solvedCount = questions.filter(q => {
+    const st = userProgressMap[q.id]?.status;
+    return st === "solved" || st === "mastered";
+  }).length;
+
   return (
     <div className="space-y-6">
+      {/* Per-pattern progress (signed-in users only, from real data) */}
+      {user && (
+        <div className="p-4 rounded-xl border border-border bg-surface text-xs space-y-2">
+          <div className="flex items-center justify-between font-mono text-body">
+            <span>Pattern progress</span>
+            <span>
+              <strong className="text-heading">{solvedCount}</strong> of {questions.length} completed
+            </span>
+          </div>
+          <div
+            role="progressbar"
+            aria-label="Pattern completion"
+            aria-valuemin={0}
+            aria-valuemax={questions.length}
+            aria-valuenow={solvedCount}
+            className="h-2 rounded-full bg-surface-secondary border border-border overflow-hidden"
+          >
+            <div
+              className="h-full bg-accent"
+              style={{ width: `${questions.length ? (solvedCount / questions.length) * 100 : 0}%` }}
+            />
+          </div>
+        </div>
+      )}
+
       {/* Question Filters Bar */}
       <div className="p-4 rounded-xl border border-border bg-surface flex flex-wrap items-center justify-between gap-4 text-xs">
         {/* Search */}
@@ -157,7 +212,8 @@ export function PatternQuestionsList({ questions }: PatternQuestionsListProps) {
           {[
             { id: "all", label: "All" },
             { id: "solved", label: "Solved" },
-            { id: "not_started", label: "To Solve" }
+            { id: "not_started", label: "To Solve" },
+            { id: "revision", label: "Revision" }
           ].map(s => (
             <button
               key={s.id}
@@ -195,7 +251,8 @@ export function PatternQuestionsList({ questions }: PatternQuestionsListProps) {
           ))}
         </div>
 
-        {/* Platform Filter */}
+        {/* Platform Filter (hidden when every problem is on one platform) */}
+        {platforms.length > 2 && (
         <div className="flex items-center gap-1.5">
           <span className="text-body font-mono font-medium">Platform:</span>
           {platforms.map((p) => (
@@ -214,6 +271,7 @@ export function PatternQuestionsList({ questions }: PatternQuestionsListProps) {
             </button>
           ))}
         </div>
+        )}
       </div>
 
       {/* Questions Cards List */}
@@ -221,7 +279,7 @@ export function PatternQuestionsList({ questions }: PatternQuestionsListProps) {
         <StateMessage title="No problems matched the selected filters." />
       ) : (
         <div className="space-y-3">
-          {filtered.map((question, index) => {
+          {filtered.map(question => {
             const userP = userProgressMap[question.id];
             const isSolved = userP?.status === "solved" || userP?.status === "mastered";
             const isBookmarked = userP?.isBookmarked;
@@ -229,7 +287,7 @@ export function PatternQuestionsList({ questions }: PatternQuestionsListProps) {
             return (
               <div
                 key={question.id}
-                className={`p-5 rounded-xl border transition flex flex-col md:flex-row md:items-center justify-between gap-4 ${
+                className={`p-5 rounded-xl border transition flex flex-col md:flex-row md:flex-wrap md:items-center justify-between gap-4 ${
                   isSolved
                     ? "bg-surface-secondary border-border"
                     : "bg-surface-secondary border-border hover:border-accent"
@@ -255,10 +313,15 @@ export function PatternQuestionsList({ questions }: PatternQuestionsListProps) {
                   <div className="space-y-1.5 min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="px-2 py-0.5 rounded text-[10px] font-mono text-body bg-surface border border-border">
-                        Step {question.recommendedOrder || index + 1}
+                        Step {questions.indexOf(question) + 1}
                       </span>
                       <DifficultyBadge difficulty={question.difficulty} />
                       <PlatformBadge platform={question.platform} />
+                      {revisionLabel(userP) && (
+                        <span className="px-1.5 py-0.5 rounded text-[10px] font-mono text-status-info bg-surface border border-border">
+                          {revisionLabel(userP)}
+                        </span>
+                      )}
                       {isSolved && (
                         <span className="px-1.5 py-0.2 rounded text-[10px] font-mono text-status-success bg-surface-secondary border border-border">
                           Solved
@@ -293,6 +356,19 @@ export function PatternQuestionsList({ questions }: PatternQuestionsListProps) {
                     )}
                   </button>
 
+                  {user && (
+                    <button
+                      type="button"
+                      onClick={() => setOpenNotesId(openNotesId === question.id ? null : question.id)}
+                      className="p-2 rounded-xl border border-border bg-surface-secondary text-body hover:text-accent-hover hover:border-accent transition"
+                      aria-label={`${openNotesId === question.id ? "Hide" : "Show"} notes and revision: ${question.title}`}
+                      aria-expanded={openNotesId === question.id}
+                      aria-controls={`notes-panel-${question.id}`}
+                    >
+                      <NotebookPen aria-hidden="true" className={`w-4 h-4 ${userP?.personalNotes ? "text-accent-hover" : ""}`} />
+                    </button>
+                  )}
+
                   <a
                     href={question.externalUrl}
                     target="_blank"
@@ -303,6 +379,35 @@ export function PatternQuestionsList({ questions }: PatternQuestionsListProps) {
                     <ExternalLink aria-hidden="true" className="w-3.5 h-3.5" />
                   </a>
                 </div>
+
+                {user && openNotesId === question.id && (
+                  <div id={`notes-panel-${question.id}`} className="w-full">
+                    <QuestionNotesPanel
+                      questionId={question.id}
+                      title={question.title}
+                      status={userP?.status || "not_started"}
+                      initialNotes={userP?.personalNotes ?? ""}
+                      hasRevisionScheduled={Boolean(userP?.hasRevisionScheduled)}
+                      onNotesSaved={notes =>
+                        setUserProgressMap(prev => ({
+                          ...prev,
+                          [question.id]: { ...prev[question.id], status: prev[question.id]?.status || "not_started", personalNotes: notes }
+                        }))
+                      }
+                      onRevisionScheduled={date =>
+                        setUserProgressMap(prev => ({
+                          ...prev,
+                          [question.id]: {
+                            ...prev[question.id],
+                            status: prev[question.id]?.status || "not_started",
+                            hasRevisionScheduled: true,
+                            nextRevisionDate: date
+                          }
+                        }))
+                      }
+                    />
+                  </div>
+                )}
               </div>
             );
           })}

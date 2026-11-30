@@ -1,7 +1,7 @@
 import React from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import {
   ArrowLeft,
   Sparkles,
@@ -11,6 +11,7 @@ import {
   ChevronRight
 } from "lucide-react";
 import { getPatterns, getPatternBySlug, getQuestionsForPattern } from "@/lib/data";
+import { resolvePatternSlug } from "@/data/patterns";
 import { DifficultyBadge } from "@/components/ui/DifficultyBadge";
 import { PatternQuestionsList } from "@/components/dsa/PatternQuestionsList";
 
@@ -44,6 +45,11 @@ export default async function PatternDetailPage(props: PageProps) {
   const pattern = getPatternBySlug(slug);
 
   if (!pattern) {
+    // Legacy slugs (e.g. arrays-and-hashing) redirect to their new home.
+    const target = resolvePatternSlug(slug);
+    if (target && target !== slug) {
+      permanentRedirect(`/dsa-patterns/${target}`);
+    }
     notFound();
   }
 
@@ -161,6 +167,32 @@ export default async function PatternDetailPage(props: PageProps) {
         </div>
       </div>
 
+      {/* When to use and important concepts */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div className="p-6 rounded-2xl border border-[#99958E] bg-[#CFCCC6] space-y-4 shadow-xs">
+          <h2 className="text-sm font-bold text-[#272624]">When to Use It</h2>
+          <ul className="space-y-2.5 text-xs text-[#383431] leading-relaxed">
+            {pattern.whenToUse.map((item, idx) => (
+              <li key={idx} className="flex items-start gap-2">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#A34823] mt-1.5 shrink-0" />
+                <span>{item}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div className="p-6 rounded-2xl border border-[#99958E] bg-[#CFCCC6] space-y-4 shadow-xs">
+          <h2 className="text-sm font-bold text-[#272624]">Important Concepts</h2>
+          <ul className="space-y-2.5 text-xs text-[#383431] leading-relaxed">
+            {pattern.importantConcepts.map((item, idx) => (
+              <li key={idx} className="flex items-start gap-2">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#A34823] mt-1.5 shrink-0" />
+                <span>{item}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+
       {/* Curated Questions Section */}
       <section className="space-y-6 pt-4">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 border-b border-[#99958E]/60 pb-4">
@@ -169,10 +201,10 @@ export default async function PatternDetailPage(props: PageProps) {
               Practice Progression
             </span>
             <h2 className="text-2xl font-bold text-[#272624] mt-1">
-              Curated LeetCode &amp; Platform Problems ({questions.length})
+              Curated Practice Problems ({questions.length})
             </h2>
             <p className="text-xs text-[#383431] mt-1 leading-relaxed">
-              Solve in the recommended order. Each problem reinforces a specific nuance of the {pattern.name} pattern.
+              Ordered from easier to harder. Each problem reinforces a specific nuance of the {pattern.name} pattern.
             </p>
           </div>
         </div>

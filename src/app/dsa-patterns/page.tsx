@@ -1,7 +1,7 @@
 import React from "react";
 import type { Metadata } from "next";
 import { Layers } from "lucide-react";
-import { getPatterns, getQuestionCountForPattern } from "@/lib/data";
+import { getPatterns, getQuestionsForPattern } from "@/lib/data";
 import { PatternDirectory } from "@/components/dsa/PatternDirectory";
 
 export const metadata: Metadata = {
@@ -14,8 +14,11 @@ export default function DSAPatternsPage() {
   const patterns = getPatterns();
 
   const questionCounts: Record<string, number> = {};
+  const questionIdsByPattern: Record<string, string[]> = {};
   for (const pat of patterns) {
-    questionCounts[pat.slug] = getQuestionCountForPattern(pat.slug);
+    const ids = getQuestionsForPattern(pat.slug).map(q => q.id);
+    questionIdsByPattern[pat.slug] = ids;
+    questionCounts[pat.slug] = ids.length;
   }
 
   return (
@@ -35,7 +38,11 @@ export default function DSAPatternsPage() {
       </div>
 
       {/* Directory with live filtering */}
-      <PatternDirectory patterns={patterns} questionCounts={questionCounts} />
+      <PatternDirectory
+        patterns={patterns}
+        questionCounts={questionCounts}
+        questionIdsByPattern={questionIdsByPattern}
+      />
     </div>
   );
 }

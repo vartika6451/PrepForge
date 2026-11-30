@@ -1,17 +1,47 @@
 "use client";
 
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useEffect } from "react";
 import Link from "next/link";
-import { Search, Layers, ArrowRight, Sparkles, Filter, X } from "lucide-react";
-import { Pattern } from "@/types";
+import { Search, Layers, ArrowRight, Filter, X } from "lucide-react";
+import type { Pattern } from "@/types";
+import { useAuth } from "@/context/AuthContext";
 import { DifficultyBadge } from "@/components/ui/DifficultyBadge";
 
 interface PatternDirectoryProps {
   patterns: Pattern[];
   questionCounts: Record<string, number>;
+  /** Curated question ids per pattern slug, used to compute progress. */
+  questionIdsByPattern: Record<string, string[]>;
 }
 
-export function PatternDirectory({ patterns, questionCounts }: PatternDirectoryProps) {
+export function PatternDirectory({ patterns, questionCounts, questionIdsByPattern }: PatternDirectoryProps) {
+  const { user } = useAuth();
+  // Solved question ids for the signed-in user. Stays null (no progress shown) when signed out or on error.
+  const [solvedIds, setSolvedIds] = useState<Set<string> | null>(null);
+
+  useEffect(() => {
+    if (!user) return;
+    let cancelled = false;
+    fetch("/api/questions?type=dsa")
+      .then(res => (res.ok ? res.json() : Promise.reject(new Error("progress request failed"))))
+      .then((data: { questions?: { id: string; user_status?: string }[] }) => {
+        if (cancelled || !data.questions) return;
+        setSolvedIds(
+          new Set(
+            data.questions
+              .filter(q => q.user_status === "solved" || q.user_status === "mastered")
+              .map(q => q.id)
+          )
+        );
+      })
+      .catch(err => console.error(err));
+    return () => {
+      cancelled = true;
+    };
+  }, [user]);
+
+  const showProgress = Boolean(user) && solvedIds !== null;
+
   const [search, setSearch] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("all");
   const [selectedDifficulty, setSelectedDifficulty] = useState("all");
@@ -141,6 +171,9 @@ export function PatternDirectory({ patterns, questionCounts }: PatternDirectoryP
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
           {filteredPatterns.map((pat) => {
             const count = questionCounts[pat.slug] || 0;
+            const solved = showProgress
+              ? (questionIdsByPattern[pat.slug] || []).filter(id => solvedIds?.has(id)).length
+              : 0;
             return (
               <Link
                 key={pat.id}
@@ -170,30 +203,31 @@ export function PatternDirectory({ patterns, questionCounts }: PatternDirectoryP
                   <p className="text-xs text-[#383431] leading-relaxed line-clamp-3">
                     {pat.description}
                   </p>
-
-                  {/* Recognition Clues Preview */}
-                  <div className="p-3 rounded-xl bg-[#BBB7B0] border border-[#99958E]/70 space-y-1.5">
-                    <div className="flex items-center gap-1.5 text-[11px] font-mono text-accent-hover font-semibold">
-                      <Sparkles className="w-3 h-3" />
-                      <span>Recognition Clue</span>
-                    </div>
-                    <p className="text-[11px] text-[#383431] line-clamp-2 leading-relaxed">
-                      &ldquo;{pat.recognitionHints[0]}&rdquo;
-                    </p>
-                  </div>
-
-                  {/* Tags */}
-                  <div className="flex flex-wrap gap-1.5 pt-1">
-                    {pat.tags.map((t) => (
-                      <span
-                        key={t}
-                        className="text-[10px] font-mono px-2 py-0.5 rounded bg-[#BBB7B0] text-[#272624] border border-[#99958E]/70"
-                      >
-                        {t}
-                      </span>
-                    ))}
-                  </div>
                 </div>
+
+                {showProgress && (
+                  <div className="mt-5 space-y-1.5">
+                    <div className="flex items-center justify-between text-[11px] font-mono text-[#383431]">
+                      <span>Progress</span>
+                      <span>
+                        {solved}/{count} completed
+                      </span>
+                    </div>
+                    <div
+                      role="progressbar"
+                      aria-label={`${pat.name} completion`}
+                      aria-valuemin={0}
+                      aria-valuemax={count}
+                      aria-valuenow={solved}
+                      className="h-1.5 rounded-full bg-[#BBB7B0] border border-[#99958E]/70 overflow-hidden"
+                    >
+                      <div
+                        className="h-full bg-[#A34823]"
+                        style={{ width: `${count ? (solved / count) * 100 : 0}%` }}
+                      />
+                    </div>
+                  </div>
+                )}
 
                 {/* Card Footer */}
                 <div className="mt-6 pt-4 border-t border-[#99958E]/60 flex items-center justify-between text-xs">
