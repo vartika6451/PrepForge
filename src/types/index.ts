@@ -88,10 +88,21 @@ export interface InterviewQuestion {
 }
 
 export interface ProjectMilestone {
+  /** Stable id, `${slug}-m${position}`. Progress rows reference it, so never renumber. */
+  id: string;
   phase: string;
   title: string;
   tasks: string[];
 }
+
+export type ProjectLabCategory =
+  | "Frontend"
+  | "Backend"
+  | "Full-stack"
+  | "Database"
+  | "Cloud"
+  | "Developer tools"
+  | "SaaS";
 
 export interface Project {
   id: string;
@@ -99,15 +110,31 @@ export interface Project {
   title: string;
   description: string;
   difficulty: SkillLevel;
-  category: "JavaScript" | "TypeScript" | "React" | "Next.js" | "Node.js" | "Full Stack" | "AI Applications";
+  /** Original technology track. Kept for existing filters and links. */
+  category: "JavaScript" | "TypeScript" | "React" | "Next.js" | "Node.js" | "Full Stack" | "AI Applications" | "Cloud" | "Database" | "SaaS" | "Backend";
+  /** Project Lab category shown in the filter. */
+  labCategory: ProjectLabCategory;
+  /** Slugs of technologies that have a /developer page. */
   technologySlugs: string[];
+  /** Display names of the recommended tech stack. */
+  techStack: string[];
+  /** Problem statement. */
   problemSolved: string;
   coreFeatures: string[];
   milestones: ProjectMilestone[];
+  /** Learning objectives. */
   skillsLearned: string[];
+  /** Optional advanced features. */
   stretchGoals: string[];
+  expectedOutcome: string;
+  deploymentChecklist: string[];
   referenceLinks: { title: string; url: string }[];
 }
+
+/** Project as written in src/data/projects.ts. Milestone ids are derived from the slug. */
+export type ProjectInput = Omit<Project, "milestones"> & {
+  milestones: Omit<ProjectMilestone, "id">[];
+};
 
 export interface RoadmapStage {
   stage: number;

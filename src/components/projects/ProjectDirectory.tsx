@@ -3,7 +3,12 @@
 import React, { useState, useMemo } from "react";
 import Link from "next/link";
 import { Search, Compass, ArrowRight, X } from "lucide-react";
-import { Project } from "@/types";
+import type { Project } from "@/types";
+import { PROJECT_LAB_CATEGORIES } from "@/data/project-lab-categories";
+import { getMilestonePercent } from "@/lib/project-progress";
+import { ProgressBar } from "@/components/roadmaps/ProgressBar";
+import { STATUS_LABELS } from "./ProjectTracker";
+import { useProjectProgress } from "./useProjectProgress";
 import { DifficultyBadge } from "@/components/ui/DifficultyBadge";
 import { Card } from "@/components/ui/Card";
 import { Badge } from "@/components/ui/Badge";
@@ -18,17 +23,10 @@ export function ProjectDirectory({ projects }: ProjectDirectoryProps) {
   const [search, setSearch] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("all");
   const [selectedDifficulty, setSelectedDifficulty] = useState("all");
+  const [mineOnly, setMineOnly] = useState(false);
+  const { loadStatus, projects: userProjects } = useProjectProgress();
 
-  const categories = [
-    "all",
-    "JavaScript",
-    "TypeScript",
-    "React",
-    "Next.js",
-    "Node.js",
-    "Full Stack",
-    "AI Applications"
-  ];
+  const categories = ["all", ...PROJECT_LAB_CATEGORIES];
 
   const difficulties = ["all", "Beginner", "Intermediate", "Advanced"];
 
@@ -43,24 +41,27 @@ export function ProjectDirectory({ projects }: ProjectDirectoryProps) {
 
       const matchCategory =
         selectedCategory === "all" ||
-        p.category.toLowerCase() === selectedCategory.toLowerCase();
+        p.labCategory.toLowerCase() === selectedCategory.toLowerCase();
+
+      const matchMine = !mineOnly || userProjects[p.id] !== undefined;
 
       const matchDiff =
         selectedDifficulty === "all" ||
         p.difficulty.toLowerCase() === selectedDifficulty.toLowerCase();
 
-      return matchSearch && matchCategory && matchDiff;
+      return matchSearch && matchCategory && matchDiff && matchMine;
     });
-  }, [projects, search, selectedCategory, selectedDifficulty]);
+  }, [projects, search, selectedCategory, selectedDifficulty, mineOnly, userProjects]);
 
   const clearFilters = () => {
     setSearch("");
     setSelectedCategory("all");
     setSelectedDifficulty("all");
+    setMineOnly(false);
   };
 
   const hasActiveFilters =
-    search !== "" || selectedCategory !== "all" || selectedDifficulty !== "all";
+    search !== "" || selectedCategory !== "all" || selectedDifficulty !== "all" || mineOnly;
 
   return (
     <div className="space-y-8">
@@ -82,7 +83,7 @@ export function ProjectDirectory({ projects }: ProjectDirectoryProps) {
 
           {/* Category Pills */}
           <div className="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0">
-            <span className="text-xs text-body font-mono shrink-0">Track:</span>
+            <span className="text-xs text-body font-mono shrink-0">Category:</span>
             {categories.map((c) => (
               <button
                 key={c}
@@ -121,6 +122,21 @@ export function ProjectDirectory({ projects }: ProjectDirectoryProps) {
           </div>
 
           <div className="flex items-center gap-3">
+            {loadStatus === "ready" ? (
+              <button
+                onClick={() => setMineOnly(v => !v)}
+                aria-pressed={mineOnly}
+                className={`cursor-pointer rounded-control border px-2.5 py-1 font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
+                  mineOnly ? "border-accent/30 bg-accent-muted/40 text-accent-hover" : "border-border text-heading hover:bg-canvas"
+                }`}
+              >
+                My projects ({Object.keys(userProjects).length})
+              </button>
+            ) : loadStatus === "guest" ? (
+              <Link href="/login" className="text-accent-hover underline">
+                Sign in to track projects
+              </Link>
+            ) : null}
             <span className="font-mono text-body">
               Showing {filteredProjects.length} of {projects.length} blueprints
             </span>
@@ -141,8 +157,12 @@ export function ProjectDirectory({ projects }: ProjectDirectoryProps) {
       {filteredProjects.length === 0 ? (
         <EmptyState
           icon={<Compass className="h-10 w-10" />}
-          title="No project blueprints matched"
-          description="Try adjusting your search terms or clearing category and difficulty filters."
+          title={mineOnly ? "No saved or started projects yet" : "No project blueprints matched"}
+          description={
+            mineOnly
+              ? "Open a project and choose Save project or Start project to see it here."
+              : "Try adjusting your search terms or clearing category and difficulty filters."
+          }
           action={
             <Button onClick={clearFilters} size="sm">
               Clear all filters
@@ -160,7 +180,7 @@ export function ProjectDirectory({ projects }: ProjectDirectoryProps) {
               <Card interactive padding="lg" className="flex h-full flex-col justify-between gap-4">
               <div className="space-y-3">
                 <div className="flex items-center justify-between">
-                  <Badge tone="accent">{proj.category}</Badge>
+                  <Badge tone="accent">{proj.labCategory}</Badge>
                   <DifficultyBadge difficulty={proj.difficulty} />
                 </div>
 
@@ -174,13 +194,30 @@ export function ProjectDirectory({ projects }: ProjectDirectoryProps) {
 
                 {/* Tech Badges */}
                 <div className="flex flex-wrap gap-1.5 pt-1">
-                  {proj.technologySlugs.map((t) => (
+                  {proj.techStack.slice(0, 4).map((t) => (
                     <Badge key={t} className="font-mono text-[10px]">
                       {t}
                     </Badge>
                   ))}
                 </div>
               </div>
+
+              {userProjects[proj.id] && (
+                <div className="space-y-1.5">
+                  <div className="flex items-center justify-between text-xs">
+                    <Badge tone={userProjects[proj.id].status === "completed" ? "success" : "accent"}>
+                      {STATUS_LABELS[userProjects[proj.id].status]}
+                    </Badge>
+                    <span className="font-mono text-body">
+                      {getMilestonePercent(proj.milestones.map(m => m.id), userProjects[proj.id].milestoneIds)}%
+                    </span>
+                  </div>
+                  <ProgressBar
+                    value={getMilestonePercent(proj.milestones.map(m => m.id), userProjects[proj.id].milestoneIds)}
+                    label={`${proj.title} progress`}
+                  />
+                </div>
+              )}
 
               <div className="pt-4 border-t border-border flex items-center justify-between text-xs text-body">
                 <span className="font-mono">{proj.milestones.length} Phased Milestones</span>

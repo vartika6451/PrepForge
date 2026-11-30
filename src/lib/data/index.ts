@@ -256,14 +256,14 @@ export function searchGlobal(query: string): SearchResultItem[] {
 
   // Projects
   for (const proj of PROJECTS) {
-    if (proj.title.toLowerCase().includes(q) || proj.description.toLowerCase().includes(q) || proj.category.toLowerCase().includes(q)) {
+    if (proj.title.toLowerCase().includes(q) || proj.description.toLowerCase().includes(q) || proj.labCategory.toLowerCase().includes(q)) {
       results.push({
         id: proj.id,
         type: "project",
         title: proj.title,
-        subtitle: `${proj.category} • ${proj.difficulty} Level`,
+        subtitle: `${proj.labCategory} • ${proj.difficulty} Level`,
         url: `/projects/${proj.slug}`,
-        badge: proj.category,
+        badge: proj.labCategory,
         badgeColor: "text-emerald-400 bg-emerald-950/40 border-emerald-800/40"
       });
     }

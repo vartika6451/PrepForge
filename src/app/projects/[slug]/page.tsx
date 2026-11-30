@@ -6,7 +6,8 @@ import {
   ChevronRight,
   ArrowLeft,
   CheckCircle2,
-  Layers,
+  Trophy,
+  ClipboardCheck,
   Sparkles,
   ExternalLink,
   Target,
@@ -20,6 +21,7 @@ import { Container } from "@/components/ui/Container";
 import { Card } from "@/components/ui/Card";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
+import { ProjectTracker } from "@/components/projects/ProjectTracker";
 
 interface PageProps {
   params: Promise<{ slug: string }>;
@@ -78,7 +80,7 @@ export default async function ProjectDetailPage(props: PageProps) {
       <Card padding="lg" className="space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-2">
-            <Badge tone="accent">{project.category}</Badge>
+            <Badge tone="accent">{project.labCategory}</Badge>
             <span className="text-body/80">•</span>
             <span className="text-xs font-mono text-body">
               {project.milestones.length} Phased Milestones
@@ -102,17 +104,21 @@ export default async function ProjectDetailPage(props: PageProps) {
             Recommended Tech Stack:
           </span>
           <div className="flex flex-wrap gap-2">
-            {project.technologySlugs.map((t) => {
-              const tech = getTechnologyBySlug(t);
-              return (
-                <Link
-                  key={t}
-                  href={`/developer/${t}`}
-                  className="px-3 py-1 rounded-lg text-xs font-mono font-medium bg-surface-secondary hover:bg-nav text-heading border border-border transition flex items-center gap-1.5"
-                >
-                  <span>{tech?.name || t}</span>
-                  <ExternalLink className="w-3 h-3 text-accent-hover" />
+            {project.techStack.map((name) => {
+              const slugForName = project.technologySlugs.find(
+                (t) => getTechnologyBySlug(t)?.name.toLowerCase().includes(name.toLowerCase())
+              );
+              const pillClass =
+                "px-3 py-1 rounded-lg text-xs font-mono font-medium bg-surface-secondary text-heading border border-border flex items-center gap-1.5";
+              return slugForName ? (
+                <Link key={name} href={`/developer/${slugForName}`} className={`${pillClass} hover:bg-nav transition`}>
+                  <span>{name}</span>
+                  <ExternalLink aria-hidden="true" className="w-3 h-3 text-accent-hover" />
                 </Link>
+              ) : (
+                <span key={name} className={pillClass}>
+                  {name}
+                </span>
               );
             })}
           </div>
@@ -123,7 +129,7 @@ export default async function ProjectDetailPage(props: PageProps) {
       <Card className="space-y-3">
         <div className="flex items-center gap-2 text-sm font-bold text-accent-hover">
           <Target className="w-4 h-4" />
-          <span>The Real-World Problem Solved</span>
+          <span>Problem Statement</span>
         </div>
         <p className="text-sm text-body leading-relaxed">
           {project.problemSolved}
@@ -146,32 +152,17 @@ export default async function ProjectDetailPage(props: PageProps) {
         </div>
       </section>
 
-      {/* Implementation Milestones */}
-      <section className="space-y-6">
-        <div className="flex items-center gap-2 text-base font-bold text-heading">
-          <Layers className="w-5 h-5 text-accent-hover" />
-          <span>Suggested Implementation Milestones</span>
+      {/* Milestones, progress and notes (client component) */}
+      <ProjectTracker project={project} />
+
+      {/* Expected outcome */}
+      <Card className="space-y-3">
+        <div className="flex items-center gap-2 text-sm font-bold text-accent-hover">
+          <Trophy aria-hidden="true" className="h-4 w-4" />
+          <h2>Expected Outcome</h2>
         </div>
-        <div className="space-y-4">
-          {project.milestones.map((milestone, idx) => (
-            <Card key={idx} className="space-y-4">
-              <div className="flex items-center justify-between">
-                <Badge className="font-mono uppercase">{milestone.phase}</Badge>
-                <span className="text-xs font-mono text-body">Step {idx + 1} of {project.milestones.length}</span>
-              </div>
-              <h3 className="text-base font-bold text-heading">{milestone.title}</h3>
-              <ul className="space-y-2 text-xs text-body">
-                {milestone.tasks.map((task, tIdx) => (
-                  <li key={tIdx} className="flex items-start gap-2.5">
-                    <span className="w-1.5 h-1.5 rounded-full bg-accent mt-1.5 shrink-0" />
-                    <span>{task}</span>
-                  </li>
-                ))}
-              </ul>
-            </Card>
-          ))}
-        </div>
-      </section>
+        <p className="text-sm text-body leading-relaxed">{project.expectedOutcome}</p>
+      </Card>
 
       {/* Skills Learned & Stretch Goals Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -179,7 +170,7 @@ export default async function ProjectDetailPage(props: PageProps) {
         <Card className="space-y-4">
           <div className="flex items-center gap-2 text-sm font-bold text-accent-hover">
             <Sparkles className="w-4 h-4" />
-            <span>Key Skills Demonstrated</span>
+            <span>Learning Objectives</span>
           </div>
           <ul className="space-y-2 text-xs text-body">
             {project.skillsLearned.map((skill, idx) => (
@@ -195,7 +186,7 @@ export default async function ProjectDetailPage(props: PageProps) {
         <Card className="space-y-4">
           <div className="flex items-center gap-2 text-sm font-bold text-accent-hover">
             <Rocket className="w-4 h-4" />
-            <span>Optional Stretch Goals</span>
+            <span>Optional Advanced Features</span>
           </div>
           <ul className="space-y-2 text-xs text-body">
             {project.stretchGoals.map((goal, idx) => (
@@ -208,7 +199,24 @@ export default async function ProjectDetailPage(props: PageProps) {
         </Card>
       </div>
 
+      {/* Deployment checklist */}
+      <Card className="space-y-4">
+        <div className="flex items-center gap-2 text-sm font-bold text-accent-hover">
+          <ClipboardCheck aria-hidden="true" className="h-4 w-4" />
+          <h2>Deployment Checklist</h2>
+        </div>
+        <ul className="space-y-2 text-xs text-body">
+          {project.deploymentChecklist.map(item => (
+            <li key={item} className="flex items-start gap-2">
+              <CheckCircle2 aria-hidden="true" className="mt-0.5 h-3.5 w-3.5 shrink-0 text-accent-hover" />
+              <span>{item}</span>
+            </li>
+          ))}
+        </ul>
+      </Card>
+
       {/* Reference Links & Documentation */}
+      {project.referenceLinks.length > 0 && (
       <section className="space-y-4 pt-2">
         <div className="flex items-center gap-2 text-base font-bold text-heading">
           <BookOpen className="w-5 h-5 text-accent-hover" />
@@ -229,6 +237,7 @@ export default async function ProjectDetailPage(props: PageProps) {
           ))}
         </div>
       </section>
+      )}
 
       {/* Back to Project Lab */}
       <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-6">

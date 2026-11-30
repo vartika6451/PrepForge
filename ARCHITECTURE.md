@@ -165,3 +165,20 @@ The full list is in `AUDIT_REPORT.md`.
 `/interview-questions` renders `InterviewDirectory` with search, category and difficulty filters, personal views (unrevised, revised, bookmarked), expandable answers and a per-category revised progress panel. Pure filtering and progress maths live in `src/lib/interview-progress.ts`. `useInterviewState` loads and saves user state; guests can read everything and see a sign-in prompt instead of tracking controls.
 
 API (all scoped by `user_id`, 401 when signed out): `GET /api/interview-questions/progress` returns status, bookmark, `revisedCount` and `lastRevisedAt` for touched questions. `POST /api/interview-questions/progress` with `{questionId}` (zod, id must exist in the catalogue) upserts `user_question_progress` and increments `revised_count`. Bookmarks reuse `POST /api/questions/[id]/bookmark` (`user_bookmarks`, type `interview_question`) and mastered reuses `POST /api/questions/[id]/progress`.
+
+## Project Lab and project progress API
+
+`src/data/projects.ts` holds 24 projects in seven Project Lab categories (`PROJECT_LAB_CATEGORIES` in `src/data/project-lab-categories.ts`: Frontend, Backend, Full-stack, Database, Cloud, Developer tools, SaaS). The older `category` field (technology track) and every existing slug are unchanged; `labCategory` is the new filter field. Each project has a tech stack, problem statement (`problemSolved`), core features, optional advanced features (`stretchGoals`), milestones, expected outcome, learning objectives (`skillsLearned`) and a deployment checklist. Reference links are limited to documentation pages verified through GitHub-hosted docs repositories (`gh api`); no project links to a GitHub repository because none were verified.
+
+Milestone ids are derived, not stored: `${slug}-m${position}` (`withMilestoneIds`). Progress rows reference them, so append new milestones at the end and never reorder.
+
+Progress is keyed by project id (`proj-*`) in `user_project_progress` and `user_project_milestones`. All queries are scoped by `user_id`; signed-out requests get 401.
+
+| Route | Purpose |
+|---|---|
+| `GET /api/projects/progress` | Tracked projects with status, notes and completed milestone ids. Optional `?projectId=` |
+| `PUT /api/projects/progress` | Save a project, set `status` (`saved`, `in_progress`, `completed`) or update `notes` (max 5000) |
+| `DELETE /api/projects/progress` | Stop tracking: removes the progress row and milestone checks |
+| `PUT /api/projects/milestones` | Check or uncheck a milestone. Creates the progress row, starts the project, and sets status to `completed` when every milestone is checked (`getStatusAfterMilestoneChange` in `src/lib/project-progress.ts`) |
+
+Zod schemas in `src/lib/validation/projects.ts` reject unknown project and milestone ids. UI: `ProjectDirectory` (category and difficulty filters, "My projects" toggle, per-card progress), `ProjectTracker` (save, start, complete, milestone checkboxes, progress bar, personal notes) and `useProjectProgress`. Project bookmarks via `user_bookmarks` (`item_type = 'project'`) are not wired: `/api/bookmarks` only returns question types. "Saved" status in `user_project_progress` is the save mechanism until the bookmarks feature extends that route.

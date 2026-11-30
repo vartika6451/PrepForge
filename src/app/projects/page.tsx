@@ -20,7 +20,7 @@ export const metadata: Metadata = {
 
 export default function ProjectsPage() {
   const projects = getProjects();
-  const categoryCount = new Set(projects.map((p) => p.category)).size;
+  const categoryCount = new Set(projects.map((p) => p.labCategory)).size;
 
   return (
     <Container className="space-y-8 py-10 md:py-14">
@@ -40,7 +40,7 @@ export default function ProjectsPage() {
           <Badge tone="accent">{projects.length} blueprints</Badge>
         </li>
         <li>
-          <Badge>{categoryCount} tracks</Badge>
+          <Badge>{categoryCount} categories</Badge>
         </li>
       </ul>
 
