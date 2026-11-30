@@ -49,7 +49,7 @@ export function PracticeUnderstandStage({
               key={idx}
               className="flex items-start gap-3 text-[15px] text-body leading-relaxed"
             >
-              <span className="font-mono text-xs font-bold text-accent-hover pt-0.5 select-none w-5">
+              <span className="tabular-nums text-xs font-bold text-accent-hover pt-0.5 select-none w-5">
                 {String(idx + 1).padStart(2, "0")}.
               </span>
               <span className="flex-1">{req}</span>

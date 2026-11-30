@@ -78,7 +78,7 @@ export default async function InterviewQuestionDetailPage(props: PageProps) {
   return (
     <Container className="space-y-10 py-10 md:py-14">
       {/* Breadcrumb Navigation */}
-      <nav className="flex items-center gap-2 text-xs font-mono text-body" aria-label="Breadcrumb">
+      <nav className="flex items-center gap-2 text-xs tabular-nums text-body" aria-label="Breadcrumb">
         <Link href="/" className="hover:text-heading transition">
           Home
         </Link>
@@ -161,7 +161,7 @@ export default async function InterviewQuestionDetailPage(props: PageProps) {
         <Card className="space-y-3">
           {question.keyTakeaways.map((point, idx) => (
             <div key={idx} className="flex items-start gap-3 text-xs sm:text-sm text-body">
-              <span className="w-5 h-5 rounded-full bg-surface-secondary border border-border text-heading flex items-center justify-center shrink-0 mt-0.5 text-xs font-mono font-bold">
+              <span className="w-5 h-5 rounded-full bg-surface-secondary border border-border text-heading flex items-center justify-center shrink-0 mt-0.5 text-xs tabular-nums font-bold">
                 {idx + 1}
               </span>
               <p className="leading-relaxed">{point}</p>
@@ -183,7 +183,7 @@ export default async function InterviewQuestionDetailPage(props: PageProps) {
               >
                 <Card interactive className="flex h-full flex-col justify-between space-y-2">
                 <div className="flex items-center justify-between">
-                  <span className="text-[11px] font-mono text-accent-hover font-semibold uppercase">{rel.topic}</span>
+                  <span className="text-[11px] tabular-nums text-accent-hover font-semibold uppercase">{rel.topic}</span>
                   <DifficultyBadge difficulty={rel.difficulty} />
                 </div>
                 <h3 className="text-sm font-bold text-heading group-hover:text-accent-hover transition">

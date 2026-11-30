@@ -62,7 +62,7 @@ export function SolutionReview({
 
   if (!isSolutionVisible) {
     return (
-      <div className="p-6 rounded-2xl border border-dashed border-border bg-surface text-center space-y-4 shadow-xs">
+      <div className="p-6 rounded-card border border-dashed border-border bg-surface text-center space-y-4 shadow-xs">
         <div className="w-12 h-12 rounded-xl bg-surface-secondary text-accent-hover mx-auto flex items-center justify-center">
           <Eye className="w-6 h-6" />
         </div>
@@ -117,9 +117,9 @@ export function SolutionReview({
   return (
     <div className="space-y-6 animate-in fade-in duration-200">
       {/* Vetted Reference Solution */}
-      <section className="p-5 sm:p-6 rounded-2xl border border-border bg-surface space-y-4 shadow-xs">
+      <section className="p-5 sm:p-6 rounded-card border border-border bg-surface space-y-4 shadow-xs">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-border">
-          <div className="flex items-center gap-2 text-[11px] font-mono uppercase tracking-wider text-accent-hover font-semibold">
+          <div className="flex items-center gap-2 text-[11px] tabular-nums uppercase tracking-wider text-accent-hover font-semibold">
             <Sparkles className="w-4 h-4 text-accent-hover" />
             <span>Vetted Reference Solution</span>
           </div>
@@ -127,7 +127,7 @@ export function SolutionReview({
             <button
               onClick={handleCopy}
               type="button"
-              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded text-xs font-mono text-heading bg-surface-secondary hover:bg-border/40 border border-border transition cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded text-xs tabular-nums text-heading bg-surface-secondary hover:bg-border/40 border border-border transition cursor-pointer"
             >
               {copiedSolution ? (
                 <>
@@ -152,20 +152,20 @@ export function SolutionReview({
           />
         </div>
 
-        <p className="text-[11px] font-mono text-body">
+        <p className="text-[11px] tabular-nums text-body">
           Compare your workspace answer with this reference. Pay close attention to edge cases and system trade-offs.
         </p>
       </section>
 
       {/* Evaluation Rubric / Checklist */}
       {rubric.length > 0 && (
-        <section className="p-5 sm:p-6 rounded-2xl border border-border bg-surface space-y-4 shadow-xs">
+        <section className="p-5 sm:p-6 rounded-card border border-border bg-surface space-y-4 shadow-xs">
           <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2 text-[11px] font-mono uppercase tracking-wider text-accent-hover font-semibold">
+            <div className="flex items-center gap-2 text-[11px] tabular-nums uppercase tracking-wider text-accent-hover font-semibold">
               <ListChecks className="w-4 h-4 text-accent-hover" />
               <span>Self-Evaluation Rubric</span>
             </div>
-            <span className="text-xs font-mono text-body">
+            <span className="text-xs tabular-nums text-body">
               {checkedRubrics.length} of {rubric.length} covered
             </span>
           </div>
@@ -203,7 +203,7 @@ export function SolutionReview({
                         {item.criteria}
                       </span>
                       {item.weight && (
-                        <span className="text-[10px] font-mono uppercase tracking-wider px-1.5 py-0.5 rounded bg-surface-secondary text-heading border border-border shrink-0 font-medium">
+                        <span className="text-[10px] tabular-nums uppercase tracking-wider px-1.5 py-0.5 rounded bg-surface-secondary text-heading border border-border shrink-0 font-medium">
                           {item.weight}
                         </span>
                       )}
@@ -223,8 +223,8 @@ export function SolutionReview({
 
       {/* Common Mistakes */}
       {commonMistakes.length > 0 && (
-        <section className="p-5 sm:p-6 rounded-2xl border border-border bg-surface-secondary/50 space-y-2.5 shadow-xs">
-          <div className="flex items-center gap-2 text-[11px] font-mono uppercase tracking-wider text-accent-hover font-semibold">
+        <section className="p-5 sm:p-6 rounded-card border border-border bg-surface-secondary/50 space-y-2.5 shadow-xs">
+          <div className="flex items-center gap-2 text-[11px] tabular-nums uppercase tracking-wider text-accent-hover font-semibold">
             <ShieldAlert className="w-4 h-4 text-accent-hover" />
             <span>Frequent Candidate Pitfalls</span>
           </div>
@@ -244,8 +244,8 @@ export function SolutionReview({
 
       {/* Follow-Up Interview Question */}
       {question.followUpQuestion && (
-        <section className="p-5 sm:p-6 rounded-2xl border border-border bg-surface space-y-3.5 shadow-xs">
-          <div className="flex items-center gap-2 text-[11px] font-mono uppercase tracking-wider text-accent-hover font-semibold">
+        <section className="p-5 sm:p-6 rounded-card border border-border bg-surface space-y-3.5 shadow-xs">
+          <div className="flex items-center gap-2 text-[11px] tabular-nums uppercase tracking-wider text-accent-hover font-semibold">
             <HelpCircle className="w-4 h-4 text-accent-hover" />
             <span>Follow-Up Interview Question</span>
           </div>
@@ -267,7 +267,7 @@ export function SolutionReview({
             </div>
           ) : (
             <div className="space-y-2 pt-0.5 animate-in fade-in duration-150">
-              <div className="flex items-center justify-between text-xs font-mono text-body">
+              <div className="flex items-center justify-between text-xs tabular-nums text-body">
                 <span>Follow-Up Solution</span>
                 <span className="text-[11px] text-accent-hover font-semibold">Revealed</span>
               </div>

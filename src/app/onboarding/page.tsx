@@ -219,7 +219,7 @@ export default function OnboardingPage() {
 
         {/* Wizard Header & Stepper */}
         <div className="mb-8">
-          <div className="flex items-center justify-between text-xs font-mono text-body mb-2">
+          <div className="flex items-center justify-between text-xs tabular-nums text-body mb-2">
             <span>STEP {step} OF 4</span>
             <span>{Math.round((step / 4) * 100)}% COMPLETED</span>
           </div>
@@ -436,7 +436,7 @@ export default function OnboardingPage() {
                     <span id="onb-hours-label" className="text-xs font-medium text-body">
                       Daily Study Commitment
                     </span>
-                    <span className="text-xs font-bold font-mono text-accent-hover">
+                    <span className="text-xs font-bold tabular-nums text-accent-hover">
                       {dailyStudyHours} hour{dailyStudyHours > 1 ? "s" : ""} / day
                     </span>
                   </div>
@@ -446,7 +446,7 @@ export default function OnboardingPage() {
                         key={hours}
                         type="button"
                         onClick={() => setDailyStudyHours(hours)}
-                        className={`flex-1 py-2 rounded-xl text-xs font-semibold font-mono border transition ${
+                        className={`flex-1 py-2 rounded-xl text-xs font-semibold tabular-nums border transition ${
                           dailyStudyHours === hours
                             ? "bg-accent text-accent-text border-accent-hover shadow-sm"
                             : "bg-surface-secondary border-border text-body hover:text-heading"
@@ -544,7 +544,7 @@ export default function OnboardingPage() {
                         <div className="text-xs sm:text-sm font-semibold text-heading flex items-center gap-2">
                           <span>{area.label}</span>
                           {isSelected && (
-                            <span className="text-[10px] font-mono px-1.5 py-0.2 rounded bg-accent-muted text-accent-hover">
+                            <span className="text-[10px] tabular-nums px-1.5 py-0.2 rounded bg-accent-muted text-accent-hover">
                               Selected
                             </span>
                           )}

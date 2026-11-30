@@ -377,7 +377,7 @@ export default async function TechnologyDetailPage(props: PageProps) {
       <Container className="space-y-14 py-10 md:py-14">
         {/* Breadcrumb Navigation */}
         <nav
-          className="flex items-center gap-2 text-xs font-mono text-body"
+          className="flex items-center gap-2 text-xs tabular-nums text-body"
           aria-label="Breadcrumb"
         >
           <Link href="/" className="hover:text-heading transition">
@@ -395,7 +395,7 @@ export default async function TechnologyDetailPage(props: PageProps) {
         <Card padding="lg" className="space-y-6">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <Badge tone="accent">{tech.category}</Badge>
-            <div className="flex items-center gap-3 text-xs text-body font-mono">
+            <div className="flex items-center gap-3 text-xs text-body tabular-nums">
               <span>{freeResources.length} Free Guides</span>
               <span>•</span>
               <span>{interviewQuestions.length} Interview Qs</span>
@@ -454,7 +454,7 @@ export default async function TechnologyDetailPage(props: PageProps) {
         {/* SECTION A: LEARNING ROADMAP */}
         <section id="roadmap" className="space-y-6 scroll-mt-20">
           <div className="border-b border-border pb-4">
-            <span className="text-xs font-mono text-accent-hover uppercase tracking-wider font-semibold">
+            <span className="text-xs tabular-nums text-accent-hover uppercase tracking-wider font-semibold">
               Section A
             </span>
             <h2 className="text-2xl font-bold text-heading mt-1">
@@ -469,13 +469,13 @@ export default async function TechnologyDetailPage(props: PageProps) {
             {roadmapStages.map((st, idx) => (
               <div
                 key={st.stage}
-                className="p-6 rounded-2xl border border-border bg-surface space-y-4 relative shadow-sm"
+                className="p-6 rounded-card border border-border bg-surface space-y-4 relative shadow-sm"
               >
                 <div className="flex items-center justify-between">
-                  <span className="px-2 py-0.5 rounded text-[11px] font-mono font-bold uppercase bg-surface-secondary text-accent-hover border border-border">
+                  <span className="px-2 py-0.5 rounded text-[11px] tabular-nums font-bold uppercase bg-surface-secondary text-accent-hover border border-border">
                     Level 0{idx + 1}
                   </span>
-                  <span className="text-xs font-mono text-body">{st.stage}</span>
+                  <span className="text-xs tabular-nums text-body">{st.stage}</span>
                 </div>
 
                 <div>
@@ -498,7 +498,7 @@ export default async function TechnologyDetailPage(props: PageProps) {
         {/* SECTION B: FREE LEARNING RESOURCES */}
         <section id="free-resources" className="space-y-6 scroll-mt-20">
           <div className="border-b border-border pb-4">
-            <span className="text-xs font-mono text-accent-hover uppercase tracking-wider font-semibold">
+            <span className="text-xs tabular-nums text-accent-hover uppercase tracking-wider font-semibold">
               Section B
             </span>
             <h2 className="text-2xl font-bold text-heading mt-1">
@@ -517,14 +517,14 @@ export default async function TechnologyDetailPage(props: PageProps) {
               {freeResources.map((res) => (
                 <div
                   key={res.id}
-                  className="p-6 rounded-2xl border border-border bg-surface hover:bg-surface-secondary transition flex flex-col justify-between space-y-4 shadow-sm"
+                  className="p-6 rounded-card border border-border bg-surface hover:bg-surface-secondary transition flex flex-col justify-between space-y-4 shadow-sm"
                 >
                   <div className="space-y-3">
                     <div className="flex items-center justify-between">
-                      <span className="px-2 py-0.5 rounded text-[10px] font-mono text-accent-hover bg-accent-muted/40 border border-accent/30">
+                      <span className="px-2 py-0.5 rounded text-[10px] tabular-nums text-accent-hover bg-accent-muted/40 border border-accent/30">
                         {res.resourceType}
                       </span>
-                      <span className="flex items-center gap-2 text-[10px] font-mono text-body">
+                      <span className="flex items-center gap-2 text-[10px] tabular-nums text-body">
                         {res.level}
                         <BookmarkButton itemType="resource" itemId={res.id} label={res.title} />
                       </span>
@@ -540,7 +540,7 @@ export default async function TechnologyDetailPage(props: PageProps) {
                   </div>
 
                   <div className="pt-4 border-t border-border flex items-center justify-between text-xs">
-                    <span className="text-body font-mono text-[11px] truncate max-w-[160px]">
+                    <span className="text-body tabular-nums text-[11px] truncate max-w-[160px]">
                       {res.provider}
                     </span>
                     <a
@@ -563,7 +563,7 @@ export default async function TechnologyDetailPage(props: PageProps) {
         {/* SECTION C: PAID COURSES */}
         <section id="paid-courses" className="space-y-6 scroll-mt-20">
           <div className="border-b border-border pb-4">
-            <span className="text-xs font-mono text-accent-hover uppercase tracking-wider font-semibold">
+            <span className="text-xs tabular-nums text-accent-hover uppercase tracking-wider font-semibold">
               Section C
             </span>
             <h2 className="text-2xl font-bold text-heading mt-1">
@@ -575,7 +575,7 @@ export default async function TechnologyDetailPage(props: PageProps) {
           </div>
 
           {paidCourses.length === 0 ? (
-            <div className="p-6 rounded-2xl border border-border bg-surface text-body text-xs">
+            <div className="p-6 rounded-card border border-border bg-surface text-body text-xs">
               Free official documentation is currently recommended as the primary source for {tech.name}.
             </div>
           ) : (
@@ -583,14 +583,14 @@ export default async function TechnologyDetailPage(props: PageProps) {
               {paidCourses.map((c) => (
                 <div
                   key={c.id}
-                  className="p-6 rounded-2xl border border-border bg-surface hover:bg-surface-secondary transition flex flex-col justify-between space-y-4 shadow-sm"
+                  className="p-6 rounded-card border border-border bg-surface hover:bg-surface-secondary transition flex flex-col justify-between space-y-4 shadow-sm"
                 >
                   <div className="space-y-3">
                     <div className="flex items-center justify-between">
-                      <span className="text-xs font-mono text-accent-hover bg-accent-muted/40 border border-accent/30 px-2.5 py-0.5 rounded-full font-medium">
+                      <span className="text-xs tabular-nums text-accent-hover bg-accent-muted/40 border border-accent/30 px-2.5 py-0.5 rounded-full font-medium">
                         {c.pricingCategory} • {c.level}
                       </span>
-                      <span className="text-xs font-mono text-body">{c.provider}</span>
+                      <span className="text-xs tabular-nums text-body">{c.provider}</span>
                     </div>
 
                     <div>
@@ -601,14 +601,14 @@ export default async function TechnologyDetailPage(props: PageProps) {
                     </div>
 
                     <div className="space-y-1.5 pt-1">
-                      <span className="text-[11px] font-mono text-body uppercase font-semibold">
+                      <span className="text-[11px] tabular-nums text-body uppercase font-semibold">
                         Coverage Highlights:
                       </span>
                       <div className="flex flex-wrap gap-1.5">
                         {c.topicCoverage.map((topic) => (
                           <span
                             key={topic}
-                            className="text-[10px] px-2 py-0.5 rounded bg-surface-secondary text-heading border border-border font-mono"
+                            className="text-[10px] px-2 py-0.5 rounded bg-surface-secondary text-heading border border-border"
                           >
                             {topic}
                           </span>
@@ -637,7 +637,7 @@ export default async function TechnologyDetailPage(props: PageProps) {
         {/* SECTION D: INTERVIEW QUESTIONS */}
         <section id="interview-questions" className="space-y-6 scroll-mt-20">
           <div className="border-b border-border pb-4">
-            <span className="text-xs font-mono text-accent-hover uppercase tracking-wider font-semibold">
+            <span className="text-xs tabular-nums text-accent-hover uppercase tracking-wider font-semibold">
               Section D
             </span>
             <h2 className="text-2xl font-bold text-heading mt-1">
@@ -649,7 +649,7 @@ export default async function TechnologyDetailPage(props: PageProps) {
           </div>
 
           {interviewQuestions.length === 0 ? (
-            <div className="p-6 rounded-2xl border border-border bg-surface text-body text-xs">
+            <div className="p-6 rounded-card border border-border bg-surface text-body text-xs">
               Interview questions for {tech.name} are currently being added. Explore other topics in the Interview Questions directory.
             </div>
           ) : (
@@ -658,11 +658,11 @@ export default async function TechnologyDetailPage(props: PageProps) {
                 <Link
                   key={iq.id}
                   href={`/interview-questions/${iq.technologySlug}/${iq.slug}`}
-                  className="group p-6 rounded-2xl border border-border bg-surface hover:bg-surface-secondary hover:border-accent/50 transition flex flex-col justify-between space-y-4 shadow-sm"
+                  className="group p-6 rounded-card border border-border bg-surface hover:bg-surface-secondary hover:border-accent/50 transition flex flex-col justify-between space-y-4 shadow-sm"
                 >
                   <div className="space-y-2.5">
                     <div className="flex items-center gap-2">
-                      <span className="text-xs font-mono text-accent-hover uppercase font-semibold">
+                      <span className="text-xs tabular-nums text-accent-hover uppercase font-semibold">
                         {iq.topic}
                       </span>
                       <span className="text-body/80">•</span>
@@ -678,7 +678,7 @@ export default async function TechnologyDetailPage(props: PageProps) {
                     </p>
                   </div>
 
-                  <div className="pt-4 border-t border-border flex items-center justify-between text-xs text-body font-mono">
+                  <div className="pt-4 border-t border-border flex items-center justify-between text-xs text-body tabular-nums">
                     <span>{iq.keyTakeaways.length} Key Takeaways</span>
                     <span className="text-accent-hover group-hover:translate-x-1 transition flex items-center gap-1 font-sans font-medium">
                       Read Explanation <ArrowRight className="w-3.5 h-3.5" />
@@ -693,7 +693,7 @@ export default async function TechnologyDetailPage(props: PageProps) {
         {/* SECTION E: PROJECTS */}
         <section id="projects" className="space-y-6 scroll-mt-20">
           <div className="border-b border-border pb-4">
-            <span className="text-xs font-mono text-accent-hover uppercase tracking-wider font-semibold">
+            <span className="text-xs tabular-nums text-accent-hover uppercase tracking-wider font-semibold">
               Section E
             </span>
             <h2 className="text-2xl font-bold text-heading mt-1">
@@ -705,7 +705,7 @@ export default async function TechnologyDetailPage(props: PageProps) {
           </div>
 
           {projects.length === 0 ? (
-            <div className="p-6 rounded-2xl border border-border bg-surface text-body text-xs">
+            <div className="p-6 rounded-card border border-border bg-surface text-body text-xs">
               Visit the Project Lab to explore multi-technology full-stack blueprints.
             </div>
           ) : (
@@ -714,11 +714,11 @@ export default async function TechnologyDetailPage(props: PageProps) {
                 <Link
                   key={proj.id}
                   href={`/projects/${proj.slug}`}
-                  className="group p-6 rounded-2xl border border-border bg-surface hover:bg-surface-secondary hover:border-accent/50 transition flex flex-col justify-between space-y-4 shadow-sm"
+                  className="group p-6 rounded-card border border-border bg-surface hover:bg-surface-secondary hover:border-accent/50 transition flex flex-col justify-between space-y-4 shadow-sm"
                 >
                   <div className="space-y-3">
                     <div className="flex items-center justify-between">
-                      <span className="text-xs font-mono text-accent-hover font-medium">
+                      <span className="text-xs tabular-nums text-accent-hover font-medium">
                         {proj.category}
                       </span>
                       <DifficultyBadge difficulty={proj.difficulty} />

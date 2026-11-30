@@ -39,19 +39,19 @@ export function ProgressInsightsView({ questions }: ProgressInsightsViewProps) {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-border">
         <Link
           href="/developer"
-          className="inline-flex items-center gap-2 text-xs font-mono text-body hover:text-heading transition group"
+          className="inline-flex items-center gap-2 text-xs tabular-nums text-body hover:text-heading transition group"
         >
           <ArrowLeft className="w-3.5 h-3.5 text-body group-hover:-translate-x-1 transition" />
           <span>Return to Hub</span>
         </Link>
-        <span className="text-xs font-mono text-body">
+        <span className="text-xs tabular-nums text-body">
           Derived from verified browser activity
         </span>
       </div>
 
       {/* Header Summary */}
       <div className="space-y-3">
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-mono bg-accent-muted/40 border border-accent/30 text-accent-hover">
+        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs tabular-nums bg-accent-muted/40 border border-accent/30 text-accent-hover">
           <BarChart2 className="w-3.5 h-3.5" />
           <span>Learning Analytics</span>
         </div>
@@ -65,8 +65,8 @@ export function ProgressInsightsView({ questions }: ProgressInsightsViewProps) {
 
       {!hasAnyProgress ? (
         /* Empty State for Fresh Users */
-        <div className="p-8 sm:p-12 rounded-2xl border border-dashed border-border bg-surface text-center space-y-4 shadow-sm">
-          <div className="w-12 h-12 rounded-2xl bg-surface-secondary border border-border text-accent-hover mx-auto flex items-center justify-center">
+        <div className="p-8 sm:p-12 rounded-card border border-dashed border-border bg-surface text-center space-y-4 shadow-sm">
+          <div className="w-12 h-12 rounded-card bg-surface-secondary border border-border text-accent-hover mx-auto flex items-center justify-center">
             <Target className="w-6 h-6" />
           </div>
           <div className="max-w-md mx-auto space-y-1.5">
@@ -98,8 +98,8 @@ export function ProgressInsightsView({ questions }: ProgressInsightsViewProps) {
         <>
           {/* Key Metric Overview Cards */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-            <div className="p-5 rounded-2xl border border-border bg-surface space-y-2 shadow-sm">
-              <span className="text-xs font-mono text-body">Questions Attempted</span>
+            <div className="p-5 rounded-card border border-border bg-surface space-y-2 shadow-sm">
+              <span className="text-xs tabular-nums text-body">Questions Attempted</span>
               <div className="text-2xl sm:text-3xl font-bold text-heading">
                 {insights.totalAttempted}
                 <span className="text-sm font-normal text-body ml-1">
@@ -118,8 +118,8 @@ export function ProgressInsightsView({ questions }: ProgressInsightsViewProps) {
               </div>
             </div>
 
-            <div className="p-5 rounded-2xl border border-border bg-surface space-y-2 shadow-sm">
-              <span className="text-xs font-mono text-body">Completed & Reviewed</span>
+            <div className="p-5 rounded-card border border-border bg-surface space-y-2 shadow-sm">
+              <span className="text-xs tabular-nums text-body">Completed & Reviewed</span>
               <div className="text-2xl sm:text-3xl font-bold text-accent-hover">
                 {insights.totalCompleted}
                 <span className="text-sm font-normal text-body ml-1">
@@ -138,14 +138,14 @@ export function ProgressInsightsView({ questions }: ProgressInsightsViewProps) {
               </div>
             </div>
 
-            <div className="p-5 rounded-2xl border border-border bg-surface space-y-2 shadow-sm">
-              <span className="text-xs font-mono text-body">Due for Revision</span>
+            <div className="p-5 rounded-card border border-border bg-surface space-y-2 shadow-sm">
+              <span className="text-xs tabular-nums text-body">Due for Revision</span>
               <div className="text-2xl sm:text-3xl font-bold text-heading flex items-center justify-between">
                 <span>{insights.dueRevisionCount}</span>
                 {insights.dueRevisionCount > 0 && (
                   <Link
                     href="/developer/revision"
-                    className="text-xs font-mono text-accent-hover hover:underline flex items-center gap-1 font-normal"
+                    className="text-xs tabular-nums text-accent-hover hover:underline flex items-center gap-1 font-normal"
                   >
                     <span>Revise</span>
                     <ArrowRight className="w-3 h-3" />
@@ -159,14 +159,14 @@ export function ProgressInsightsView({ questions }: ProgressInsightsViewProps) {
               </div>
             </div>
 
-            <div className="p-5 rounded-2xl border border-border bg-surface space-y-2 shadow-sm">
-              <span className="text-xs font-mono text-body">Mistakes Recorded</span>
+            <div className="p-5 rounded-card border border-border bg-surface space-y-2 shadow-sm">
+              <span className="text-xs tabular-nums text-body">Mistakes Recorded</span>
               <div className="text-2xl sm:text-3xl font-bold text-heading flex items-center justify-between">
                 <span>{insights.totalMistakes}</span>
                 {insights.totalMistakes > 0 && (
                   <Link
                     href="/developer/revision"
-                    className="text-xs font-mono text-accent-hover hover:underline flex items-center gap-1 font-normal"
+                    className="text-xs tabular-nums text-accent-hover hover:underline flex items-center gap-1 font-normal"
                   >
                     <span>Journal</span>
                     <ArrowRight className="w-3 h-3" />
@@ -181,8 +181,8 @@ export function ProgressInsightsView({ questions }: ProgressInsightsViewProps) {
 
           {/* Meaningful Weak Areas / Targeted Observations */}
           {insights.weakAreas.length > 0 ? (
-            <div className="p-6 rounded-2xl border border-border bg-surface-secondary/60 space-y-4 shadow-sm">
-              <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-accent-hover font-semibold">
+            <div className="p-6 rounded-card border border-border bg-surface-secondary/60 space-y-4 shadow-sm">
+              <div className="flex items-center gap-2 text-xs tabular-nums uppercase tracking-wider text-accent-hover font-semibold">
                 <Sparkles className="w-4 h-4" />
                 <span>Areas Needing Attention (Transparent Observations)</span>
               </div>
@@ -194,7 +194,7 @@ export function ProgressInsightsView({ questions }: ProgressInsightsViewProps) {
                   >
                     <div className="flex items-center justify-between">
                       <TopicBadge topicId={wa.topicId} />
-                      <span className="text-[10px] font-mono text-body">
+                      <span className="text-[10px] tabular-nums text-body">
                         Sample size: {wa.sampleSize} questions
                       </span>
                     </div>
@@ -225,7 +225,7 @@ export function ProgressInsightsView({ questions }: ProgressInsightsViewProps) {
 
           {/* Topic-by-Topic Breakdown */}
           <div className="space-y-4">
-            <h2 className="text-sm font-mono uppercase tracking-wider text-body font-semibold">
+            <h2 className="text-sm tabular-nums uppercase tracking-wider text-body font-semibold">
               Topic Breakdown & Self-Reported Confidence
             </h2>
 
@@ -238,7 +238,7 @@ export function ProgressInsightsView({ questions }: ProgressInsightsViewProps) {
                 return (
                   <div
                     key={ti.topicId}
-                    className="p-4 sm:p-5 rounded-2xl border border-border bg-surface space-y-3 shadow-sm"
+                    className="p-4 sm:p-5 rounded-card border border-border bg-surface space-y-3 shadow-sm"
                   >
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                       <div className="flex items-center gap-2.5">
@@ -248,7 +248,7 @@ export function ProgressInsightsView({ questions }: ProgressInsightsViewProps) {
                         </span>
                       </div>
 
-                      <div className="flex items-center gap-3 text-xs font-mono">
+                      <div className="flex items-center gap-3 text-xs tabular-nums">
                         <span className="text-body">
                           {ti.completed} of {ti.totalAvailable} completed
                         </span>
@@ -272,17 +272,17 @@ export function ProgressInsightsView({ questions }: ProgressInsightsViewProps) {
 
                       <div className="flex items-center gap-2 shrink-0">
                         {ti.confidenceBreakdown.independent > 0 && (
-                          <span className="px-2 py-0.5 rounded text-[10px] font-mono bg-surface-secondary text-accent-hover border border-border font-medium">
+                          <span className="px-2 py-0.5 rounded text-[10px] tabular-nums bg-surface-secondary text-accent-hover border border-border font-medium">
                             {ti.confidenceBreakdown.independent} independent
                           </span>
                         )}
                         {ti.confidenceBreakdown.hint > 0 && (
-                          <span className="px-2 py-0.5 rounded text-[10px] font-mono bg-surface-secondary text-heading border border-border">
+                          <span className="px-2 py-0.5 rounded text-[10px] tabular-nums bg-surface-secondary text-heading border border-border">
                             {ti.confidenceBreakdown.hint} hint used
                           </span>
                         )}
                         {ti.confidenceBreakdown.need_practice > 0 && (
-                          <span className="px-2 py-0.5 rounded text-[10px] font-mono bg-accent-muted/40 text-heading border border-accent/40">
+                          <span className="px-2 py-0.5 rounded text-[10px] tabular-nums bg-accent-muted/40 text-heading border border-accent/40">
                             {ti.confidenceBreakdown.need_practice} need practice
                           </span>
                         )}
@@ -297,8 +297,8 @@ export function ProgressInsightsView({ questions }: ProgressInsightsViewProps) {
           {/* Mode Distribution & Mistake Categories Grid */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {/* Practice Format Breakdown */}
-            <div className="p-5 rounded-2xl border border-border bg-surface space-y-4 shadow-sm">
-              <h2 className="text-xs font-mono uppercase tracking-wider text-body font-semibold">
+            <div className="p-5 rounded-card border border-border bg-surface space-y-4 shadow-sm">
+              <h2 className="text-xs tabular-nums uppercase tracking-wider text-body font-semibold">
                 Practice Format Distribution
               </h2>
 
@@ -311,7 +311,7 @@ export function ProgressInsightsView({ questions }: ProgressInsightsViewProps) {
                     <div key={m} className="space-y-1.5 text-xs">
                       <div className="flex items-center justify-between">
                         <ModeBadge mode={m} />
-                        <span className="font-mono text-body">
+                        <span className="tabular-nums text-body">
                           {stat.completed} / {stat.total} completed ({percent}%)
                         </span>
                       </div>
@@ -328,15 +328,15 @@ export function ProgressInsightsView({ questions }: ProgressInsightsViewProps) {
             </div>
 
             {/* Repeated Mistake Categories */}
-            <div className="p-5 rounded-2xl border border-border bg-surface space-y-4 shadow-sm">
+            <div className="p-5 rounded-card border border-border bg-surface space-y-4 shadow-sm">
               <div className="flex items-center justify-between">
-                <h2 className="text-xs font-mono uppercase tracking-wider text-body font-semibold">
+                <h2 className="text-xs tabular-nums uppercase tracking-wider text-body font-semibold">
                   Frequent Mistake Categories
                 </h2>
                 {insights.mistakeCategories.length > 0 && (
                   <Link
                     href="/developer/revision"
-                    className="text-xs text-accent-hover hover:underline flex items-center gap-1 font-mono"
+                    className="text-xs text-accent-hover hover:underline flex items-center gap-1 tabular-nums"
                   >
                     <span>View Journal</span>
                     <ArrowRight className="w-3 h-3" />
@@ -361,7 +361,7 @@ export function ProgressInsightsView({ questions }: ProgressInsightsViewProps) {
                       <span className="text-heading font-medium">
                         {item.label}
                       </span>
-                      <span className="px-2 py-0.5 rounded text-[11px] font-mono bg-surface-secondary text-accent-hover border border-border font-semibold">
+                      <span className="px-2 py-0.5 rounded text-[11px] tabular-nums bg-surface-secondary text-accent-hover border border-border font-semibold">
                         {item.count} {item.count === 1 ? "time" : "times"}
                       </span>
                     </div>
@@ -374,7 +374,7 @@ export function ProgressInsightsView({ questions }: ProgressInsightsViewProps) {
           {/* Recent Activity Timeline */}
           {insights.recentActivity.length > 0 && (
             <div className="space-y-4">
-              <h2 className="text-sm font-mono uppercase tracking-wider text-body font-semibold">
+              <h2 className="text-sm tabular-nums uppercase tracking-wider text-body font-semibold">
                 Recent Practice Activity
               </h2>
 
@@ -408,7 +408,7 @@ export function ProgressInsightsView({ questions }: ProgressInsightsViewProps) {
 
                     <div className="flex items-center gap-3 shrink-0">
                       {act.confidence && (
-                        <span className="text-[11px] font-mono text-body">
+                        <span className="text-[11px] tabular-nums text-body">
                           {act.confidence === "independent"
                             ? "Independent"
                             : act.confidence === "hint"

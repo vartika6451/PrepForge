@@ -18,7 +18,7 @@ export function PageHeader({ title, description, eyebrow, actions, className = "
     >
       <div className="max-w-2xl space-y-2">
         {eyebrow && (
-          <p className="font-mono text-xs font-semibold uppercase tracking-wider text-accent-hover">{eyebrow}</p>
+          <p className="tabular-nums text-xs font-semibold uppercase tracking-wider text-accent-hover">{eyebrow}</p>
         )}
         <h1 className="text-title font-bold text-heading">{title}</h1>
         {description && <p className="text-base text-body">{description}</p>}

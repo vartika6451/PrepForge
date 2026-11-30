@@ -55,7 +55,7 @@ export function ExplainWorkspace({
   return (
     <div className="space-y-2.5">
       {/* Workspace Header Toolbar */}
-      <div className="flex items-center justify-between text-xs font-mono text-body">
+      <div className="flex items-center justify-between text-xs tabular-nums text-body">
         <div className="flex items-center gap-2 text-heading font-semibold">
           <MessageSquareText className="w-3.5 h-3.5 text-accent-hover" />
           <span>Technical Explanation</span>
@@ -87,7 +87,7 @@ export function ExplainWorkspace({
         />
       </div>
 
-      <div className="flex items-center justify-between text-[11px] font-mono text-body">
+      <div className="flex items-center justify-between text-[11px] tabular-nums text-body">
         <span>Press Tab to indent 2 spaces.</span>
         <span>Autosaves to local storage</span>
       </div>

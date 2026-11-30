@@ -129,7 +129,7 @@ export function MistakeJournalModal({
           ) : (
             <form onSubmit={handleSubmit} className="p-4 rounded-xl border border-border bg-surface-secondary/30 space-y-3.5">
               <div className="flex items-center justify-between">
-                <span className="text-[11px] font-mono uppercase text-accent-hover font-semibold">
+                <span className="text-[11px] tabular-nums uppercase text-accent-hover font-semibold">
                   New Journal Entry
                 </span>
                 <button
@@ -180,7 +180,7 @@ export function MistakeJournalModal({
                   value={mistakeText}
                   onChange={(e) => setMistakeText(e.target.value)}
                   placeholder="e.g. Assumed setTimeout runs before microtasks, or forgot cleanup on unmount..."
-                  className="w-full p-2.5 rounded-lg bg-surface border border-border text-xs text-heading placeholder:text-body/70 focus:outline-none focus:border-accent resize-none"
+                  className="w-full p-2.5 rounded-lg bg-surface border border-border text-xs text-heading placeholder:text-body/80 focus:outline-none focus:border-accent resize-none"
                 />
               </div>
 
@@ -194,7 +194,7 @@ export function MistakeJournalModal({
                   value={misunderstandingText}
                   onChange={(e) => setMisunderstandingText(e.target.value)}
                   placeholder="e.g. Confused Macrotask queue with Promise microtask priority..."
-                  className="w-full p-2.5 rounded-lg bg-surface border border-border text-xs text-heading placeholder:text-body/70 focus:outline-none focus:border-accent"
+                  className="w-full p-2.5 rounded-lg bg-surface border border-border text-xs text-heading placeholder:text-body/80 focus:outline-none focus:border-accent"
                 />
               </div>
 
@@ -209,7 +209,7 @@ export function MistakeJournalModal({
                   value={takeawayText}
                   onChange={(e) => setTakeawayText(e.target.value)}
                   placeholder="e.g. Always check the microtask queue drain rule after synchronous execution."
-                  className="w-full p-2.5 rounded-lg bg-surface border border-border text-xs text-heading placeholder:text-body/70 focus:outline-none focus:border-accent"
+                  className="w-full p-2.5 rounded-lg bg-surface border border-border text-xs text-heading placeholder:text-body/80 focus:outline-none focus:border-accent"
                 />
               </div>
 
@@ -233,7 +233,7 @@ export function MistakeJournalModal({
 
           {/* Existing Mistakes */}
           <div className="space-y-2.5">
-            <h3 className="text-[11px] font-mono uppercase tracking-wider text-body font-semibold">
+            <h3 className="text-[11px] tabular-nums uppercase tracking-wider text-body font-semibold">
               Recorded Mistakes for this question ({relevantMistakes.length})
             </h3>
 
@@ -255,11 +255,11 @@ export function MistakeJournalModal({
                       className="p-3.5 rounded-xl border border-border bg-surface space-y-2 text-xs"
                     >
                       <div className="flex items-center justify-between">
-                        <span className="px-2 py-0.5 rounded text-[10px] font-mono border border-border bg-surface-secondary text-heading font-semibold">
+                        <span className="px-2 py-0.5 rounded text-[10px] tabular-nums border border-border bg-surface-secondary text-heading font-semibold">
                           {CATEGORY_LABELS[entry.category] || entry.category}
                         </span>
                         <div className="flex items-center gap-2">
-                          <span className="text-[11px] font-mono text-body flex items-center gap-1">
+                          <span className="text-[11px] tabular-nums text-body flex items-center gap-1">
                             <Calendar className="w-3 h-3 text-border" />
                             {dateStr}
                           </span>

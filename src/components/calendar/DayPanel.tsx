@@ -44,7 +44,7 @@ export function DayPanel({ date, isToday, day, onAdd, onToggle, onEdit, onDelete
       <div className="space-y-4 border-b border-border pb-4">
         <div className="flex items-center justify-between gap-3">
           <div>
-            <div className="font-mono text-xs uppercase text-accent-hover">{isToday ? "Today" : "Selected date"}</div>
+            <div className="tabular-nums text-xs uppercase text-accent-hover">{isToday ? "Today" : "Selected date"}</div>
             <h3 className="text-lg font-bold tracking-tight text-heading">{formatLongDate(date)}</h3>
           </div>
           <Button type="button" size="sm" onClick={onAdd}>
@@ -53,7 +53,7 @@ export function DayPanel({ date, isToday, day, onAdd, onToggle, onEdit, onDelete
           </Button>
         </div>
 
-        <div className="grid grid-cols-2 gap-2 font-mono text-xs">
+        <div className="grid grid-cols-2 gap-2 tabular-nums text-xs">
           <div className="rounded-xl border border-border bg-surface p-2.5">
             <div className="text-[10px] text-body">Progress</div>
             <div className="mt-0.5 text-base font-bold text-heading">

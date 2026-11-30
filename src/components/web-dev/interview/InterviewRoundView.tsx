@@ -129,11 +129,11 @@ export function InterviewRoundView({ questions: allQuestions }: InterviewRoundVi
     return (
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10 md:py-16 space-y-8 animate-in fade-in duration-300">
         <div className="text-center space-y-4">
-          <div className="w-16 h-16 rounded-2xl bg-surface-secondary border border-border text-accent-hover mx-auto flex items-center justify-center shadow-xs">
+          <div className="w-16 h-16 rounded-card bg-surface-secondary border border-border text-accent-hover mx-auto flex items-center justify-center shadow-xs">
             <Award className="w-8 h-8" />
           </div>
           <div className="space-y-1.5">
-            <span className="text-xs font-mono uppercase tracking-wider text-accent-hover font-semibold">
+            <span className="text-xs tabular-nums uppercase tracking-wider text-accent-hover font-semibold">
               Round Complete
             </span>
             <h1 className="text-3xl sm:text-4xl font-bold text-heading tracking-tight">
@@ -148,7 +148,7 @@ export function InterviewRoundView({ questions: allQuestions }: InterviewRoundVi
         {/* Metric Cards */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
           <div className="p-4 rounded-xl border border-border bg-surface space-y-1 shadow-sm">
-            <span className="text-xs font-mono text-body">Total Questions</span>
+            <span className="text-xs tabular-nums text-body">Total Questions</span>
             <div className="text-2xl font-bold text-heading">
               {roundSummary.totalQuestions}
             </div>
@@ -156,7 +156,7 @@ export function InterviewRoundView({ questions: allQuestions }: InterviewRoundVi
           </div>
 
           <div className="p-4 rounded-xl border border-border bg-surface space-y-1 shadow-sm">
-            <span className="text-xs font-mono text-body">Drafted Answers</span>
+            <span className="text-xs tabular-nums text-body">Drafted Answers</span>
             <div className="text-2xl font-bold text-heading">
               {roundSummary.attemptedCount} / {roundSummary.totalQuestions}
             </div>
@@ -164,7 +164,7 @@ export function InterviewRoundView({ questions: allQuestions }: InterviewRoundVi
           </div>
 
           <div className="p-4 rounded-xl border border-border bg-surface space-y-1 shadow-sm">
-            <span className="text-xs font-mono text-body">Solved Cleanly</span>
+            <span className="text-xs tabular-nums text-body">Solved Cleanly</span>
             <div className="text-2xl font-bold text-accent-hover">
               {roundSummary.confidenceDistribution.independent}
             </div>
@@ -172,7 +172,7 @@ export function InterviewRoundView({ questions: allQuestions }: InterviewRoundVi
           </div>
 
           <div className="p-4 rounded-xl border border-border bg-surface space-y-1 shadow-sm">
-            <span className="text-xs font-mono text-body">Revision Needed</span>
+            <span className="text-xs tabular-nums text-body">Revision Needed</span>
             <div className="text-2xl font-bold text-heading">
               {roundSummary.topicsNeedingAttention.length}
             </div>
@@ -182,8 +182,8 @@ export function InterviewRoundView({ questions: allQuestions }: InterviewRoundVi
 
         {/* Topics Needing Attention */}
         {roundSummary.topicsNeedingAttention.length > 0 && (
-          <div className="p-6 rounded-2xl border border-border bg-surface space-y-4 shadow-sm">
-            <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-accent-hover font-semibold">
+          <div className="p-6 rounded-card border border-border bg-surface space-y-4 shadow-sm">
+            <div className="flex items-center gap-2 text-xs tabular-nums uppercase tracking-wider text-accent-hover font-semibold">
               <Sparkles className="w-4 h-4" />
               <span>Questions To Revisit Before Interviews</span>
             </div>
@@ -256,7 +256,7 @@ export function InterviewRoundView({ questions: allQuestions }: InterviewRoundVi
     return (
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10 md:py-16 space-y-10 animate-in fade-in duration-300">
         {/* Navigation Breadcrumb */}
-        <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs font-mono text-body">
+        <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs tabular-nums text-body">
           <Link href="/developer" className="hover:text-heading transition">
             Web Development
           </Link>
@@ -266,7 +266,7 @@ export function InterviewRoundView({ questions: allQuestions }: InterviewRoundVi
 
         {/* Hero Banner */}
         <div className="space-y-4">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-mono bg-accent-muted/40 border border-accent/30 text-accent-hover">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs tabular-nums bg-accent-muted/40 border border-accent/30 text-accent-hover">
             <Sparkles className="w-3.5 h-3.5" />
             <span>Structured Mock Interview Experience</span>
           </div>
@@ -282,13 +282,13 @@ export function InterviewRoundView({ questions: allQuestions }: InterviewRoundVi
 
         {/* Round Composition Cards */}
         <div className="space-y-4">
-          <h2 className="text-xs font-mono uppercase tracking-wider text-body font-semibold">
+          <h2 className="text-xs tabular-nums uppercase tracking-wider text-body font-semibold">
             Round Composition (5 Balanced Disciplines)
           </h2>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
             <div className="p-4 rounded-xl border border-border bg-surface space-y-1.5 shadow-sm">
-              <div className="text-xs font-mono text-accent-hover font-semibold">
+              <div className="text-xs tabular-nums text-accent-hover font-semibold">
                 Slot 1 • Core JS / TS
               </div>
               <p className="text-xs text-body">
@@ -297,7 +297,7 @@ export function InterviewRoundView({ questions: allQuestions }: InterviewRoundVi
             </div>
 
             <div className="p-4 rounded-xl border border-border bg-surface space-y-1.5 shadow-sm">
-              <div className="text-xs font-mono text-accent-hover font-semibold">
+              <div className="text-xs tabular-nums text-accent-hover font-semibold">
                 Slot 2 • React Architecture
               </div>
               <p className="text-xs text-body">
@@ -306,7 +306,7 @@ export function InterviewRoundView({ questions: allQuestions }: InterviewRoundVi
             </div>
 
             <div className="p-4 rounded-xl border border-border bg-surface space-y-1.5 shadow-sm">
-              <div className="text-xs font-mono text-accent-hover font-semibold">
+              <div className="text-xs tabular-nums text-accent-hover font-semibold">
                 Slot 3 • Browser & CSS
               </div>
               <p className="text-xs text-body">
@@ -315,7 +315,7 @@ export function InterviewRoundView({ questions: allQuestions }: InterviewRoundVi
             </div>
 
             <div className="p-4 rounded-xl border border-border bg-surface space-y-1.5 shadow-sm">
-              <div className="text-xs font-mono text-accent-hover font-semibold">
+              <div className="text-xs tabular-nums text-accent-hover font-semibold">
                 Slot 4 • Backend & APIs
               </div>
               <p className="text-xs text-body">
@@ -324,7 +324,7 @@ export function InterviewRoundView({ questions: allQuestions }: InterviewRoundVi
             </div>
 
             <div className="p-4 rounded-xl border border-border bg-surface space-y-1.5 sm:col-span-2 lg:col-span-2 shadow-sm">
-              <div className="text-xs font-mono text-accent-hover font-semibold">
+              <div className="text-xs tabular-nums text-accent-hover font-semibold">
                 Slot 5 • Security, Databases, or Performance
               </div>
               <p className="text-xs text-body">
@@ -335,7 +335,7 @@ export function InterviewRoundView({ questions: allQuestions }: InterviewRoundVi
         </div>
 
         {/* Round Parameters */}
-        <div className="p-5 rounded-2xl border border-border bg-surface flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-xs shadow-sm">
+        <div className="p-5 rounded-card border border-border bg-surface flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-xs shadow-sm">
           <div className="space-y-1">
             <span className="font-semibold text-heading">How This Round Works:</span>
             <p className="text-body leading-relaxed max-w-xl">
@@ -343,7 +343,7 @@ export function InterviewRoundView({ questions: allQuestions }: InterviewRoundVi
             </p>
           </div>
 
-          <div className="flex items-center gap-4 shrink-0 text-body font-mono text-[11px]">
+          <div className="flex items-center gap-4 shrink-0 text-body tabular-nums text-[11px]">
             <span className="flex items-center gap-1">
               <Clock className="w-3.5 h-3.5 text-accent-hover" />
               ~60-75 mins
@@ -445,15 +445,15 @@ export function InterviewRoundView({ questions: allQuestions }: InterviewRoundVi
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 md:py-10 space-y-8 animate-in fade-in duration-300">
       {/* Top Session Bar */}
-      <div className="p-4 sm:p-5 rounded-2xl border border-border bg-surface flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-sm">
+      <div className="p-4 sm:p-5 rounded-card border border-border bg-surface flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-sm">
         {/* Left: Progress Counter & Steps */}
         <div className="space-y-2">
           <div className="flex items-center gap-2">
-            <span className="text-xs font-mono uppercase tracking-wider text-accent-hover font-semibold">
+            <span className="text-xs tabular-nums uppercase tracking-wider text-accent-hover font-semibold">
               Interview Round
             </span>
             <span className="text-body/80">•</span>
-            <span className="text-xs font-mono text-body">
+            <span className="text-xs tabular-nums text-body">
               Question {currentSession.currentQuestionIndex + 1} of{" "}
               {currentSession.questionSlugs.length}
             </span>
@@ -534,7 +534,7 @@ export function InterviewRoundView({ questions: allQuestions }: InterviewRoundVi
           <TopicBadge topicId={question.topic} />
           <ModeBadge mode={question.mode} />
           <WebDevDifficultyBadge difficulty={question.difficulty} />
-          <span className="text-xs font-mono text-body flex items-center gap-1 ml-1">
+          <span className="text-xs tabular-nums text-body flex items-center gap-1 ml-1">
             <Clock className="w-3.5 h-3.5 text-accent-hover" />
             {question.estimatedMinutes} mins
           </span>
@@ -552,8 +552,8 @@ export function InterviewRoundView({ questions: allQuestions }: InterviewRoundVi
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         {/* Left Column: Problem Scenario & Requirements (5 cols) */}
         <div className="lg:col-span-5 space-y-6">
-          <section className="p-5 sm:p-6 rounded-2xl border border-border bg-surface space-y-3 shadow-sm">
-            <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-accent-hover font-semibold">
+          <section className="p-5 sm:p-6 rounded-card border border-border bg-surface space-y-3 shadow-sm">
+            <div className="flex items-center gap-2 text-xs tabular-nums uppercase tracking-wider text-accent-hover font-semibold">
               <BookOpen className="w-4 h-4" />
               <span>Interview Scenario</span>
             </div>
@@ -562,8 +562,8 @@ export function InterviewRoundView({ questions: allQuestions }: InterviewRoundVi
             </div>
           </section>
 
-          <section className="p-5 sm:p-6 rounded-2xl border border-border bg-surface space-y-4 shadow-sm">
-            <div className="text-xs font-mono uppercase tracking-wider text-heading font-semibold">
+          <section className="p-5 sm:p-6 rounded-card border border-border bg-surface space-y-4 shadow-sm">
+            <div className="text-xs tabular-nums uppercase tracking-wider text-heading font-semibold">
               Task Requirements
             </div>
             <ul className="space-y-3">
@@ -572,7 +572,7 @@ export function InterviewRoundView({ questions: allQuestions }: InterviewRoundVi
                   key={idx}
                   className="flex items-start gap-3 text-xs sm:text-sm text-heading leading-relaxed"
                 >
-                  <span className="w-5 h-5 rounded-full bg-surface-secondary text-accent-hover flex items-center justify-center text-[11px] font-mono shrink-0 mt-0.5 font-semibold">
+                  <span className="w-5 h-5 rounded-full bg-surface-secondary text-accent-hover flex items-center justify-center text-[11px] tabular-nums shrink-0 mt-0.5 font-semibold">
                     {idx + 1}
                   </span>
                   <span>{req}</span>
@@ -582,8 +582,8 @@ export function InterviewRoundView({ questions: allQuestions }: InterviewRoundVi
           </section>
 
           {question.starterCode && (
-            <section className="p-5 sm:p-6 rounded-2xl border border-border bg-surface space-y-3 shadow-sm">
-              <div className="text-xs font-mono uppercase tracking-wider text-heading font-semibold">
+            <section className="p-5 sm:p-6 rounded-card border border-border bg-surface space-y-3 shadow-sm">
+              <div className="text-xs tabular-nums uppercase tracking-wider text-heading font-semibold">
                 {question.mode === "build"
                   ? "Starter Template"
                   : "Problem Code Snippet"}
@@ -661,7 +661,7 @@ export function InterviewRoundView({ questions: allQuestions }: InterviewRoundVi
       </div>
 
       {/* Bottom Round Navigation Bar */}
-      <div className="p-4 sm:p-5 rounded-2xl border border-border bg-surface flex flex-col sm:flex-row items-center justify-between gap-4 shadow-sm">
+      <div className="p-4 sm:p-5 rounded-card border border-border bg-surface flex flex-col sm:flex-row items-center justify-between gap-4 shadow-sm">
         <button
           onClick={handlePrev}
           disabled={currentSession.currentQuestionIndex === 0}
@@ -672,7 +672,7 @@ export function InterviewRoundView({ questions: allQuestions }: InterviewRoundVi
           <span>Previous Question</span>
         </button>
 
-        <span className="text-xs font-mono text-body">
+        <span className="text-xs tabular-nums text-body">
           Question {currentSession.currentQuestionIndex + 1} of{" "}
           {currentSession.questionSlugs.length}
         </span>

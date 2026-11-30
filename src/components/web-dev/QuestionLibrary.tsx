@@ -69,7 +69,7 @@ export function QuestionLibrary({
       {/* Header and Results Count */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
         <div>
-          <h2 id="library-heading" className="text-[11px] font-mono uppercase tracking-wider text-body font-semibold">
+          <h2 id="library-heading" className="text-[11px] tabular-nums uppercase tracking-wider text-body font-semibold">
             Question Library
           </h2>
           <p className="text-xs text-body mt-0.5">
@@ -78,7 +78,7 @@ export function QuestionLibrary({
         </div>
 
         <div className="flex items-center gap-3">
-          <span className="text-xs font-mono text-body bg-surface-secondary px-2.5 py-1 rounded-md border border-border">
+          <span className="text-xs tabular-nums text-body bg-surface-secondary px-2.5 py-1 rounded-md border border-border">
             Showing <strong className="text-heading">{questions.length}</strong> of {totalQuestionsCount}
           </span>
 
@@ -86,7 +86,7 @@ export function QuestionLibrary({
             <button
               onClick={onClearAllFilters}
               type="button"
-              className="inline-flex items-center gap-1 text-xs font-mono text-accent-hover hover:underline transition cursor-pointer"
+              className="inline-flex items-center gap-1 text-xs tabular-nums text-accent-hover hover:underline transition cursor-pointer"
             >
               <X className="w-3.5 h-3.5" />
               <span>Clear filters</span>
@@ -106,7 +106,7 @@ export function QuestionLibrary({
             onChange={(e) => onSearchChange(e.target.value)}
             placeholder="Search questions by title, keyword, or concept..."
             aria-label="Search questions"
-            className="w-full pl-10 pr-9 py-2 rounded-lg bg-surface-secondary border border-border text-sm text-heading placeholder:text-body/70 focus:outline-none focus:border-accent transition"
+            className="w-full pl-10 pr-9 py-2 rounded-lg bg-surface-secondary border border-border text-sm text-heading placeholder:text-body/80 focus:outline-none focus:border-accent transition"
           />
           {searchQuery && (
             <button
@@ -122,7 +122,7 @@ export function QuestionLibrary({
 
         {/* Filter Controls Row */}
         <div className="flex flex-wrap items-center gap-2 pt-0.5">
-          <div className="flex items-center gap-1.5 text-xs text-body font-mono mr-1">
+          <div className="flex items-center gap-1.5 text-xs text-body tabular-nums mr-1">
             <SlidersHorizontal className="w-3.5 h-3.5 text-body" />
             <span>Filter:</span>
           </div>
@@ -264,7 +264,7 @@ export function QuestionLibrary({
                   <ModeBadge mode={question.mode} />
                   <WebDevDifficultyBadge difficulty={question.difficulty} />
 
-                  <span className="flex items-center gap-1 text-xs font-mono text-body shrink-0">
+                  <span className="flex items-center gap-1 text-xs tabular-nums text-body shrink-0">
                     <Clock className="w-3.5 h-3.5 text-accent-hover" />
                     <span>{question.estimatedMinutes}m</span>
                   </span>

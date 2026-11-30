@@ -100,19 +100,19 @@ export function RevisionQueueView({ questions }: RevisionQueueViewProps) {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-border">
         <Link
           href="/developer"
-          className="inline-flex items-center gap-2 text-xs font-mono text-body hover:text-heading transition group"
+          className="inline-flex items-center gap-2 text-xs tabular-nums text-body hover:text-heading transition group"
         >
           <ArrowLeft className="w-3.5 h-3.5 text-body group-hover:-translate-x-1 transition" />
           <span>Return to Question Library</span>
         </Link>
-        <span className="text-xs font-mono text-body">
+        <span className="text-xs tabular-nums text-body">
           Browser-local spaced repetition
         </span>
       </div>
 
       {/* Header Summary */}
       <div className="space-y-3">
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-mono bg-accent-muted/40 border border-accent/30 text-accent-hover">
+        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs tabular-nums bg-accent-muted/40 border border-accent/30 text-accent-hover">
           <RotateCcw className="w-3.5 h-3.5" />
           <span>Spaced Practice Engine</span>
         </div>
@@ -137,7 +137,7 @@ export function RevisionQueueView({ questions }: RevisionQueueViewProps) {
           }`}
         >
           <div className="flex items-center justify-between">
-            <span className="text-xs font-mono text-body">Due Now</span>
+            <span className="text-xs tabular-nums text-body">Due Now</span>
             <Flame
               className={`w-4 h-4 ${
                 dueItems.length > 0 ? "text-accent-hover" : "text-body/80"
@@ -163,7 +163,7 @@ export function RevisionQueueView({ questions }: RevisionQueueViewProps) {
           }`}
         >
           <div className="flex items-center justify-between">
-            <span className="text-xs font-mono text-body">Upcoming</span>
+            <span className="text-xs tabular-nums text-body">Upcoming</span>
             <Calendar className="w-4 h-4 text-accent-hover" />
           </div>
           <div className="text-2xl font-bold text-heading mt-1">
@@ -185,7 +185,7 @@ export function RevisionQueueView({ questions }: RevisionQueueViewProps) {
           }`}
         >
           <div className="flex items-center justify-between">
-            <span className="text-xs font-mono text-body">Bookmarks</span>
+            <span className="text-xs tabular-nums text-body">Bookmarks</span>
             <Bookmark className="w-4 h-4 text-accent-hover" />
           </div>
           <div className="text-2xl font-bold text-heading mt-1">
@@ -207,7 +207,7 @@ export function RevisionQueueView({ questions }: RevisionQueueViewProps) {
           }`}
         >
           <div className="flex items-center justify-between">
-            <span className="text-xs font-mono text-body">Mistakes</span>
+            <span className="text-xs tabular-nums text-body">Mistakes</span>
             <BookOpen className="w-4 h-4 text-accent-hover" />
           </div>
           <div className="text-2xl font-bold text-heading mt-1">
@@ -271,8 +271,8 @@ export function RevisionQueueView({ questions }: RevisionQueueViewProps) {
       {activeTab === "due" && (
         <div className="space-y-4 animate-in fade-in duration-200">
           {dueItems.length === 0 ? (
-            <div className="p-8 sm:p-12 rounded-2xl border border-dashed border-border bg-surface text-center space-y-4 shadow-sm">
-              <div className="w-12 h-12 rounded-2xl bg-surface-secondary text-accent-hover mx-auto flex items-center justify-center">
+            <div className="p-8 sm:p-12 rounded-card border border-dashed border-border bg-surface text-center space-y-4 shadow-sm">
+              <div className="w-12 h-12 rounded-card bg-surface-secondary text-accent-hover mx-auto flex items-center justify-center">
                 <CheckCircle2 className="w-6 h-6" />
               </div>
               <div className="max-w-md mx-auto space-y-1.5">
@@ -302,14 +302,14 @@ export function RevisionQueueView({ questions }: RevisionQueueViewProps) {
                 return (
                   <div
                     key={rev.questionSlug}
-                    className="p-5 rounded-2xl border border-border bg-surface flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm hover:border-accent/50 transition group"
+                    className="p-5 rounded-card border border-border bg-surface flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm hover:border-accent/50 transition group"
                   >
                     <div className="space-y-2 flex-1 min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
                         <TopicBadge topicId={q.topic} />
                         <ModeBadge mode={q.mode} />
                         <WebDevDifficultyBadge difficulty={q.difficulty} />
-                        <span className="text-[11px] font-mono text-accent-hover bg-accent-muted/40 px-2 py-0.5 rounded border border-accent/30 font-medium">
+                        <span className="text-[11px] tabular-nums text-accent-hover bg-accent-muted/40 px-2 py-0.5 rounded border border-accent/30 font-medium">
                           {formatDueText(rev.dueDate)}
                         </span>
                       </div>
@@ -323,10 +323,10 @@ export function RevisionQueueView({ questions }: RevisionQueueViewProps) {
 
                     <div className="flex items-center gap-3 shrink-0">
                       <div className="text-right hidden sm:block">
-                        <div className="text-[11px] font-mono text-body">
+                        <div className="text-[11px] tabular-nums text-body">
                           Interval: {rev.intervalDays}d
                         </div>
-                        <div className="text-[11px] font-mono text-body/80">
+                        <div className="text-[11px] tabular-nums text-body/80">
                           Streak: {rev.consecutiveSuccesses}
                         </div>
                       </div>
@@ -350,7 +350,7 @@ export function RevisionQueueView({ questions }: RevisionQueueViewProps) {
       {activeTab === "upcoming" && (
         <div className="space-y-4 animate-in fade-in duration-200">
           {upcomingItems.length === 0 ? (
-            <div className="p-8 sm:p-12 rounded-2xl border border-dashed border-border bg-surface text-center space-y-3 shadow-sm">
+            <div className="p-8 sm:p-12 rounded-card border border-dashed border-border bg-surface text-center space-y-3 shadow-sm">
               <Calendar className="w-8 h-8 text-body/80 mx-auto" />
               <p className="text-xs text-body">
                 No future revisions scheduled yet. Rate your confidence after practicing to schedule revisions automatically.
@@ -370,13 +370,13 @@ export function RevisionQueueView({ questions }: RevisionQueueViewProps) {
                 return (
                   <div
                     key={rev.questionSlug}
-                    className="p-5 rounded-2xl border border-border bg-surface flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm"
+                    className="p-5 rounded-card border border-border bg-surface flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm"
                   >
                     <div className="space-y-2 flex-1 min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
                         <TopicBadge topicId={q.topic} />
                         <ModeBadge mode={q.mode} />
-                        <span className="text-[11px] font-mono text-body bg-surface-secondary px-2 py-0.5 rounded border border-border">
+                        <span className="text-[11px] tabular-nums text-body bg-surface-secondary px-2 py-0.5 rounded border border-border">
                           Due {dueDate} ({formatDueText(rev.dueDate)})
                         </span>
                       </div>
@@ -386,7 +386,7 @@ export function RevisionQueueView({ questions }: RevisionQueueViewProps) {
                     </div>
 
                     <div className="flex items-center gap-3 shrink-0">
-                      <span className="text-xs font-mono text-body">
+                      <span className="text-xs tabular-nums text-body">
                         Streak: {rev.consecutiveSuccesses}
                       </span>
                       <Link
@@ -409,7 +409,7 @@ export function RevisionQueueView({ questions }: RevisionQueueViewProps) {
       {activeTab === "bookmarks" && (
         <div className="space-y-4 animate-in fade-in duration-200">
           {bookmarkedQuestions.length === 0 ? (
-            <div className="p-8 sm:p-12 rounded-2xl border border-dashed border-border bg-surface text-center space-y-3 shadow-sm">
+            <div className="p-8 sm:p-12 rounded-card border border-dashed border-border bg-surface text-center space-y-3 shadow-sm">
               <Bookmark className="w-8 h-8 text-body/80 mx-auto" />
               <p className="text-xs text-body">
                 You haven&apos;t bookmarked any questions yet. Click the bookmark icon on any challenge header to save it for quick review.
@@ -420,7 +420,7 @@ export function RevisionQueueView({ questions }: RevisionQueueViewProps) {
               {bookmarkedQuestions.map((q) => (
                 <div
                   key={q.slug}
-                  className="p-5 rounded-2xl border border-border bg-surface flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm"
+                  className="p-5 rounded-card border border-border bg-surface flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm"
                 >
                   <div className="space-y-2 flex-1 min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
@@ -464,7 +464,7 @@ export function RevisionQueueView({ questions }: RevisionQueueViewProps) {
       {activeTab === "mistakes" && (
         <div className="space-y-4 animate-in fade-in duration-200">
           {mistakes.length === 0 ? (
-            <div className="p-8 sm:p-12 rounded-2xl border border-dashed border-border bg-surface text-center space-y-3 shadow-sm">
+            <div className="p-8 sm:p-12 rounded-card border border-dashed border-border bg-surface text-center space-y-3 shadow-sm">
               <BookOpen className="w-8 h-8 text-body/80 mx-auto" />
               <p className="text-xs text-body">
                 Your mistake journal is empty. Record learning takeaways and pitfalls directly inside any practice challenge workspace.
@@ -475,11 +475,11 @@ export function RevisionQueueView({ questions }: RevisionQueueViewProps) {
               {mistakes.map((entry) => (
                 <div
                   key={entry.id}
-                  className="p-5 rounded-2xl border border-border bg-surface space-y-3 shadow-sm"
+                  className="p-5 rounded-card border border-border bg-surface space-y-3 shadow-sm"
                 >
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-border pb-3">
                     <div className="flex items-center gap-2">
-                      <span className="px-2 py-0.5 rounded text-[11px] font-mono uppercase tracking-wider bg-accent-muted/40 text-accent-hover border border-accent/30 font-semibold">
+                      <span className="px-2 py-0.5 rounded text-[11px] tabular-nums uppercase tracking-wider bg-accent-muted/40 text-accent-hover border border-accent/30 font-semibold">
                         {entry.category.replace("_", " ")}
                       </span>
                       <Link
@@ -492,7 +492,7 @@ export function RevisionQueueView({ questions }: RevisionQueueViewProps) {
                     </div>
 
                     <div className="flex items-center gap-3">
-                      <span className="text-[11px] font-mono text-body">
+                      <span className="text-[11px] tabular-nums text-body">
                         {new Date(entry.createdAt).toLocaleDateString(undefined, {
                           month: "short",
                           day: "numeric",

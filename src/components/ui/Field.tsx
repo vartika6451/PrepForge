@@ -11,7 +11,7 @@ export interface FieldProps {
 }
 
 export const CONTROL_CLASSES =
-  "block w-full rounded-control border border-border bg-surface px-3 py-2 text-sm text-heading placeholder:text-body/70 transition-colors motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-60 aria-[invalid=true]:border-status-danger";
+  "block w-full rounded-control border border-border bg-surface px-3 py-2 text-sm text-heading placeholder:text-body/80 transition-colors motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-60 aria-[invalid=true]:border-status-danger";
 
 /** Label, control slot and hint/error text for a form control. */
 export function Field({ id, label, hint, error, children, className = "" }: FieldProps) {

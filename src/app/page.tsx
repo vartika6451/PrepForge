@@ -86,7 +86,7 @@ export default function HomePage() {
       <section className="border-b border-border bg-surface-secondary/50">
         <Container className="py-16 sm:py-20 lg:py-24">
           <div className="max-w-3xl space-y-6">
-            <p className="font-mono text-sm font-semibold uppercase tracking-widest text-accent-hover">
+            <p className="tabular-nums text-sm font-semibold uppercase tracking-widest text-accent-hover">
               PREPFORGE
             </p>
             <h1 className="text-4xl font-bold text-heading sm:text-display">
@@ -105,7 +105,7 @@ export default function HomePage() {
                 Explore Roadmaps
               </Button>
             </div>
-            <p className="pt-2 font-mono text-xs font-semibold uppercase tracking-widest text-heading">
+            <p className="pt-2 tabular-nums text-xs font-semibold uppercase tracking-widest text-heading">
               LEARN · PRACTICE · BUILD
             </p>
           </div>

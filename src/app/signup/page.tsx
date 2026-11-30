@@ -132,7 +132,7 @@ export default function SignUpPage() {
               <div className="w-full border-t border-border" />
             </div>
             <div className="relative flex justify-center text-xs uppercase">
-              <span className="bg-surface px-3 text-body font-mono">Or register with email</span>
+              <span className="bg-surface px-3 text-body tabular-nums">Or register with email</span>
             </div>
           </div>
 

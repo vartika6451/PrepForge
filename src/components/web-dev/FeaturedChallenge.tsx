@@ -11,17 +11,17 @@ interface FeaturedChallengeProps {
 export function FeaturedChallenge({ question }: FeaturedChallengeProps) {
   return (
     <section aria-labelledby="featured-challenge-heading">
-      <div className="rounded-2xl border border-border bg-surface p-5 sm:p-6 shadow-sm">
+      <div className="rounded-card border border-border bg-surface p-5 sm:p-6 shadow-sm">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
           <div className="space-y-2.5 max-w-3xl">
             {/* Header / Label */}
             <div className="flex items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-[11px] font-mono font-medium text-accent-hover bg-accent-muted/40 border border-accent/30">
+              <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-[11px] tabular-nums font-medium text-accent-hover bg-accent-muted/40 border border-accent/30">
                 <Sparkles className="w-3 h-3 text-accent-hover" />
                 <span id="featured-challenge-heading">Featured Challenge</span>
               </span>
               <span className="text-xs text-body/80">•</span>
-              <span className="text-xs text-body font-mono">
+              <span className="text-xs text-body tabular-nums">
                 Recommended for active mode
               </span>
             </div>
@@ -41,7 +41,7 @@ export function FeaturedChallenge({ question }: FeaturedChallengeProps) {
               <TopicBadge topicId={question.topic} />
               <ModeBadge mode={question.mode} />
               <WebDevDifficultyBadge difficulty={question.difficulty} />
-              <span className="inline-flex items-center gap-1 text-xs font-mono text-body ml-1">
+              <span className="inline-flex items-center gap-1 text-xs tabular-nums text-body ml-1">
                 <Clock className="w-3.5 h-3.5 text-accent-hover" />
                 {question.estimatedMinutes} mins
               </span>

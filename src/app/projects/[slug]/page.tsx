@@ -66,7 +66,7 @@ export default async function ProjectDetailPage(props: PageProps) {
   return (
     <Container className="space-y-10 py-10 md:py-14">
       {/* Breadcrumb Navigation */}
-      <nav className="flex items-center gap-2 text-xs font-mono text-body" aria-label="Breadcrumb">
+      <nav className="flex items-center gap-2 text-xs tabular-nums text-body" aria-label="Breadcrumb">
         <Link href="/" className="hover:text-heading transition">
           Home
         </Link>
@@ -84,7 +84,7 @@ export default async function ProjectDetailPage(props: PageProps) {
           <div className="flex items-center gap-2">
             <Badge tone="accent">{project.labCategory}</Badge>
             <span className="text-body/80">•</span>
-            <span className="text-xs font-mono text-body">
+            <span className="text-xs tabular-nums text-body">
               {project.milestones.length} Phased Milestones
             </span>
           </div>
@@ -107,7 +107,7 @@ export default async function ProjectDetailPage(props: PageProps) {
 
         {/* Recommended Tech Stack Pills */}
         <div className="space-y-2 pt-2 border-t border-border">
-          <span className="text-[11px] font-mono text-body uppercase tracking-wider font-semibold">
+          <span className="text-[11px] tabular-nums text-body uppercase tracking-wider font-semibold">
             Recommended Tech Stack:
           </span>
           <div className="flex flex-wrap gap-2">
@@ -116,7 +116,7 @@ export default async function ProjectDetailPage(props: PageProps) {
                 (t) => getTechnologyBySlug(t)?.name.toLowerCase().includes(name.toLowerCase())
               );
               const pillClass =
-                "px-3 py-1 rounded-lg text-xs font-mono font-medium bg-surface-secondary text-heading border border-border flex items-center gap-1.5";
+                "px-3 py-1 rounded-lg text-xs tabular-nums font-medium bg-surface-secondary text-heading border border-border flex items-center gap-1.5";
               return slugForName ? (
                 <Link key={name} href={`/developer/${slugForName}`} className={`${pillClass} hover:bg-nav transition`}>
                   <span>{name}</span>

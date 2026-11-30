@@ -96,7 +96,7 @@ export function TopicBadge({
 
   return (
     <span
-      className={`inline-flex items-center px-2 py-0.5 rounded text-xs font-mono border border-border bg-surface-secondary text-heading ${className}`}
+      className={`inline-flex items-center px-2 py-0.5 rounded text-xs tabular-nums border border-border bg-surface-secondary text-heading ${className}`}
     >
       {name}
     </span>

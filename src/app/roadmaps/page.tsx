@@ -71,7 +71,7 @@ export default function RoadmapsPage() {
               <div className="space-y-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <Badge tone="accent">{rm.targetRole}</Badge>
-                  <span className="flex items-center gap-1.5 font-mono text-xs text-body">
+                  <span className="flex items-center gap-1.5 tabular-nums text-xs text-body">
                     <Clock aria-hidden="true" className="h-3.5 w-3.5" />
                     {rm.estimatedDuration}
                   </span>
@@ -84,17 +84,17 @@ export default function RoadmapsPage() {
                 <p className="text-sm leading-relaxed text-body">{rm.summary}</p>
 
                 <div className="space-y-2 pt-2">
-                  <p className="font-mono text-xs font-semibold uppercase tracking-wider text-body">
+                  <p className="tabular-nums text-xs font-semibold uppercase tracking-wider text-body">
                     Curriculum stages ({rm.stages.length})
                   </p>
                   <ul className="space-y-1.5">
                     {rm.stages.map((st) => (
                       <li key={st.stage} className="flex items-center gap-2 text-xs text-body">
-                        <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-md border border-border bg-surface-secondary font-mono text-[10px] font-bold text-accent-hover">
+                        <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-md border border-border bg-surface-secondary tabular-nums text-[10px] font-bold text-accent-hover">
                           {st.stage}
                         </span>
                         <span className="truncate">{st.title}</span>
-                        <span className="ml-auto shrink-0 font-mono text-[10px] text-body/80">({st.duration})</span>
+                        <span className="ml-auto shrink-0 tabular-nums text-[10px] text-body/80">({st.duration})</span>
                       </li>
                     ))}
                   </ul>

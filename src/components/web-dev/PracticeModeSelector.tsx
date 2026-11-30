@@ -51,13 +51,13 @@ export function PracticeModeSelector({
   return (
     <section
       aria-labelledby="practice-mode-heading"
-      className="bg-surface border border-border rounded-2xl p-4 sm:p-5 shadow-xs space-y-3"
+      className="bg-surface border border-border rounded-card p-4 sm:p-5 shadow-xs space-y-3"
     >
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
         <div>
           <span
             id="practice-mode-heading"
-            className="text-[11px] font-mono uppercase tracking-wider text-body font-semibold"
+            className="text-[11px] tabular-nums uppercase tracking-wider text-body font-semibold"
           >
             Practice Format
           </span>
@@ -70,7 +70,7 @@ export function PracticeModeSelector({
           <button
             onClick={() => onSelectMode("all")}
             type="button"
-            className="inline-flex items-center gap-1 text-xs font-mono text-body hover:text-accent-hover transition self-start sm:self-center cursor-pointer"
+            className="inline-flex items-center gap-1 text-xs tabular-nums text-body hover:text-accent-hover transition self-start sm:self-center cursor-pointer"
           >
             <RotateCcw className="w-3 h-3" />
             <span>Show all</span>

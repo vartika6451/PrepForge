@@ -238,7 +238,7 @@ export default function CalendarPage() {
             busy={isStale}
             onSelect={setSelectedDate}
           />
-          <div className="flex flex-wrap items-center gap-3 font-mono text-[11px] text-body">
+          <div className="flex flex-wrap items-center gap-3 tabular-nums text-[11px] text-body">
             <span className="flex items-center gap-1">
               <span className="h-2 w-2 rounded-full bg-status-success" /> All done
             </span>

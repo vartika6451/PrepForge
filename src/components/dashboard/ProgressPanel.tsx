@@ -31,7 +31,7 @@ function Row({
           <span className="text-accent-hover" aria-hidden="true">{icon}</span>
           <span>{title}</span>
         </Link>
-        <span className="text-xs font-mono text-body">{detail}</span>
+        <span className="text-xs tabular-nums text-body">{detail}</span>
       </div>
       <ProgressBar percent={percent} label={`${title} progress`} />
     </div>
@@ -79,7 +79,7 @@ export function ProgressPanel({ stats, roadmaps, interview, projects }: Progress
               <li key={r.roadmapId} className="space-y-1">
                 <div className="flex items-center justify-between text-xs">
                   <Link href={`/roadmaps/${r.slug}`} className="text-body hover:text-accent-hover">{r.title}</Link>
-                  <span className="font-mono text-body">{r.percent}%</span>
+                  <span className="tabular-nums text-body">{r.percent}%</span>
                 </div>
                 <ProgressBar percent={r.percent} label={`${r.title} roadmap progress`} />
               </li>
@@ -108,7 +108,7 @@ export function ProgressPanel({ stats, roadmaps, interview, projects }: Progress
               <li key={p.slug} className="space-y-1">
                 <div className="flex items-center justify-between text-xs">
                   <Link href={`/projects/${p.slug}`} className="text-body hover:text-accent-hover">{p.title}</Link>
-                  <span className="font-mono text-body">{p.percent}%</span>
+                  <span className="tabular-nums text-body">{p.percent}%</span>
                 </div>
                 <ProgressBar percent={p.percent} label={`${p.title} milestone progress`} />
               </li>

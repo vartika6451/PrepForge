@@ -19,7 +19,7 @@ export function ActivityPanel({ week, today, revisions }: ActivityPanelProps) {
             <CalendarCheck className="w-4 h-4 text-status-success" aria-hidden="true" />
             <h2 id="weekly-heading" className="text-sm font-bold text-heading">Weekly activity</h2>
           </div>
-          <span className="text-[10px] font-mono text-body">{activeCount} of 7 days active</span>
+          <span className="text-[10px] tabular-nums text-body">{activeCount} of 7 days active</span>
         </div>
         <ul className="grid grid-cols-7 gap-1.5">
           {week.map(d => (
@@ -30,8 +30,8 @@ export function ActivityPanel({ week, today, revisions }: ActivityPanelProps) {
               } ${d.date === today ? "ring-2 ring-accent-hover ring-offset-1" : ""}`}
               title={`${d.date}: ${d.tasks} tasks, ${d.dsa} DSA solved, ${d.studyMinutes}m studied`}
             >
-              <span className="text-[10px] font-mono uppercase">{d.day}</span>
-              <span className="text-sm font-bold font-mono">{Number(d.date.slice(8))}</span>
+              <span className="text-[10px] tabular-nums uppercase">{d.day}</span>
+              <span className="text-sm font-bold tabular-nums">{Number(d.date.slice(8))}</span>
               <span className="sr-only">
                 {d.active ? "Active" : "No activity"}
                 {d.date === today ? ", today" : ""}
@@ -60,7 +60,7 @@ export function ActivityPanel({ week, today, revisions }: ActivityPanelProps) {
               <li key={rev.id}>
                 <Link href="/revisions" className="block p-2.5 rounded-lg border border-border bg-surface-secondary hover:border-accent transition">
                   <div className="text-xs font-medium text-heading truncate">{rev.title}</div>
-                  <div className="flex items-center justify-between mt-1 text-[10px] text-body font-mono">
+                  <div className="flex items-center justify-between mt-1 text-[10px] text-body tabular-nums">
                     <span>Due: {rev.scheduled_date}</span>
                     <span className="text-accent-hover capitalize">{rev.type}</span>
                   </div>

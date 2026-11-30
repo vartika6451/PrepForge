@@ -210,7 +210,7 @@ export function InterviewDirectory({ questions, categories }: InterviewDirectory
             })}
           </div>
           <div className="flex items-center gap-3">
-            <span className="font-mono text-body" aria-live="polite">
+            <span className="tabular-nums text-body" aria-live="polite">
               Showing {filtered.length} of {questions.length} questions
             </span>
             {hasActiveFilters && (
@@ -262,7 +262,7 @@ export function InterviewDirectory({ questions, categories }: InterviewDirectory
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div className="flex flex-wrap items-center gap-2">
                       <Badge tone="accent">{categoryName(q.technologySlug)}</Badge>
-                      <span className="text-xs font-mono text-body">{q.topic}</span>
+                      <span className="text-xs tabular-nums text-body">{q.topic}</span>
                       <DifficultyBadge difficulty={q.difficulty} />
                       {revisedCount > 0 && (
                         <Badge tone="success">
@@ -312,7 +312,7 @@ export function InterviewDirectory({ questions, categories }: InterviewDirectory
                       {q.outputPrediction && (
                         <p className="text-sm text-body">
                           <span className="font-semibold text-heading">Expected output: </span>
-                          <span className="whitespace-pre-line font-mono">{q.outputPrediction}</span>
+                          <span className="whitespace-pre-line tabular-nums">{q.outputPrediction}</span>
                         </p>
                       )}
                       <div>

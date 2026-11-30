@@ -19,11 +19,11 @@ export function ProgressiveHints({
   return (
     <section aria-labelledby="hints-heading" className="space-y-3">
       <div className="flex items-center justify-between">
-        <div className="flex items-center gap-1.5 text-[11px] font-mono uppercase tracking-wider text-accent-hover font-semibold">
+        <div className="flex items-center gap-1.5 text-[11px] tabular-nums uppercase tracking-wider text-accent-hover font-semibold">
           <Lightbulb className="w-3.5 h-3.5 text-accent-hover" />
           <span id="hints-heading">Progressive Hints</span>
         </div>
-        <span className="text-[11px] font-mono text-body">
+        <span className="text-[11px] tabular-nums text-body">
           {revealedHints.length} of {hints.length} revealed
         </span>
       </div>
@@ -44,7 +44,7 @@ export function ProgressiveHints({
             >
               {isRevealed ? (
                 <div className="p-3.5 space-y-1.5">
-                  <div className="flex items-center gap-2 text-xs font-mono font-semibold text-accent-hover">
+                  <div className="flex items-center gap-2 text-xs tabular-nums font-semibold text-accent-hover">
                     <span className="w-4 h-4 rounded-full bg-surface-secondary text-accent-hover text-[10px] flex items-center justify-center">
                       {idx + 1}
                     </span>
@@ -56,7 +56,7 @@ export function ProgressiveHints({
                 </div>
               ) : (
                 <div className="p-3 flex items-center justify-between">
-                  <div className="flex items-center gap-2 text-xs text-body font-mono">
+                  <div className="flex items-center gap-2 text-xs text-body tabular-nums">
                     <span className="w-4 h-4 rounded-full bg-surface-secondary text-body text-[10px] flex items-center justify-center">
                       {idx + 1}
                     </span>

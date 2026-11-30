@@ -60,7 +60,7 @@ export function CalendarToolbar({ view, periodLabel, onViewChange, onPrev, onNex
         </button>
       </div>
 
-      <h2 aria-live="polite" className="px-3 font-mono text-sm font-bold text-heading">
+      <h2 aria-live="polite" className="px-3 tabular-nums text-sm font-bold text-heading">
         {periodLabel}
       </h2>
     </div>

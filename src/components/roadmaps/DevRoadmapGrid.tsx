@@ -41,7 +41,7 @@ export function DevRoadmapGrid({ roadmaps }: DevRoadmapGridProps) {
                 {status === "ready" && (
                   <div className="space-y-1.5">
                     <ProgressBar value={percent} label={`${rm.title} progress`} />
-                    <p className="font-mono text-xs text-body">
+                    <p className="tabular-nums text-xs text-body">
                       {done} of {rm.topics.length} topics done
                     </p>
                   </div>

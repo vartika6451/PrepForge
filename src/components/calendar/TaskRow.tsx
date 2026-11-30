@@ -57,7 +57,7 @@ export function TaskRow({ task, onToggle, onEdit, onDelete }: TaskRowProps) {
               {task.title}
             </div>
             {task.description && <p className="whitespace-pre-wrap text-[11px] text-body">{task.description}</p>}
-            <div className="flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-[10px] text-body">
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-1 tabular-nums text-[10px] text-body">
               <span>{categoryLabel}</span>
               <span aria-hidden="true">•</span>
               <span className={PRIORITY_CLASS[task.priority] ?? "text-body"}>{task.priority}</span>

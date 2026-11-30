@@ -22,7 +22,7 @@ export function DevRoadmapView({ roadmap }: DevRoadmapViewProps) {
 
   return (
     <Container className="space-y-10 py-10 md:py-14">
-      <nav className="flex items-center gap-2 font-mono text-xs text-body" aria-label="Breadcrumb">
+      <nav className="flex items-center gap-2 tabular-nums text-xs text-body" aria-label="Breadcrumb">
         <Link href="/" className="transition hover:text-heading">
           Home
         </Link>

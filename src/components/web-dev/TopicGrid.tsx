@@ -26,7 +26,7 @@ export function TopicGrid({ topics, questions, activeTopic, onSelectTopic }: Top
       <div className="flex items-center justify-between">
         <span
           id="topics-heading"
-          className="text-[11px] font-mono uppercase tracking-wider text-body font-semibold"
+          className="text-[11px] tabular-nums uppercase tracking-wider text-body font-semibold"
         >
           Explore By Discipline
         </span>
@@ -34,7 +34,7 @@ export function TopicGrid({ topics, questions, activeTopic, onSelectTopic }: Top
           <button
             onClick={() => handleToggle("all")}
             type="button"
-            className="text-xs font-mono text-body hover:text-accent-hover transition cursor-pointer"
+            className="text-xs tabular-nums text-body hover:text-accent-hover transition cursor-pointer"
           >
             Show all disciplines
           </button>
@@ -78,7 +78,7 @@ export function TopicGrid({ topics, questions, activeTopic, onSelectTopic }: Top
               {isSelected && <Check className="w-3 h-3 text-white" />}
               <span>{topic.name}</span>
               <span
-                className={`text-[10px] font-mono ${
+                className={`text-[10px] tabular-nums ${
                   isSelected ? "text-white/80" : "text-body"
                 }`}
               >

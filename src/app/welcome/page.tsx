@@ -29,7 +29,7 @@ export default async function WelcomePage() {
       </div>
 
       <div className="flex max-w-3xl flex-col items-center gap-8">
-        <p className="pf-rise pf-delay-1 font-mono text-xs tracking-[0.35em] text-body sm:text-sm">
+        <p className="pf-rise pf-delay-1 tabular-nums text-xs tracking-[0.35em] text-body sm:text-sm">
           LEARN · PRACTICE · BUILD
         </p>
 

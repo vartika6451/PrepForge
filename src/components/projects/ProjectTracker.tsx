@@ -96,7 +96,7 @@ export function ProjectTracker({ project }: ProjectTrackerProps) {
         </div>
 
         <div className="space-y-1">
-          <div className="flex justify-between text-xs font-mono text-body">
+          <div className="flex justify-between text-xs tabular-nums text-body">
             <span>Milestones</span>
             <span>
               {done.length} of {project.milestones.length} ({percent}%)
@@ -133,8 +133,8 @@ export function ProjectTracker({ project }: ProjectTrackerProps) {
             <li key={milestone.id}>
               <Card className="space-y-3">
                 <div className="flex items-center justify-between">
-                  <Badge className="font-mono uppercase">{milestone.phase}</Badge>
-                  <span className="text-xs font-mono text-body">
+                  <Badge className="tabular-nums uppercase">{milestone.phase}</Badge>
+                  <span className="text-xs tabular-nums text-body">
                     Step {idx + 1} of {project.milestones.length}
                   </span>
                 </div>

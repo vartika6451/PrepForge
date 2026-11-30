@@ -96,7 +96,7 @@ export function DevRoadmapTracker({ roadmap }: DevRoadmapTrackerProps) {
       <Card padding="md" className="space-y-3">
         <div className="flex items-center justify-between gap-3">
           <h2 className="text-lg font-bold text-heading">Your progress</h2>
-          {signedIn && <span className="font-mono text-sm text-body">{percent}%</span>}
+          {signedIn && <span className="tabular-nums text-sm text-body">{percent}%</span>}
         </div>
         {signedIn && <ProgressBar value={percent} label={`${roadmap.title} progress`} />}
         {status === "loading" && <p className="text-sm text-body">Loading your progress...</p>}

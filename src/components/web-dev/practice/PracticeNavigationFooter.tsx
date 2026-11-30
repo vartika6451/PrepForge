@@ -64,7 +64,7 @@ export function PracticeNavigationFooter({
           <RotateCcw className="w-3.5 h-3.5 text-accent-hover" />
           <span>Revision Queue</span>
           {revisionDueCount > 0 && (
-            <span className="px-1.5 py-0.2 rounded-full text-[10px] font-mono font-semibold bg-accent text-white">
+            <span className="px-1.5 py-0.2 rounded-full text-[10px] tabular-nums font-semibold bg-accent text-white">
               {revisionDueCount}
             </span>
           )}
@@ -78,7 +78,7 @@ export function PracticeNavigationFooter({
           className="inline-flex items-center gap-2.5 px-4 py-2 rounded-xl text-xs sm:text-sm font-medium bg-accent hover:bg-accent-hover text-white shadow-xs transition group w-full sm:w-auto justify-center"
         >
           <div className="text-left flex flex-col sm:items-end">
-            <span className="text-[10px] font-mono text-white/80 uppercase tracking-wider font-normal">
+            <span className="text-[10px] tabular-nums text-white/80 uppercase tracking-wider font-normal">
               Next Question ({nextQuestion.mode})
             </span>
             <span className="max-w-[200px] sm:max-w-[260px] truncate text-white font-semibold">

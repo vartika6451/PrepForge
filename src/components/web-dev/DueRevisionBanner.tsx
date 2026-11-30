@@ -20,10 +20,10 @@ export function DueRevisionBanner() {
         </div>
         <div className="space-y-0.5 min-w-0">
           <div className="flex items-center gap-2">
-            <span className="text-[11px] font-mono uppercase tracking-wider text-accent-hover font-semibold">
+            <span className="text-[11px] tabular-nums uppercase tracking-wider text-accent-hover font-semibold">
               Spaced Revision Due
             </span>
-            <span className="px-1.5 py-0.2 rounded-full text-[10px] font-mono bg-accent text-white font-semibold">
+            <span className="px-1.5 py-0.2 rounded-full text-[10px] tabular-nums bg-accent text-white font-semibold">
               {dueCount}
             </span>
           </div>

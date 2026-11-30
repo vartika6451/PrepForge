@@ -86,7 +86,7 @@ export function BuildWorkspace({
       {/* Code Editor Surface */}
       <div className="rounded-xl border border-[#333333] bg-[#1E1E1E] overflow-hidden focus-within:border-[#007ACC] transition-colors shadow-md">
         {/* Editor Top Bar (VS Code style) */}
-        <div className="flex items-center justify-between px-3.5 py-1.5 border-b border-[#333333] bg-[#252526] text-xs font-mono text-[#CCCCCC]">
+        <div className="flex items-center justify-between px-3.5 py-1.5 border-b border-[#333333] bg-[#252526] text-xs tabular-nums text-[#CCCCCC]">
           {/* File Tab */}
           <div className="flex items-center gap-2 bg-[#1E1E1E] text-code-text px-3 py-1 rounded-t border-t-2 border-[#007ACC] -mb-1.5 z-10">
             <FileCode className="w-3.5 h-3.5 text-[#3178C6]" />
@@ -95,7 +95,7 @@ export function BuildWorkspace({
 
           {/* Editor Actions & Status */}
           <div className="flex items-center gap-3">
-            <span className="text-[11px] font-mono text-[#858585] hidden sm:inline">
+            <span className="text-[11px] tabular-nums text-[#858585] hidden sm:inline">
               {codeLines.length} {codeLines.length === 1 ? "line" : "lines"}
             </span>
 
@@ -132,10 +132,10 @@ export function BuildWorkspace({
         </div>
 
         {/* Textarea Code Body with Gutter */}
-        <div className="flex bg-[#1E1E1E] text-xs sm:text-sm font-mono overflow-hidden min-h-[340px]">
+        <div className="flex bg-[#1E1E1E] text-xs sm:text-sm tabular-nums overflow-hidden min-h-[340px]">
           {/* Line Numbers Gutter */}
           <div
-            className="select-none py-4 pl-3 pr-3 text-right border-r border-[#333333] text-[#6E7681] bg-[#1E1E1E] shrink-0 font-mono text-xs"
+            className="select-none py-4 pl-3 pr-3 text-right border-r border-[#333333] text-[#6E7681] bg-[#1E1E1E] shrink-0 tabular-nums text-xs"
             style={{ minWidth: codeLines.length >= 100 ? "3.5rem" : "2.75rem" }}
             aria-hidden="true"
           >
@@ -159,7 +159,7 @@ export function BuildWorkspace({
         </div>
       </div>
 
-      <div className="flex items-center justify-between text-[11px] font-mono text-body">
+      <div className="flex items-center justify-between text-[11px] tabular-nums text-body">
         <span>Press Tab to indent 2 spaces.</span>
         <span>Autosaves to local storage</span>
       </div>

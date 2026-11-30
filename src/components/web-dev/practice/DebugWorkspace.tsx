@@ -57,7 +57,7 @@ export function DebugWorkspace({
   return (
     <div className="space-y-4">
       {/* Workspace Header Toolbar */}
-      <div className="flex items-center justify-between text-xs font-mono text-body">
+      <div className="flex items-center justify-between text-xs tabular-nums text-body">
         <span className="font-semibold text-heading">
           Diagnostic Workspace
         </span>
@@ -121,7 +121,7 @@ export function DebugWorkspace({
         </div>
       </div>
 
-      <div className="flex items-center justify-between text-[11px] font-mono text-body">
+      <div className="flex items-center justify-between text-[11px] tabular-nums text-body">
         <span>Press Tab to indent 2 spaces.</span>
         <span>Autosaves to local storage</span>
       </div>

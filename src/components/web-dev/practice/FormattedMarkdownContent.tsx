@@ -310,7 +310,7 @@ export function FormattedMarkdownContent({
           return (
             <div
               key={idx}
-              className="my-2.5 p-3 rounded-xl bg-surface-secondary/60 border border-border flex items-center gap-2.5 text-xs sm:text-sm font-mono text-heading"
+              className="my-2.5 p-3 rounded-xl bg-surface-secondary/60 border border-border flex items-center gap-2.5 text-xs sm:text-sm tabular-nums text-heading"
             >
               <Calculator className="w-4 h-4 text-accent-hover shrink-0" />
               <span className="font-semibold">{block.formula}</span>
@@ -329,7 +329,7 @@ export function FormattedMarkdownContent({
                 return (
                   <li key={itemIdx} className="space-y-1">
                     <div className="flex items-start gap-2.5 text-xs sm:text-sm text-heading leading-relaxed">
-                      <span className="font-mono text-xs font-bold text-accent-hover pt-0.5 select-none w-5 shrink-0">
+                      <span className="tabular-nums text-xs font-bold text-accent-hover pt-0.5 select-none w-5 shrink-0">
                         {item.num}.
                       </span>
                       <div className="flex-1 min-w-0">

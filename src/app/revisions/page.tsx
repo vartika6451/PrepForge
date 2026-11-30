@@ -330,11 +330,11 @@ export default function RevisionsPage() {
                       <span className="text-xs sm:text-sm font-bold text-heading">
                         {rev.question_title}
                       </span>
-                      <span className="text-[10px] font-mono px-1.5 py-0.2 rounded bg-surface-secondary text-accent-hover border border-border uppercase">
+                      <span className="text-[10px] tabular-nums px-1.5 py-0.2 rounded bg-surface-secondary text-accent-hover border border-border uppercase">
                         {rev.question_type}
                       </span>
                       <span
-                        className={`text-[10px] font-mono px-1.5 py-0.2 rounded ${
+                        className={`text-[10px] tabular-nums px-1.5 py-0.2 rounded ${
                           rev.question_difficulty === "Easy"
                             ? "bg-surface-secondary text-status-success"
                             : rev.question_difficulty === "Medium"
@@ -346,7 +346,7 @@ export default function RevisionsPage() {
                       </span>
                     </div>
 
-                    <div className="flex items-center gap-3 mt-1.5 text-xs text-body font-mono">
+                    <div className="flex items-center gap-3 mt-1.5 text-xs text-body tabular-nums">
                       <span className={isOverdue ? "text-status-danger font-bold" : ""}>
                         Due: {rev.scheduled_date}
                       </span>
@@ -407,7 +407,7 @@ export default function RevisionsPage() {
               >
                 <div>
                   <div className="flex items-center justify-between mb-2">
-                    <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-surface-secondary text-accent-hover uppercase">
+                    <span className="text-[10px] tabular-nums px-2 py-0.5 rounded bg-surface-secondary text-accent-hover uppercase">
                       {b.type} • {b.category}
                     </span>
                     <button
@@ -423,7 +423,7 @@ export default function RevisionsPage() {
                 </div>
 
                 <div className="pt-2 border-t border-border flex items-center justify-between text-xs">
-                  <span className="font-mono text-body capitalize">Status: {b.user_status}</span>
+                  <span className="tabular-nums text-body capitalize">Status: {b.user_status}</span>
                   {b.external_url ? (
                     <a
                       href={b.external_url}

@@ -48,7 +48,7 @@ export function ConfidenceAssessment({
     : null;
 
   return (
-    <div className="p-5 sm:p-6 rounded-2xl border border-border bg-surface space-y-4 shadow-xs">
+    <div className="p-5 sm:p-6 rounded-card border border-border bg-surface space-y-4 shadow-xs">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-border">
         <div>
           <h3 className="text-sm font-semibold text-heading flex items-center gap-2">
@@ -69,7 +69,7 @@ export function ConfidenceAssessment({
           <BookOpen className="w-3.5 h-3.5 text-accent-hover" />
           <span>Mistake Journal</span>
           {mistakeCount > 0 && (
-            <span className="w-4 h-4 rounded-full bg-accent text-white text-[10px] flex items-center justify-center font-mono font-semibold">
+            <span className="w-4 h-4 rounded-full bg-accent text-white text-[10px] flex items-center justify-center tabular-nums font-semibold">
               {mistakeCount}
             </span>
           )}
@@ -112,7 +112,7 @@ export function ConfidenceAssessment({
               Arrived at the solution without hints or peaking at the answer.
             </p>
           </div>
-          <div className="text-[10px] font-mono text-white bg-accent px-2 py-0.5 rounded w-fit font-medium">
+          <div className="text-[10px] tabular-nums text-white bg-accent px-2 py-0.5 rounded w-fit font-medium">
             Revise in ~7 days
           </div>
         </button>
@@ -141,7 +141,7 @@ export function ConfidenceAssessment({
               Required a nudge from hints to connect the concepts or spot the bug.
             </p>
           </div>
-          <div className="text-[10px] font-mono text-heading bg-accent-muted px-2 py-0.5 rounded w-fit font-medium">
+          <div className="text-[10px] tabular-nums text-heading bg-accent-muted px-2 py-0.5 rounded w-fit font-medium">
             Revise in ~3 days
           </div>
         </button>
@@ -170,7 +170,7 @@ export function ConfidenceAssessment({
               Found this challenging or learned significantly from the reference answer.
             </p>
           </div>
-          <div className="text-[10px] font-mono text-heading bg-surface-secondary px-2 py-0.5 rounded w-fit font-medium border border-border">
+          <div className="text-[10px] tabular-nums text-heading bg-surface-secondary px-2 py-0.5 rounded w-fit font-medium border border-border">
             Revise tomorrow (1 day)
           </div>
         </button>
@@ -182,13 +182,13 @@ export function ConfidenceAssessment({
           <div className="flex items-center gap-2">
             <Calendar className="w-3.5 h-3.5 text-accent-hover" />
             <span>Next revision due:</span>
-            <strong className="font-mono">{formattedDueDate}</strong>
-            <span className="text-[11px] font-mono text-body">
+            <strong className="tabular-nums">{formattedDueDate}</strong>
+            <span className="text-[11px] tabular-nums text-body">
               ({revision.intervalDays} day interval)
             </span>
           </div>
 
-          <div className="text-[11px] font-mono text-body">
+          <div className="text-[11px] tabular-nums text-body">
             Consecutive streaks:{" "}
             <span className="text-accent-hover font-semibold">
               {revision.consecutiveSuccesses}

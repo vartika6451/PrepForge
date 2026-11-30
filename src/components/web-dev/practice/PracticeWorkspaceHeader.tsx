@@ -32,7 +32,7 @@ export function PracticeWorkspaceHeader({
   return (
     <header className="space-y-4">
       {/* 1. Quiet Utility Bar */}
-      <div className="flex items-center justify-between gap-3 text-xs font-mono text-body border-b border-border/50 pb-3">
+      <div className="flex items-center justify-between gap-3 text-xs tabular-nums text-body border-b border-border/50 pb-3">
         {/* Left: Minimal Breadcrumb */}
         <div className="flex items-center gap-1.5 min-w-0">
           <Link
@@ -100,7 +100,7 @@ export function PracticeWorkspaceHeader({
               onClick={onResetAttempt}
               type="button"
               title="Reset current attempt"
-              className="inline-flex items-center gap-1 px-2 py-1 rounded-md text-xs font-mono text-body hover:text-heading hover:bg-surface-secondary/60 transition cursor-pointer"
+              className="inline-flex items-center gap-1 px-2 py-1 rounded-md text-xs tabular-nums text-body hover:text-heading hover:bg-surface-secondary/60 transition cursor-pointer"
             >
               <RotateCcw className="w-3 h-3" />
               <span className="hidden sm:inline">Reset</span>
@@ -127,7 +127,7 @@ export function PracticeWorkspaceHeader({
           <span className="text-border">·</span>
           <span>{formatDifficultyLabel(question.difficulty)}</span>
           <span className="text-border">·</span>
-          <span className="inline-flex items-center gap-1 font-mono text-[11px]">
+          <span className="inline-flex items-center gap-1 tabular-nums text-[11px]">
             <Clock className="w-3 h-3 text-border" />
             ~{question.estimatedMinutes} mins
           </span>

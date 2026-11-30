@@ -93,13 +93,13 @@ export function PatternDirectory({ patterns, questionCounts, questionIdsByPatter
               onChange={(e) => setSearch(e.target.value)}
               aria-label="Search patterns"
               placeholder="Search patterns by name, tag, or recognition cue..."
-              className="w-full rounded-control border border-border bg-surface-secondary/60 py-2.5 pl-10 pr-4 text-sm text-heading placeholder:text-body/70 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent"
+              className="w-full rounded-control border border-border bg-surface-secondary/60 py-2.5 pl-10 pr-4 text-sm text-heading placeholder:text-body/80 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent"
             />
           </div>
 
           {/* Category Filter */}
           <div className="flex items-center gap-2 overflow-x-auto pb-1 sm:pb-0">
-            <span className="text-xs text-body font-mono flex items-center gap-1 shrink-0 font-medium">
+            <span className="text-xs text-body tabular-nums flex items-center gap-1 shrink-0 font-medium">
               <Filter className="w-3.5 h-3.5 text-accent-hover" /> Category:
             </span>
             <div className="flex gap-1.5 shrink-0">
@@ -124,7 +124,7 @@ export function PatternDirectory({ patterns, questionCounts, questionIdsByPatter
         {/* Secondary Filter: Difficulty & Clear button */}
         <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-border/60 text-xs text-body">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="font-mono text-body font-medium">Difficulty:</span>
+            <span className="tabular-nums text-body font-medium">Difficulty:</span>
             {difficulties.map((diff) => (
               <button
                 key={diff}
@@ -142,7 +142,7 @@ export function PatternDirectory({ patterns, questionCounts, questionIdsByPatter
           </div>
 
           <div className="flex items-center gap-3">
-            <span className="font-mono text-body">
+            <span className="tabular-nums text-body">
               Showing {filteredPatterns.length} of {patterns.length} patterns
             </span>
             {hasActiveFilters && (
@@ -187,7 +187,7 @@ export function PatternDirectory({ patterns, questionCounts, questionIdsByPatter
                 <div className="space-y-4">
                   {/* Card Header */}
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-mono text-body">
+                    <span className="text-xs tabular-nums text-body">
                       Pattern #{String(pat.sortOrder).padStart(2, "0")}
                     </span>
                     <DifficultyBadge difficulty={pat.difficultyLevel} />
@@ -211,7 +211,7 @@ export function PatternDirectory({ patterns, questionCounts, questionIdsByPatter
 
                 {showProgress && (
                   <div className="mt-5 space-y-1.5">
-                    <div className="flex items-center justify-between text-[11px] font-mono text-body">
+                    <div className="flex items-center justify-between text-[11px] tabular-nums text-body">
                       <span>Progress</span>
                       <span>
                         {solved}/{count} completed
@@ -235,7 +235,7 @@ export function PatternDirectory({ patterns, questionCounts, questionIdsByPatter
 
                 {/* Card Footer */}
                 <div className="mt-6 pt-4 border-t border-border/60 flex items-center justify-between text-xs">
-                  <span className="font-mono text-body">
+                  <span className="tabular-nums text-body">
                     <strong className="text-heading">{count}</strong> Curated Problems
                   </span>
                   <span className="text-accent-hover font-semibold group-hover:translate-x-1 transition flex items-center gap-1">

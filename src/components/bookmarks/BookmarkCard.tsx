@@ -66,7 +66,7 @@ export function BookmarkCard({ bookmark, onRemove, onSaveNote }: BookmarkCardPro
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-3 text-xs">
-        {bookmark.status ? <span className="font-mono capitalize text-body">Status: {bookmark.status.replace("_", " ")}</span> : <span />}
+        {bookmark.status ? <span className="tabular-nums capitalize text-body">Status: {bookmark.status.replace("_", " ")}</span> : <span />}
         <span className="flex items-center gap-3">
           {bookmark.externalUrl && (
             <a

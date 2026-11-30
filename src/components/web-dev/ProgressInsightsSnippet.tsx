@@ -28,7 +28,7 @@ export function ProgressInsightsSnippet({ questions }: ProgressInsightsSnippetPr
       className="p-4 sm:p-5 rounded-xl border border-border bg-surface flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-sm"
     >
       <div className="space-y-1 min-w-0">
-        <div className="flex items-center gap-2 text-[11px] font-mono uppercase tracking-wider text-accent-hover font-semibold">
+        <div className="flex items-center gap-2 text-[11px] tabular-nums uppercase tracking-wider text-accent-hover font-semibold">
           <BarChart2 className="w-3.5 h-3.5" />
           <span id="insights-snippet-heading">Learning Insights</span>
         </div>
@@ -40,7 +40,7 @@ export function ProgressInsightsSnippet({ questions }: ProgressInsightsSnippetPr
         </p>
 
         {/* 3 Quick Metric Pills */}
-        <div className="flex flex-wrap items-center gap-2 pt-1.5 text-xs font-mono text-heading">
+        <div className="flex flex-wrap items-center gap-2 pt-1.5 text-xs tabular-nums text-heading">
           <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-surface-secondary border border-border">
             <CheckCircle2 className="w-3.5 h-3.5 text-accent-hover" />
             <span>{insights.totalCompleted} Completed</span>

@@ -12,7 +12,7 @@ export default function NotFound() {
         </div>
 
         <div className="space-y-2">
-          <span className="text-xs font-mono uppercase text-accent-hover">404 Error</span>
+          <span className="text-xs tabular-nums uppercase text-accent-hover">404 Error</span>
           <h1 className="text-2xl font-bold text-heading">Page or Resource Not Found</h1>
           <p className="text-sm text-body leading-relaxed">
             The DSA pattern, technology guide, interview question, or project you requested could not be located in PrepForge.

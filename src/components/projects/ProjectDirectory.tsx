@@ -77,13 +77,13 @@ export function ProjectDirectory({ projects }: ProjectDirectoryProps) {
               onChange={(e) => setSearch(e.target.value)}
               aria-label="Search projects"
               placeholder="Search projects by title, problem solved, or skill learned..."
-              className="w-full rounded-control border border-border bg-surface-secondary/60 py-2.5 pl-10 pr-4 text-sm text-heading placeholder:text-body/70 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent"
+              className="w-full rounded-control border border-border bg-surface-secondary/60 py-2.5 pl-10 pr-4 text-sm text-heading placeholder:text-body/80 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent"
             />
           </div>
 
           {/* Category Pills */}
           <div className="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0">
-            <span className="text-xs text-body font-mono shrink-0">Category:</span>
+            <span className="text-xs text-body tabular-nums shrink-0">Category:</span>
             {categories.map((c) => (
               <button
                 key={c}
@@ -104,7 +104,7 @@ export function ProjectDirectory({ projects }: ProjectDirectoryProps) {
         {/* Secondary: Difficulty & Reset */}
         <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-border text-xs text-body">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="font-mono text-body">Difficulty:</span>
+            <span className="tabular-nums text-body">Difficulty:</span>
             {difficulties.map((diff) => (
               <button
                 key={diff}
@@ -137,7 +137,7 @@ export function ProjectDirectory({ projects }: ProjectDirectoryProps) {
                 Sign in to track projects
               </Link>
             ) : null}
-            <span className="font-mono text-body">
+            <span className="tabular-nums text-body">
               Showing {filteredProjects.length} of {projects.length} blueprints
             </span>
             {hasActiveFilters && (
@@ -195,7 +195,7 @@ export function ProjectDirectory({ projects }: ProjectDirectoryProps) {
                 {/* Tech Badges */}
                 <div className="flex flex-wrap gap-1.5 pt-1">
                   {proj.techStack.slice(0, 4).map((t) => (
-                    <Badge key={t} className="font-mono text-[10px]">
+                    <Badge key={t} className="tabular-nums text-[10px]">
                       {t}
                     </Badge>
                   ))}
@@ -208,7 +208,7 @@ export function ProjectDirectory({ projects }: ProjectDirectoryProps) {
                     <Badge tone={userProjects[proj.id].status === "completed" ? "success" : "accent"}>
                       {STATUS_LABELS[userProjects[proj.id].status]}
                     </Badge>
-                    <span className="font-mono text-body">
+                    <span className="tabular-nums text-body">
                       {getMilestonePercent(proj.milestones.map(m => m.id), userProjects[proj.id].milestoneIds)}%
                     </span>
                   </div>
@@ -220,7 +220,7 @@ export function ProjectDirectory({ projects }: ProjectDirectoryProps) {
               )}
 
               <div className="pt-4 border-t border-border flex items-center justify-between text-xs text-body">
-                <span className="font-mono">{proj.milestones.length} Phased Milestones</span>
+                <span className="tabular-nums">{proj.milestones.length} Phased Milestones</span>
                 <span className="text-accent-hover group-hover:translate-x-1 transition flex items-center gap-1 font-semibold">
                   View Spec <ArrowRight className="w-3.5 h-3.5" />
                 </span>

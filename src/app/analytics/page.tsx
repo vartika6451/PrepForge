@@ -192,15 +192,15 @@ export default function AnalyticsPage() {
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <div className="p-5 rounded-card border border-border bg-surface">
           <div className="text-xs text-body">Questions completed</div>
-          <div className="text-2xl font-black text-heading font-mono mt-1">{data.questionsCompleted}</div>
-          <div className="text-[10px] font-mono text-body mt-1">
+          <div className="text-2xl font-black text-heading tabular-nums mt-1">{data.questionsCompleted}</div>
+          <div className="text-[10px] tabular-nums text-body mt-1">
             DSA {dsaByDifficulty.Easy + dsaByDifficulty.Medium + dsaByDifficulty.Hard} (E {dsaByDifficulty.Easy} / M {dsaByDifficulty.Medium} / H {dsaByDifficulty.Hard})
           </div>
         </div>
 
         <div className="p-5 rounded-card border border-border bg-surface">
           <div className="text-xs text-body">Topics completed</div>
-          <div className="text-2xl font-black text-heading font-mono mt-1">
+          <div className="text-2xl font-black text-heading tabular-nums mt-1">
             {data.topics.completed} <span className="text-xs font-normal text-body font-sans">of {data.topics.total}</span>
           </div>
           <div className="text-[11px] text-body mt-1">Roadmap topics</div>
@@ -208,7 +208,7 @@ export default function AnalyticsPage() {
 
         <div className="p-5 rounded-card border border-border bg-surface">
           <div className="text-xs text-body">Task completion</div>
-          <div className="text-2xl font-black text-heading font-mono mt-1">{tasks.overallCompletionRate}%</div>
+          <div className="text-2xl font-black text-heading tabular-nums mt-1">{tasks.overallCompletionRate}%</div>
           <div className="text-[11px] text-body mt-1">
             {tasks.totalCompleted} of {tasks.totalPlanned} tasks
           </div>
@@ -216,7 +216,7 @@ export default function AnalyticsPage() {
 
         <div className="p-5 rounded-card border border-border bg-surface">
           <div className="text-xs text-body">Active days</div>
-          <div className="text-2xl font-black text-heading font-mono mt-1">{activeDays}</div>
+          <div className="text-2xl font-black text-heading tabular-nums mt-1">{activeDays}</div>
           <div className="text-[11px] text-body mt-1">
             Streak {data.currentStreak} (best {data.longestStreak})
           </div>
@@ -248,7 +248,7 @@ export default function AnalyticsPage() {
             <Calendar className="w-4 h-4 text-accent-hover" />
             <h3 className="text-sm font-bold text-heading">90-Day Activity Heatmap</h3>
           </div>
-          <div className="flex items-center gap-1.5 text-[10px] font-mono text-body">
+          <div className="flex items-center gap-1.5 text-[10px] tabular-nums text-body">
             <span>Less</span>
             <span className="w-2.5 h-2.5 rounded-sm bg-surface-secondary border border-border" />
             <span className="w-2.5 h-2.5 rounded-sm bg-accent-muted" />
@@ -292,7 +292,7 @@ export default function AnalyticsPage() {
               <Clock className="w-4 h-4 text-accent-hover" />
               <h3 className="text-sm font-bold text-heading">Study Hours by Week</h3>
             </div>
-            <span className="text-[10px] font-mono text-body">Last 4 Weeks</span>
+            <span className="text-[10px] tabular-nums text-body">Last 4 Weeks</span>
           </div>
 
           <div className="flex items-end justify-between gap-4 h-48 pt-6 px-4">
@@ -300,14 +300,14 @@ export default function AnalyticsPage() {
               const heightPercent = Math.min(100, Math.max(10, (w.hours / 25) * 100));
               return (
                 <div key={w.label} className="flex-1 flex flex-col items-center gap-2">
-                  <div className="text-[11px] font-mono text-body font-bold">{w.hours}h</div>
+                  <div className="text-[11px] tabular-nums text-body font-bold">{w.hours}h</div>
                   <div className="w-full bg-surface-secondary rounded-t-xl h-32 flex items-end p-1">
                     <div
                       className="w-full bg-accent rounded-t-lg transition-all duration-300"
                       style={{ height: `${heightPercent}%` }}
                     />
                   </div>
-                  <div className="text-xs font-mono text-body">{w.label}</div>
+                  <div className="text-xs tabular-nums text-body">{w.label}</div>
                 </div>
               );
             })}
@@ -332,7 +332,7 @@ export default function AnalyticsPage() {
               ) : (
                 <div className="space-y-1.5 pl-5">
                   {insights.strongestTopics.map((t) => (
-                    <div key={t.topic} className="flex items-center justify-between text-body font-mono">
+                    <div key={t.topic} className="flex items-center justify-between text-body tabular-nums">
                       <span>{t.topic}</span>
                       <span className="text-status-success font-bold">{t.solved_count} solved</span>
                     </div>
@@ -351,7 +351,7 @@ export default function AnalyticsPage() {
               ) : (
                 <div className="space-y-1.5 pl-5">
                   {insights.weakestTopics.map((t) => (
-                    <div key={t.topic} className="flex items-center justify-between text-body font-mono">
+                    <div key={t.topic} className="flex items-center justify-between text-body tabular-nums">
                       <span>{t.topic}</span>
                       <span className="text-body">0 of {t.total_in_topic} done</span>
                     </div>

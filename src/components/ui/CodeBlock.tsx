@@ -23,7 +23,7 @@ export function CodeBlock({ code, language = "typescript", title }: CodeBlockPro
   };
 
   return (
-    <div className="my-4 rounded-xl border border-border bg-code overflow-hidden shadow-md">
+    <div className="my-4 rounded-xl border border-border bg-code overflow-hidden shadow-card">
       <div className="flex items-center justify-between px-4 py-2 border-b border-border/60 bg-[#242321] text-xs text-code-text">
         <div className="flex items-center gap-2">
           <div className="flex gap-1.5">

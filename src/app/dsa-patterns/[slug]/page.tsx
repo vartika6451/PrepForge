@@ -77,7 +77,7 @@ export default async function PatternDetailPage(props: PageProps) {
 
   return (
     <Container className="space-y-10 py-10 md:py-14">
-      <nav className="flex flex-wrap items-center gap-2 text-xs font-mono text-body" aria-label="Breadcrumb">
+      <nav className="flex flex-wrap items-center gap-2 text-xs tabular-nums text-body" aria-label="Breadcrumb">
         <Link href="/" className="hover:text-heading transition-colors">
           Home
         </Link>
@@ -108,7 +108,7 @@ export default async function PatternDetailPage(props: PageProps) {
         <div className="flex flex-wrap items-center gap-2 border-t border-border/60 pt-4">
           <Badge>{questions.length} curated problems</Badge>
           {pattern.tags.map((tag) => (
-            <Badge key={tag} className="font-mono">
+            <Badge key={tag} className="tabular-nums">
               #{tag}
             </Badge>
           ))}
@@ -164,7 +164,7 @@ export default async function PatternDetailPage(props: PageProps) {
 
       <section className="space-y-6 pt-2" aria-labelledby="practice-heading">
         <div className="space-y-1 border-b border-border/60 pb-4">
-          <p className="font-mono text-xs font-semibold uppercase tracking-wider text-accent-hover">
+          <p className="tabular-nums text-xs font-semibold uppercase tracking-wider text-accent-hover">
             Practice progression
           </p>
           <h2 id="practice-heading" className="text-2xl font-bold text-heading">

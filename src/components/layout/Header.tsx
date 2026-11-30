@@ -127,7 +127,7 @@ export function Header() {
                   Prep
                   <span className="text-accent-hover">Forge</span>
                 </span>
-                <span className="hidden sm:block text-[10px] uppercase font-mono tracking-widest -mt-0.5 text-body">
+                <span className="hidden sm:block text-[10px] uppercase tabular-nums tracking-widest -mt-0.5 text-body">
                   LEARN · PRACTICE · BUILD
                 </span>
               </div>
@@ -323,7 +323,7 @@ export function Header() {
                         <div className="text-xs font-semibold text-heading truncate">{user.name}</div>
                         <div className="text-[11px] text-body truncate">{user.email}</div>
                         {profile?.target_role && (
-                          <div className="mt-1 inline-block px-1.5 py-0.5 rounded bg-accent/10 border border-accent/30 text-[10px] text-accent font-mono">
+                          <div className="mt-1 inline-block px-1.5 py-0.5 rounded bg-accent/10 border border-accent/30 text-[10px] text-accent tabular-nums">
                             {profile.target_role}
                           </div>
                         )}
@@ -427,7 +427,7 @@ export function Header() {
             </ul>
 
             <div className="mt-3 pt-3 border-t border-border">
-              <h2 className="px-3 pb-1 text-[11px] font-mono uppercase tracking-wider text-body">More</h2>
+              <h2 className="px-3 pb-1 text-[11px] tabular-nums uppercase tracking-wider text-body">More</h2>
               <ul className="space-y-1">
                 {secondaryItems.map(item => {
                   const isActive = isNavActive(pathname, item.href);

@@ -52,7 +52,7 @@ export function PracticeAttemptStage({
         <button
           onClick={() => setShowPromptRef(!showPromptRef)}
           type="button"
-          className="w-full px-4 py-3 flex items-center justify-between text-xs font-mono text-heading hover:bg-surface-secondary/60 transition cursor-pointer"
+          className="w-full px-4 py-3 flex items-center justify-between text-xs tabular-nums text-heading hover:bg-surface-secondary/60 transition cursor-pointer"
         >
           <div className="flex items-center gap-2 font-medium">
             <FileText className="w-3.5 h-3.5 text-accent-hover" />
@@ -128,7 +128,7 @@ export function PracticeAttemptStage({
             <button
               onClick={() => setShowHints(!showHints)}
               type="button"
-              className="flex items-center gap-2 text-xs font-mono text-heading hover:text-accent-hover transition cursor-pointer"
+              className="flex items-center gap-2 text-xs tabular-nums text-heading hover:text-accent-hover transition cursor-pointer"
             >
               <Lightbulb className="w-3.5 h-3.5 text-accent-hover" />
               <span className="font-medium">
@@ -165,7 +165,7 @@ export function PracticeAttemptStage({
                   key={hintIdx}
                   className="p-3 rounded-lg bg-surface-secondary/50 border-l-2 border-accent text-xs space-y-1"
                 >
-                  <span className="font-mono font-semibold text-accent-hover text-[11px] block">
+                  <span className="tabular-nums font-semibold text-accent-hover text-[11px] block">
                     Hint #{hintIdx + 1}
                   </span>
                   <p className="text-heading leading-relaxed">{hints[hintIdx]}</p>

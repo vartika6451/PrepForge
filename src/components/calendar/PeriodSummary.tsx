@@ -26,7 +26,7 @@ export function PeriodSummary({ summary, periodLabel }: PeriodSummaryProps) {
         )}
       </div>
 
-      <dl className="grid grid-cols-2 gap-3 font-mono text-xs sm:grid-cols-4">
+      <dl className="grid grid-cols-2 gap-3 tabular-nums text-xs sm:grid-cols-4">
         <div>
           <dt className="text-body">Completed</dt>
           <dd className="text-base font-bold text-heading">

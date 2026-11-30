@@ -31,8 +31,8 @@ function WebDevHubSkeleton() {
     <div className="min-h-screen bg-canvas text-heading">
       <Container className="space-y-8 py-8 md:py-10 animate-pulse">
         <div className="h-16 bg-surface-secondary rounded-xl" />
-        <div className="h-24 bg-surface rounded-2xl border border-border" />
-        <div className="h-44 bg-surface rounded-2xl border border-border" />
+        <div className="h-24 bg-surface rounded-card border border-border" />
+        <div className="h-44 bg-surface rounded-card border border-border" />
         <div className="h-12 bg-surface rounded-xl border border-border" />
         <div className="h-64 bg-surface rounded-xl border border-border" />
       </Container>

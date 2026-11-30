@@ -52,7 +52,7 @@ export function WebDevHubHeader({ questions }: WebDevHubHeaderProps) {
   return (
     <div className="space-y-4">
       {/* Breadcrumb & Navigation Actions */}
-      <div className="flex flex-wrap items-center justify-between gap-3 text-xs font-mono text-body">
+      <div className="flex flex-wrap items-center justify-between gap-3 text-xs tabular-nums text-body">
         <nav aria-label="Breadcrumb" className="flex items-center gap-1.5">
           <Link href="/" className="hover:text-heading transition">
             PrepForge
@@ -104,7 +104,7 @@ export function WebDevHubHeader({ questions }: WebDevHubHeaderProps) {
               <FileEdit className="w-4 h-4" />
             </div>
             <div className="min-w-0">
-              <span className="text-[11px] font-mono uppercase tracking-wider text-body block">
+              <span className="text-[11px] tabular-nums uppercase tracking-wider text-body block">
                 {unfinishedQuestion.isUnfinished ? "In Progress Draft" : "Resume Practice"}
               </span>
               <p className="text-sm font-semibold text-heading truncate">

@@ -10,7 +10,7 @@ export function InteractiveConsole() {
   const [activeTab, setActiveTab] = useState<"pattern" | "interview" | "project">("pattern");
 
   return (
-    <div className="w-full max-w-4xl mx-auto rounded-2xl border border-border bg-surface shadow-xl overflow-hidden">
+    <div className="w-full max-w-4xl mx-auto rounded-card border border-border bg-surface shadow-card overflow-hidden">
       {/* Console Top Window Header */}
       <div className="flex items-center justify-between px-4 py-3 border-b border-border bg-surface-secondary">
         <div className="flex items-center gap-2">
@@ -19,7 +19,7 @@ export function InteractiveConsole() {
             <span className="w-3 h-3 rounded-full bg-border inline-block" />
             <span className="w-3 h-3 rounded-full bg-border inline-block" />
           </div>
-          <span className="text-xs font-mono text-heading ml-2 flex items-center gap-1.5 font-semibold">
+          <span className="text-xs tabular-nums text-heading ml-2 flex items-center gap-1.5 font-semibold">
             <Terminal className="w-3.5 h-3.5 text-accent" />
             prepforge-interactive-workspace
           </span>
@@ -69,7 +69,7 @@ export function InteractiveConsole() {
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-border/60 pb-4">
             <div>
               <div className="flex items-center gap-2">
-                <span className="text-xs font-mono text-accent font-semibold uppercase tracking-wider">Pattern 03</span>
+                <span className="text-xs tabular-nums text-accent font-semibold uppercase tracking-wider">Pattern 03</span>
                 <span className="text-border">•</span>
                 <DifficultyBadge difficulty="Medium" />
               </div>
@@ -87,7 +87,7 @@ export function InteractiveConsole() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {/* Clues */}
             <div className="p-4 rounded-xl bg-surface-secondary border border-border space-y-2.5">
-              <span className="text-xs font-mono uppercase text-heading font-semibold flex items-center gap-1.5">
+              <span className="text-xs tabular-nums uppercase text-heading font-semibold flex items-center gap-1.5">
                 <Sparkles className="w-3.5 h-3.5 text-accent" />
                 How to recognize in interviews
               </span>
@@ -100,7 +100,7 @@ export function InteractiveConsole() {
 
             {/* Curated Sample Problem */}
             <div className="p-4 rounded-xl bg-surface-secondary border border-border space-y-2.5">
-              <span className="text-xs font-mono uppercase text-heading font-semibold flex items-center gap-1.5">
+              <span className="text-xs tabular-nums uppercase text-heading font-semibold flex items-center gap-1.5">
                 <Code2 className="w-3.5 h-3.5 text-accent" />
                 Featured LeetCode Problem
               </span>
@@ -152,7 +152,7 @@ export function InteractiveConsole() {
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-border/60 pb-4">
             <div>
               <div className="flex items-center gap-2">
-                <span className="text-xs font-mono text-accent font-semibold uppercase tracking-wider">JavaScript • Event Loop</span>
+                <span className="text-xs tabular-nums text-accent font-semibold uppercase tracking-wider">JavaScript • Event Loop</span>
                 <span className="text-border">•</span>
                 <DifficultyBadge difficulty="Hard" />
               </div>
@@ -188,7 +188,7 @@ console.log("D");`}
             </div>
 
             <div className="p-4 rounded-xl bg-surface-secondary border border-border space-y-2">
-              <span className="text-xs font-mono uppercase text-accent font-semibold flex items-center gap-1.5">
+              <span className="text-xs tabular-nums uppercase text-accent font-semibold flex items-center gap-1.5">
                 <CheckCircle2 className="w-3.5 h-3.5" />
                 Verified Output Sequence
               </span>
@@ -209,7 +209,7 @@ console.log("D");`}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-border/60 pb-4">
             <div>
               <div className="flex items-center gap-2">
-                <span className="text-xs font-mono text-accent font-semibold uppercase tracking-wider">Project Lab</span>
+                <span className="text-xs tabular-nums text-accent font-semibold uppercase tracking-wider">Project Lab</span>
                 <span className="text-border">•</span>
                 <DifficultyBadge difficulty="Intermediate" />
               </div>
@@ -226,17 +226,17 @@ console.log("D");`}
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div className="p-3.5 rounded-xl bg-surface-secondary border border-border">
-              <span className="text-[11px] font-mono text-accent font-semibold uppercase">Phase 1</span>
+              <span className="text-[11px] tabular-nums text-accent font-semibold uppercase">Phase 1</span>
               <p className="text-xs font-semibold text-heading mt-1">JWT Refresh Rotation</p>
               <p className="text-[11px] text-body mt-0.5 leading-relaxed">Argon2 + HttpOnly Cookies</p>
             </div>
             <div className="p-3.5 rounded-xl bg-surface-secondary border border-border">
-              <span className="text-[11px] font-mono text-accent font-semibold uppercase">Phase 2</span>
+              <span className="text-[11px] tabular-nums text-accent font-semibold uppercase">Phase 2</span>
               <p className="text-xs font-semibold text-heading mt-1">Zod Middleware Pipeline</p>
               <p className="text-[11px] text-body mt-0.5 leading-relaxed">Strict Body &amp; Params validation</p>
             </div>
             <div className="p-3.5 rounded-xl bg-surface-secondary border border-border">
-              <span className="text-[11px] font-mono text-accent font-semibold uppercase">Phase 3</span>
+              <span className="text-[11px] tabular-nums text-accent font-semibold uppercase">Phase 3</span>
               <p className="text-xs font-semibold text-heading mt-1">PostgreSQL Connection Pool</p>
               <p className="text-[11px] text-body mt-0.5 leading-relaxed">PostgreSQL &amp; RFC 7807 Errors</p>
             </div>
@@ -244,13 +244,13 @@ console.log("D");`}
 
           <div className="flex items-center justify-between text-xs text-body pt-2 border-t border-border/60">
             <span>Recommended Tech Stack: <strong className="text-heading">Express, Node.js, PostgreSQL, TypeScript, Zod</strong></span>
-            <span className="font-mono text-accent font-medium">100% Resume Ready</span>
+            <span className="tabular-nums text-accent font-medium">100% Resume Ready</span>
           </div>
         </div>
       )}
 
       {/* Console Bottom Bar */}
-      <div className="px-4 py-2.5 border-t border-border bg-surface-secondary flex items-center justify-between text-[11px] text-body font-mono">
+      <div className="px-4 py-2.5 border-t border-border bg-surface-secondary flex items-center justify-between text-[11px] text-body tabular-nums">
         <span className="flex items-center gap-1.5">
           <span className="w-2 h-2 rounded-full bg-accent" />
           Live interactive data engine running

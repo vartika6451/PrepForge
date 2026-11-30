@@ -73,9 +73,9 @@ export function Footer() {
               <span className="flex h-9 w-9 items-center justify-center rounded-control bg-accent text-accent-text shadow-sm">
                 <Flame className="h-5 w-5" aria-hidden="true" />
               </span>
-              <span className="font-mono text-base font-bold tracking-widest text-heading">PREPFORGE</span>
+              <span className="tabular-nums text-base font-bold tracking-widest text-heading">PREPFORGE</span>
             </Link>
-            <p className="font-mono text-xs font-semibold uppercase tracking-wider text-heading">
+            <p className="tabular-nums text-xs font-semibold uppercase tracking-wider text-heading">
               BUILD SKILLS. CRACK INTERVIEWS.
             </p>
             <p className="max-w-xs text-sm leading-relaxed">
@@ -85,7 +85,7 @@ export function Footer() {
 
           {FOOTER_GROUPS.map(group => (
             <nav key={group.title} aria-label={group.title}>
-              <h2 className="mb-4 font-mono text-xs font-semibold uppercase tracking-wider text-heading">
+              <h2 className="mb-4 tabular-nums text-xs font-semibold uppercase tracking-wider text-heading">
                 {group.title}
               </h2>
               <ul className="space-y-2.5">
@@ -109,7 +109,7 @@ export function Footer() {
         </div>
 
         <div className="mt-12 flex flex-col items-start justify-between gap-3 border-t border-border pt-6 text-xs sm:flex-row sm:items-center">
-          <p className="font-mono font-semibold uppercase tracking-wider text-heading">
+          <p className="tabular-nums font-semibold uppercase tracking-wider text-heading">
             LEARN · PRACTICE · BUILD
           </p>
           <p>&copy; PrepForge</p>

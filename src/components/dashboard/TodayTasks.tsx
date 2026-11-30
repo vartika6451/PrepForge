@@ -18,7 +18,7 @@ export function TodayTasks({ today, updatingId, onToggle, onAdd }: TodayTasksPro
         <div className="flex items-center gap-2">
           <Calendar className="w-4 h-4 text-accent-hover" aria-hidden="true" />
           <h2 id="today-heading" className="text-base font-bold text-heading">Today&apos;s focus tasks</h2>
-          <span className="text-xs font-mono px-2 py-0.5 rounded-full bg-surface-secondary text-body">
+          <span className="text-xs tabular-nums px-2 py-0.5 rounded-full bg-surface-secondary text-body">
             {today.completedCount}/{today.totalCount}
           </span>
         </div>
@@ -69,11 +69,11 @@ export function TodayTasks({ today, updatingId, onToggle, onAdd }: TodayTasksPro
                   <span className={`text-xs font-medium ${task.is_completed ? "line-through text-body" : "text-heading"}`}>
                     {task.title}
                   </span>
-                  <span className="text-[10px] font-mono px-1.5 rounded uppercase border border-border text-accent-hover">
+                  <span className="text-[10px] tabular-nums px-1.5 rounded uppercase border border-border text-accent-hover">
                     {task.category.replace("_", " ")}
                   </span>
                   {task.question_difficulty && (
-                    <span className="text-[10px] font-mono px-1.5 rounded text-body">{task.question_difficulty}</span>
+                    <span className="text-[10px] tabular-nums px-1.5 rounded text-body">{task.question_difficulty}</span>
                   )}
                 </div>
                 {task.description && <p className="text-[11px] text-body mt-1 line-clamp-2">{task.description}</p>}

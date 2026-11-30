@@ -71,7 +71,7 @@ export function PracticeStageNav({
             >
               {/* Step indicator circle */}
               <span
-                className={`w-5 h-5 rounded-full flex items-center justify-center text-[11px] font-mono font-semibold shrink-0 transition-colors ${
+                className={`w-5 h-5 rounded-full flex items-center justify-center text-[11px] tabular-nums font-semibold shrink-0 transition-colors ${
                   isActive
                     ? "bg-white text-accent-hover"
                     : st.isDone
@@ -96,7 +96,7 @@ export function PracticeStageNav({
                   {st.label}
                 </span>
                 <span
-                  className={`hidden md:block text-[10px] font-mono leading-none truncate ${
+                  className={`hidden md:block text-[10px] tabular-nums leading-none truncate ${
                     isActive ? "text-white/80" : "text-body"
                   }`}
                 >

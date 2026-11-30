@@ -31,7 +31,7 @@ export function ContinueLearning({ data }: { data: DashboardData["continueLearni
                 href={`/roadmaps/${nextTopic.roadmapSlug}`}
                 className="block p-4 rounded-xl border border-border bg-surface-secondary hover:border-accent transition"
               >
-                <div className="text-[10px] font-mono uppercase text-body">Next topic in {nextTopic.roadmapTitle}</div>
+                <div className="text-[10px] tabular-nums uppercase text-body">Next topic in {nextTopic.roadmapTitle}</div>
                 <div className="text-sm font-bold text-heading mt-1">{nextTopic.topicTitle}</div>
               </Link>
             </li>
@@ -42,7 +42,7 @@ export function ContinueLearning({ data }: { data: DashboardData["continueLearni
                 href={`/projects/${p.slug}`}
                 className="block p-4 rounded-xl border border-border bg-surface-secondary hover:border-accent transition space-y-2"
               >
-                <div className="text-[10px] font-mono uppercase text-body">Project in progress</div>
+                <div className="text-[10px] tabular-nums uppercase text-body">Project in progress</div>
                 <div className="text-sm font-bold text-heading">{p.title}</div>
                 <ProgressBar percent={p.percent} label={`${p.title} milestone progress`} />
               </Link>
@@ -98,7 +98,7 @@ export function UpcomingTasks({ tasks }: { tasks: DashboardData["upcomingTasks"]
           {tasks.map(task => (
             <li key={task.id} className="p-2.5 rounded-lg border border-border bg-surface-secondary">
               <div className="text-xs font-medium text-heading truncate">{task.title}</div>
-              <div className="flex items-center justify-between mt-1 text-[10px] text-body font-mono">
+              <div className="flex items-center justify-between mt-1 text-[10px] text-body tabular-nums">
                 <span>{task.due_date}</span>
                 <span className="uppercase">{task.category.replace("_", " ")}</span>
               </div>
