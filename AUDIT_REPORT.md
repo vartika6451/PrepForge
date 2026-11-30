@@ -88,7 +88,7 @@ See `BUGS_AND_FIXES.md`. The two Critical problems are B-01 (the split branches)
 | # | Severity | Location | Issue | Status |
 |---|---|---|---|---|
 | P-1 | Medium | `SearchModal.tsx` → `@/lib/data` | The Header, rendered on every page, pulls about 140 KB of raw content data into the client bundle | Fixed: `SearchModal` no longer imports `@/lib/data`. It sends a debounced (200 ms) request to `/api/search` with an `AbortController`, and shows loading, empty and error states. The route is public and not rate limited |
-| P-2 | Medium | `components/web-dev/*` | Client components import all web-dev question files, about 221 KB raw | Mostly fixed: no client component imports the question files any more. The server pages pass props instead: summaries (id, slug, title, summary, topic, mode, difficulty) to `/developer/progress` and `/developer/revision`, and full questions only to the hub, the practice page and the interview round (they render full content). Remaining: those three routes still serialize the questions into the page payload, and the hub sends all of them. Slimming the hub list to summaries and loading one question per route is stage 2 work |
+| P-2 | Medium | `components/web-dev/*` | Client components import all web-dev question files, about 221 KB raw | Mostly fixed: no client component imports the question files any more. The server pages pass props instead: summaries (id, slug, title, summary, topic, mode, difficulty) to `/developer/progress` and `/developer/revision`, and full question objects to `/developer` (hub, plus a precomputed featured question per mode) and `/developer/interview`, and the single question to the practice page. Remaining: the hub and interview routes still serialize the full question set into the page payload. Slimming the hub list to summaries and loading one question per route is stage 2 work |
 | P-3 | Low | `dashboard`, `calendar`, `onboarding`, `core-cs` pages | Large monolithic client pages of 22-28 KB each, with no code splitting | Open: not changed in this stage. Splitting these pages with `next/dynamic` is a stage 2 item |
 | P-4 | Low | All private pages | No `loading.tsx`. The list components fetch progress with no loading or error state | Partly fixed: root `loading.tsx`, `error.tsx`, `global-error.tsx` and `not-found.tsx` added. Client pages use `Skeleton` and `StateMessage` for loading and error states. No per-route `loading.tsx` |
 | P-5 | Low | `api/auth/me` | Ran two sequential profile queries | Fixed (parallel) |
@@ -117,6 +117,7 @@ See `BUGS_AND_FIXES.md`. The two Critical problems are B-01 (the split branches)
 | # | Severity | Location | Issue | Status |
 |---|---|---|---|---|
 | C-1 | Low | `src/app/page.tsx` stats block | Static marketing numbers ("16+ projects", "9 tech deep dives") that are not derived from data | Fixed: the landing page stats are computed from the data layer |
+| UI-1 | Medium | `text-accent-hover`, `text-accent`, `text-body/70` placeholders, `text-body/80` helper text | Open. Small accent text is below 4.5:1 on `canvas` (3.07) and `surface-secondary` (3.69 for accent-hover, 3.00 for accent). Placeholders are about 3.0:1 on `surface`. `tests/unit/contrast.test.ts` does not cover these pairs. A fix needs a darker accent text token and a visual pass over about 185 uses, so it is left for stage 2 | Open |
 
 ## 6. What was changed in this pass
 

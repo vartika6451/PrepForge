@@ -10,7 +10,7 @@ Plain-language list of what changed. Newest first.
 - Restyled login, signup, password reset and error pages, and the signed-in pages (dashboard, calendar, planner, settings, analytics, revisions).
 - Page titles and descriptions for pages that had none. Sitemap now lists core CS, and robots blocks signed-in routes.
 - Dashboard, calendar and planner now share one task form.
-- Faster pages: search no longer ships all content data to every page. It asks the server as you type. The web-dev practice screens no longer bundle the full question set.
+- Faster pages: search no longer ships all content data to every page. It asks the server as you type. The web-dev progress and revision screens no longer receive the full question set. The hub (`/developer`) and interview round (`/developer/interview`) still receive full question objects.
 - Search shows loading, empty and error messages.
 
 Not done yet (stage 2): new database tables, roadmap tracking, more interview prep content, project lab tracking, calendar features (weekly view, recurring tasks), bookmarks for all content types, dashboard analytics, an email provider for password reset, and code splitting of the large signed-in pages.

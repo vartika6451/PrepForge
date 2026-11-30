@@ -62,7 +62,7 @@ export function Tabs({ tabs, defaultTabId, label, className = "" }: TabsProps) {
               role="tab"
               id={`${baseId}-tab-${tab.id}`}
               aria-selected={selected}
-              aria-controls={`${baseId}-panel-${tab.id}`}
+              aria-controls={selected ? `${baseId}-panel-${tab.id}` : undefined}
               tabIndex={selected ? 0 : -1}
               onClick={() => setActiveId(tab.id)}
               onKeyDown={event => onKeyDown(event, index)}
