@@ -13,8 +13,12 @@ export async function seedQuestions() {
 
     // 1. Seed DSA Questions
     for (const q of DSA_QUESTIONS) {
-      const patternName =
-        PATTERNS.find(p => q.patternSlugs.includes(p.slug))?.name || "General DSA";
+      // category = name of the question's primary (first listed) pattern, so
+      // category filters line up with /dsa-patterns/[slug]; pattern_or_topic lists all patterns.
+      const patternNames = q.patternSlugs.map(
+        slug => PATTERNS.find(p => p.slug === slug)?.name ?? slug
+      );
+      const patternName = patternNames[0] || "General DSA";
 
       await client.query(
         `INSERT INTO questions (
@@ -25,13 +29,15 @@ export async function seedQuestions() {
           category = EXCLUDED.category,
           pattern_or_topic = EXCLUDED.pattern_or_topic,
           difficulty = EXCLUDED.difficulty,
+          platform = EXCLUDED.platform,
           external_url = EXCLUDED.external_url,
-          explanation = EXCLUDED.explanation`,
+          explanation = EXCLUDED.explanation,
+          tags = EXCLUDED.tags`,
         [
           q.id,
           "dsa",
           patternName,
-          q.patternSlugs.join(", "),
+          patternNames.join(", "),
           q.title,
           q.difficulty,
           q.platform,
