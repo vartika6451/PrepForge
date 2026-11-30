@@ -202,8 +202,8 @@ export default function CalendarPage() {
           onToday={handleToday}
         />
 
-        <div role="group" aria-label="Filter by category" className="flex flex-wrap items-center gap-1.5">
-          <span className="mr-1 flex items-center gap-1 text-xs text-body">
+        <div role="group" aria-label="Filter by category" className="flex flex-nowrap items-center gap-1.5 overflow-x-auto pb-1">
+          <span className="mr-1 flex shrink-0 items-center gap-1 text-xs text-body">
             <Filter aria-hidden="true" className="h-3.5 w-3.5" /> Filter:
           </span>
           {["all", ...TASK_CATEGORIES].map(cat => (
@@ -212,7 +212,7 @@ export default function CalendarPage() {
               type="button"
               aria-pressed={category === cat}
               onClick={() => setCategory(cat)}
-              className={`rounded-lg px-2.5 py-1 text-xs font-medium transition ${
+              className={`shrink-0 whitespace-nowrap rounded-lg px-2.5 py-1 text-xs font-medium transition ${
                 category === cat
                   ? "bg-accent text-accent-text"
                   : "border border-border bg-surface text-body hover:text-heading"

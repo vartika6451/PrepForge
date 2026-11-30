@@ -120,9 +120,7 @@ export function CalendarGrid({ view, dates, days, selectedDate, today, anchorMon
                     </div>
                   )}
                 </div>
-              ) : (
-                <div className="tabular-nums text-[10px] text-body">Rest</div>
-              )}
+              ) : null}
             </button>
           );
         })}

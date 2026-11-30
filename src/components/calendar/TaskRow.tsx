@@ -2,18 +2,22 @@
 
 import React, { useState } from "react";
 import { AlertTriangle, CheckCircle2, Circle, Pencil, Repeat, Trash2 } from "lucide-react";
-import { Badge } from "@/components/ui/Badge";
+import { Badge, type BadgeTone } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { TASK_CATEGORY_LABELS, type TaskCategory } from "@/lib/task-categories";
 import { REPEAT_DAY_LABELS, isRepeatDay } from "@/lib/recurrence";
 import type { CalendarTask } from "./types";
 
-const PRIORITY_CLASS: Record<string, string> = {
-  urgent: "text-status-danger",
-  high: "text-status-danger",
-  medium: "text-status-warning",
-  low: "text-body"
+const PRIORITY_TONE: Record<string, BadgeTone> = {
+  urgent: "danger",
+  high: "danger",
+  medium: "warning",
+  low: "neutral"
 };
+
+function capitalise(value: string): string {
+  return value.charAt(0).toUpperCase() + value.slice(1);
+}
 
 interface TaskRowProps {
   task: CalendarTask;
@@ -60,7 +64,7 @@ export function TaskRow({ task, onToggle, onEdit, onDelete }: TaskRowProps) {
             <div className="flex flex-wrap items-center gap-x-2 gap-y-1 tabular-nums text-[10px] text-body">
               <span>{categoryLabel}</span>
               <span aria-hidden="true">•</span>
-              <span className={PRIORITY_CLASS[task.priority] ?? "text-body"}>{task.priority}</span>
+              <Badge tone={PRIORITY_TONE[task.priority] ?? "neutral"}>{capitalise(task.priority)}</Badge>
               {task.estimated_minutes ? (
                 <>
                   <span aria-hidden="true">•</span>
