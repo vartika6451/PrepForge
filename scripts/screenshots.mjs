@@ -60,13 +60,21 @@ async function settle(page) {
 
 async function shoot(page, vpName, name, pathOrNull, beforeShot) {
   const file = `${vpName}-${name}.jpg`;
-  const entry = { url: pathOrNull ? BASE_URL + pathOrNull : page.url(), viewport: vpName, status: null, error: null, file: null, consoleErrors: [] };
+  const entry = { url: pathOrNull ? BASE_URL + pathOrNull : page.url(), viewport: vpName, status: null, error: null, file: null, consoleErrors: [], failedRequests: [] };
   const onConsole = msg => {
     if (msg.type() === "error") entry.consoleErrors.push(msg.text().slice(0, 300));
   };
   const onPageError = err => entry.consoleErrors.push(`pageerror: ${String(err.message).slice(0, 300)}`);
+  const onRequestFailed = req =>
+    entry.failedRequests.push({
+      url: req.url().slice(0, 300),
+      method: req.method(),
+      resourceType: req.resourceType(),
+      failure: (req.failure() && req.failure().errorText) || null
+    });
   page.on("console", onConsole);
   page.on("pageerror", onPageError);
+  page.on("requestfailed", onRequestFailed);
   try {
     if (pathOrNull) {
       const res = await page.goto(BASE_URL + pathOrNull, { waitUntil: "domcontentloaded", timeout: 30000 });
@@ -82,6 +90,7 @@ async function shoot(page, vpName, name, pathOrNull, beforeShot) {
   } finally {
     page.off("console", onConsole);
     page.off("pageerror", onPageError);
+    page.off("requestfailed", onRequestFailed);
     report.push(entry);
   }
 }
@@ -178,14 +187,15 @@ async function runAuthed(browser, vpName) {
     await shoot(page, vpName, name, path);
   }
 
+  const openMenu = testId => async () => {
+    await page.locator(`[data-testid="${testId}"]:visible`).first().click({ timeout: 5000 });
+    await page.waitForTimeout(500);
+  };
   if (vpName === "desktop") {
-    await shoot(page, vpName, "user-menu-open", "/dashboard", async () => {
-      const trigger = page
-        .locator("header button[aria-haspopup], header button[aria-expanded], header [data-user-menu], header button:has(img), header button:has-text('Screenshot')")
-        .last();
-      await trigger.click({ timeout: 5000 });
-      await page.waitForTimeout(500);
-    });
+    await shoot(page, vpName, "user-menu-open", "/dashboard", openMenu("user-menu-button"));
+    await shoot(page, vpName, "more-menu-open", "/dashboard", openMenu("more-menu-button"));
+  } else {
+    await shoot(page, vpName, "mobile-drawer-open", "/dashboard", openMenu("mobile-menu-button"));
   }
   await context.close();
 }

@@ -165,6 +165,7 @@ export function Header() {
                 <button
                   ref={moreTriggerRef}
                   type="button"
+                  data-testid="more-menu-button"
                   onClick={() => setMoreOpen(!moreOpen)}
                   aria-expanded={moreOpen}
                   aria-controls={moreMenuId}
@@ -398,6 +399,7 @@ export function Header() {
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
               type="button"
               aria-label="Toggle navigation menu"
+              data-testid="mobile-menu-button"
               aria-expanded={mobileMenuOpen}
               aria-controls={drawerId}
               className="xl:hidden inline-flex items-center justify-center min-h-11 min-w-11 p-2 rounded-control text-heading hover:bg-surface-secondary transition"
