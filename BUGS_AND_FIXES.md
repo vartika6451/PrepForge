@@ -114,3 +114,16 @@ Functional bugs found while auditing `prepforge-overhaul`. Security issues are i
 ### B-13 Stale package-lock.json (Low): Fixed
 - **What happens:** `npm ci` fails in CI because `package-lock.json` is missing or has mismatched transitive entries (for example vitest, vite, rolldown, source-map-js). Top-level dependencies match.
 - **Fix:** the lockfile was regenerated and repaired on a registry-connected CI runner (the audit sandbox had no npm registry access), validated with `npm ci --dry-run` in CI run 46323288446, and committed. `.github/workflows/ci.yml` uses `npm ci` and `cache: npm`.
+
+### B-14 Header More menu stays open after keyboard focus leaves (Low): Fixed
+- **What happens:** tabbing out of the "More" menu left it open, because only Escape and outside clicks closed it.
+- **Fix:** the wrapper has an `onBlur` handler that closes the menu when `relatedTarget` is outside the wrapper. Escape and click-outside are unchanged.
+
+### B-15 Silent failures on bookmarks and calendar (Low): Fixed
+- **What happens:** a failed bookmark removal showed nothing. A failed calendar refetch after a successful first load left stale data with no message.
+- **Fix:** `/bookmarks` shows a `role="alert"` message and keeps the item. `/calendar` shows a non-blocking `role="alert"` banner with a Retry button above the existing data.
+
+### B-16 queueMicrotask workarounds for set-state-in-effect (Low): Fixed
+- **What happens:** `onboarding/page.tsx` and `AuthContext.tsx` deferred state updates with `queueMicrotask` to dodge `react-hooks/set-state-in-effect`.
+- **Fix:** onboarding uses lazy initial state for the target date and render-time prefill from user/profile. AuthContext reads the theme through `useSyncExternalStore` (server snapshot `dark`), and loads the session and notifications with promise callbacks guarded by a `cancelled` flag.
+- **Left as is:** `lib/web-dev-progress.ts` calls `queueMicrotask` inside a `useSyncExternalStore` subscribe function to notify the store once after hydration. That is not a state update in an effect. The `queueMicrotask` mentions in `InteractiveConsole.tsx` and `src/data/*` are study content text.
