@@ -21,6 +21,24 @@
   --color-status-warning: #78350F;
   --color-status-danger: #7F1D1D;
   --color-status-info: #1E3A8A;
+
+  /* Design tokens: typography, radius, shadow, layout width. */
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+  --text-display: 3rem;
+  --text-display--line-height: 1.1;
+  --text-display--letter-spacing: -0.025em;
+  --text-title: 1.875rem;
+  --text-title--line-height: 1.2;
+  --text-title--letter-spacing: -0.02em;
+  --text-lead: 1.125rem;
+  --text-lead--line-height: 1.65;
+  --radius-control: 0.625rem;
+  --radius-card: 1rem;
+  --shadow-card: 0 1px 2px rgba(39, 38, 36, 0.06), 0 4px 14px -4px rgba(39, 38, 36, 0.1);
+  --shadow-card-hover: 0 2px 4px rgba(39, 38, 36, 0.08), 0 10px 24px -8px rgba(39, 38, 36, 0.16);
+  --container-page: 80rem;
+  --container-prose: 44rem;
 }
 
 @layer base {
@@ -58,8 +76,10 @@
   }
 
   body {
-    background-color: #AAA7A3;
-    color: #272624;
+    background-color: var(--color-canvas);
+    color: var(--color-heading);
+    font-family: var(--font-sans);
+    line-height: 1.6;
     font-feature-settings: "rlig" 1, "calt" 1;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
