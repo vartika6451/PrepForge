@@ -114,23 +114,21 @@ export function Header() {
 
   return (
     <>
-      <header className="sticky top-0 z-40 w-full border-b border-[#99958E] bg-[#A59B9F]/95 backdrop-blur-md text-[#272624] transition-colors">
+      <header className="sticky top-0 z-40 w-full border-b border-border bg-nav/95 backdrop-blur-md text-heading shadow-xs">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
           {/* Logo & Brand */}
           <div className="flex items-center gap-6">
             <Link href={user ? "/dashboard" : "/"} className="flex items-center gap-2.5 group">
-              <div className="w-9 h-9 rounded-xl flex items-center justify-center text-white bg-[#A34823] shadow-sm transition transform group-hover:scale-105">
-                <Flame className="w-5 h-5 text-white" />
+              <div className="w-9 h-9 rounded-control flex items-center justify-center text-accent-text bg-accent shadow-sm">
+                <Flame className="w-5 h-5 text-accent-text" aria-hidden="true" />
               </div>
               <div>
-                <span className="text-lg font-bold tracking-tight text-[#272624] flex items-center gap-1.5">
+                <span className="text-lg font-bold tracking-tight text-heading flex items-center">
                   Prep
-                  <span className="text-[#A34823]">
-                    Forge
-                  </span>
+                  <span className="text-accent-hover">Forge</span>
                 </span>
-                <span className="hidden sm:block text-[10px] uppercase font-mono tracking-wider -mt-1 text-[#383431]">
-                  Learn • Practice • Build
+                <span className="hidden sm:block text-[10px] uppercase font-mono tracking-widest -mt-0.5 text-body">
+                  LEARN · PRACTICE · BUILD
                 </span>
               </div>
             </Link>
@@ -145,10 +143,10 @@ export function Header() {
                     key={item.href}
                     href={item.href}
                     aria-current={isActive ? "page" : undefined}
-                    className={`px-2.5 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition ${
+                    className={`px-2.5 py-2 rounded-control text-xs font-medium whitespace-nowrap transition-colors motion-reduce:transition-none ${
                       isActive
-                        ? "text-white bg-[#A34823] font-semibold shadow-xs"
-                        : "text-[#272624] hover:text-[#272624] hover:bg-[#BBB7B0]/60"
+                        ? "text-heading bg-surface font-semibold shadow-xs ring-1 ring-border"
+                        : "text-body hover:text-heading hover:bg-surface-secondary/60"
                     }`}
                   >
                     {item.label}
@@ -170,10 +168,10 @@ export function Header() {
                   onClick={() => setMoreOpen(!moreOpen)}
                   aria-expanded={moreOpen}
                   aria-controls={moreMenuId}
-                  className={`flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition ${
+                  className={`flex items-center gap-1 px-2.5 py-2 rounded-control text-xs font-medium whitespace-nowrap transition-colors motion-reduce:transition-none ${
                     secondaryActive
-                      ? "bg-[#BBB7B0]/80 text-[#272624] font-semibold"
-                      : "text-[#272624] hover:bg-[#BBB7B0]/60"
+                      ? "bg-surface text-heading font-semibold ring-1 ring-border"
+                      : "text-body hover:text-heading hover:bg-surface-secondary/60"
                   }`}
                 >
                   <span>More</span>
@@ -186,7 +184,7 @@ export function Header() {
                 {moreOpen && (
                   <ul
                     id={moreMenuId}
-                    className="absolute left-0 mt-2 w-52 rounded-xl border border-[#99958E] bg-[#CFCCC6] shadow-2xl p-2 z-50"
+                    className="absolute left-0 mt-2 w-52 rounded-card border border-border bg-surface shadow-card-hover p-2 z-50"
                   >
                     {secondaryItems.map(item => {
                       const isActive = isNavActive(pathname, item.href);
@@ -195,10 +193,10 @@ export function Header() {
                           <Link
                             href={item.href}
                             aria-current={isActive ? "page" : undefined}
-                            className={`block px-3 py-2 rounded-lg text-xs transition ${
+                            className={`block px-3 py-2 rounded-control text-sm transition-colors ${
                               isActive
-                                ? "text-white bg-[#A34823] font-semibold"
-                                : "text-[#272624] hover:bg-[#BBB7B0]/60"
+                                ? "text-accent-text bg-accent font-semibold"
+                                : "text-heading hover:bg-surface-secondary/60"
                             }`}
                           >
                             {item.label}
@@ -219,11 +217,11 @@ export function Header() {
               onClick={() => setSearchModalOpen(true)}
               type="button"
               aria-label="Open search"
-              className="flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs border border-[#99958E] bg-[#CFCCC6] text-[#383431] hover:text-[#272624] hover:border-[#272624]/40 transition cursor-pointer"
+              className="flex items-center gap-2 px-3 py-1.5 rounded-control min-h-10 text-sm border border-border bg-surface text-body hover:text-heading hover:border-heading/40 transition-colors cursor-pointer"
             >
               <Search className="w-3.5 h-3.5" />
               <span className="hidden sm:inline">Search PrepForge...</span>
-              <kbd className="hidden sm:inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[10px] font-mono bg-[#BBB7B0] text-[#272624] border border-[#99958E]">
+              <kbd className="hidden sm:inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[10px] font-mono bg-surface-secondary text-heading border border-border">
                 ⌘K
               </kbd>
             </button>
@@ -233,10 +231,10 @@ export function Header() {
               href="https://github.com/topics/interview-preparation"
               target="_blank"
               rel="noopener noreferrer"
-              className="hidden 2xl:inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-medium border border-[#99958E] bg-[#CFCCC6] text-[#272624] hover:bg-[#BBB7B0] transition"
+              className="hidden 2xl:inline-flex items-center gap-1 px-3 py-1.5 rounded-control text-xs font-medium border border-border bg-surface text-heading hover:bg-surface-secondary transition"
             >
               <span>Resources</span>
-              <ArrowUpRight className="w-3 h-3 text-[#383431]" />
+              <ArrowUpRight className="w-3 h-3 text-body" />
             </a>
 
             {user ? (
@@ -251,22 +249,22 @@ export function Header() {
                     aria-expanded={notifDropdownOpen}
                     aria-haspopup="true"
                     aria-controls={notifMenuId}
-                    className="relative p-2 rounded-lg text-[#383431] hover:text-[#272624] hover:bg-[#BBB7B0] transition"
+                    className="relative p-2 rounded-control text-body hover:text-heading hover:bg-surface-secondary transition"
                   >
                     <Bell className="w-4 h-4" />
                     {unreadCount > 0 && (
-                      <span className="absolute top-1 right-1 w-2 h-2 rounded-full bg-[#A34823] animate-pulse" />
+                      <span className="absolute top-1 right-1 w-2 h-2 rounded-full bg-accent" aria-hidden="true" />
                     )}
                   </button>
 
                   {notifDropdownOpen && (
-                    <div id={notifMenuId} className="absolute right-0 mt-2 w-80 sm:w-96 rounded-xl border border-[#99958E] bg-[#CFCCC6] shadow-2xl p-4 z-50 animate-in fade-in-50 zoom-in-95">
-                      <div className="flex items-center justify-between pb-3 border-b border-[#99958E]">
-                        <span className="text-sm font-semibold text-[#272624]">Notifications</span>
+                    <div id={notifMenuId} className="absolute right-0 mt-2 w-80 sm:w-96 rounded-card border border-border bg-surface shadow-card-hover p-4 z-50 animate-in fade-in-50 zoom-in-95">
+                      <div className="flex items-center justify-between pb-3 border-b border-border">
+                        <span className="text-sm font-semibold text-heading">Notifications</span>
                         {unreadCount > 0 && (
                           <button
                             onClick={markAllNotificationsRead}
-                            className="text-xs text-[#A34823] hover:text-[#8A3B1C]"
+                            className="text-xs font-medium text-accent-hover hover:text-heading"
                           >
                             Mark all read
                           </button>
@@ -275,7 +273,7 @@ export function Header() {
 
                       <div className="mt-2 max-h-72 overflow-y-auto space-y-2">
                         {notifications.length === 0 ? (
-                          <div className="py-6 text-center text-xs text-[#383431]">
+                          <div className="py-6 text-center text-xs text-body">
                             No notifications right now. Keep up the great work!
                           </div>
                         ) : (
@@ -283,14 +281,14 @@ export function Header() {
                             <Link
                               key={n.id}
                               href={n.link_url || "/dashboard"}
-                              className={`block p-2.5 rounded-lg border transition text-xs ${
+                              className={`block p-2.5 rounded-control border transition text-xs ${
                                 n.is_read
-                                  ? "bg-[#CFCCC6]/60 border-[#99958E]/60 text-[#383431]"
-                                  : "bg-[#A34823]/10 border-[#A34823]/30 text-[#272624]"
+                                  ? "bg-surface/60 border-border/60 text-body"
+                                  : "bg-accent/10 border-accent/30 text-heading"
                               }`}
                             >
-                              <div className="font-medium text-[#272624]">{n.title}</div>
-                              <div className="text-[11px] text-[#383431] mt-0.5">{n.message}</div>
+                              <div className="font-medium text-heading">{n.title}</div>
+                              <div className="text-[11px] text-body mt-0.5">{n.message}</div>
                             </Link>
                           ))
                         )}
@@ -309,23 +307,23 @@ export function Header() {
                     aria-expanded={userDropdownOpen}
                     aria-haspopup="true"
                     aria-controls={userMenuId}
-                    className="flex items-center gap-2 p-1 pl-2 pr-2.5 rounded-lg border border-[#99958E] bg-[#CFCCC6] hover:border-[#272624]/40 transition"
+                    className="flex items-center gap-2 p-1 pl-2 pr-2.5 rounded-control border border-border bg-surface hover:border-heading/40 transition"
                   >
-                    <div className="w-6 h-6 rounded-full bg-[#A34823] flex items-center justify-center text-xs font-bold text-white uppercase">
+                    <div className="w-6 h-6 rounded-full bg-accent flex items-center justify-center text-xs font-bold text-accent-text uppercase">
                       {user.name ? user.name[0] : "U"}
                     </div>
-                    <span className="text-xs font-medium text-[#272624] max-w-[100px] truncate hidden sm:inline">
+                    <span className="text-xs font-medium text-heading max-w-[100px] truncate hidden sm:inline">
                       {user.name.split(" ")[0]}
                     </span>
                   </button>
 
                   {userDropdownOpen && (
-                    <div id={userMenuId} className="absolute right-0 mt-2 w-56 rounded-xl border border-[#99958E] bg-[#CFCCC6] shadow-2xl p-2 z-50 animate-in fade-in-50 zoom-in-95">
-                      <div className="px-3 py-2 border-b border-[#99958E] mb-1">
-                        <div className="text-xs font-semibold text-[#272624] truncate">{user.name}</div>
-                        <div className="text-[11px] text-[#383431] truncate">{user.email}</div>
+                    <div id={userMenuId} className="absolute right-0 mt-2 w-56 rounded-card border border-border bg-surface shadow-card-hover p-2 z-50 animate-in fade-in-50 zoom-in-95">
+                      <div className="px-3 py-2 border-b border-border mb-1">
+                        <div className="text-xs font-semibold text-heading truncate">{user.name}</div>
+                        <div className="text-[11px] text-body truncate">{user.email}</div>
                         {profile?.target_role && (
-                          <div className="mt-1 inline-block px-1.5 py-0.5 rounded bg-[#A34823]/10 border border-[#A34823]/30 text-[10px] text-[#A34823] font-mono">
+                          <div className="mt-1 inline-block px-1.5 py-0.5 rounded bg-accent/10 border border-accent/30 text-[10px] text-accent font-mono">
                             {profile.target_role}
                           </div>
                         )}
@@ -333,34 +331,34 @@ export function Header() {
 
                       <Link
                         href="/dashboard"
-                        className="flex items-center gap-2 px-3 py-2 rounded-lg text-xs text-[#272624] hover:text-[#272624] hover:bg-[#BBB7B0]/60 transition"
+                        className="flex items-center gap-2 px-3 py-2 rounded-control text-xs text-heading hover:text-heading hover:bg-surface-secondary/60 transition"
                       >
-                        <LayoutDashboard className="w-3.5 h-3.5 text-[#A34823]" />
+                        <LayoutDashboard className="w-3.5 h-3.5 text-accent" />
                         <span>Dashboard</span>
                       </Link>
 
                       <Link
                         href="/calendar"
-                        className="flex items-center gap-2 px-3 py-2 rounded-lg text-xs text-[#272624] hover:text-[#272624] hover:bg-[#BBB7B0]/60 transition"
+                        className="flex items-center gap-2 px-3 py-2 rounded-control text-xs text-heading hover:text-heading hover:bg-surface-secondary/60 transition"
                       >
-                        <Calendar className="w-3.5 h-3.5 text-[#A34823]" />
+                        <Calendar className="w-3.5 h-3.5 text-accent" />
                         <span>Preparation Calendar</span>
                       </Link>
 
                       <Link
                         href="/settings"
-                        className="flex items-center gap-2 px-3 py-2 rounded-lg text-xs text-[#272624] hover:text-[#272624] hover:bg-[#BBB7B0]/60 transition"
+                        className="flex items-center gap-2 px-3 py-2 rounded-control text-xs text-heading hover:text-heading hover:bg-surface-secondary/60 transition"
                       >
-                        <Settings className="w-3.5 h-3.5 text-[#383431]" />
+                        <Settings className="w-3.5 h-3.5 text-body" />
                         <span>Profile & Settings</span>
                       </Link>
 
-                      <div className="my-1 border-t border-[#99958E]" />
+                      <div className="my-1 border-t border-border" />
 
                       <button
                         onClick={logout}
                         type="button"
-                        className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-xs text-red-800 hover:text-red-900 hover:bg-red-500/10 transition"
+                        className="w-full flex items-center gap-2 px-3 py-2 rounded-control text-xs text-status-danger hover:bg-status-danger/10 transition"
                       >
                         <LogOut className="w-3.5 h-3.5" />
                         <span>Log Out</span>
@@ -373,13 +371,13 @@ export function Header() {
               <div className="flex items-center gap-2">
                 <Link
                   href="/login"
-                  className="px-3 py-1.5 rounded-lg text-xs font-medium text-[#272624] hover:text-[#272624] hover:bg-[#BBB7B0]/60 transition"
+                  className="px-3 py-2 rounded-control text-sm font-medium text-heading hover:bg-surface-secondary/60 transition-colors"
                 >
                   Sign In
                 </Link>
                 <Link
                   href="/signup"
-                  className="px-3.5 py-1.5 rounded-lg text-xs font-semibold text-white bg-[#A34823] hover:bg-[#8A3B1C] transition"
+                  className="px-4 py-2 rounded-control text-sm font-semibold text-accent-text bg-accent hover:bg-accent-hover transition-colors"
                 >
                   Get Started
                 </Link>
@@ -393,7 +391,7 @@ export function Header() {
               aria-label="Toggle navigation menu"
               aria-expanded={mobileMenuOpen}
               aria-controls={drawerId}
-              className="xl:hidden inline-flex items-center justify-center min-h-11 min-w-11 p-2 rounded-lg text-[#272624] hover:bg-[#BBB7B0] transition"
+              className="xl:hidden inline-flex items-center justify-center min-h-11 min-w-11 p-2 rounded-control text-heading hover:bg-surface-secondary transition"
             >
               {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
             </button>
@@ -405,7 +403,7 @@ export function Header() {
           <nav
             id={drawerId}
             aria-label="Mobile"
-            className="xl:hidden border-b border-[#99958E] bg-[#A59B9F] px-4 pt-2 pb-6 max-h-[calc(100dvh-4rem)] overflow-y-auto animate-in slide-in-from-top-2 duration-150"
+            className="xl:hidden border-b border-border bg-nav px-4 pt-2 pb-6 max-h-[calc(100dvh-4rem)] overflow-y-auto animate-in slide-in-from-top-2 duration-150"
           >
             <ul className="space-y-1">
               {primaryItems.map(item => {
@@ -415,10 +413,10 @@ export function Header() {
                     <Link
                       href={item.href}
                       aria-current={isActive ? "page" : undefined}
-                      className={`flex items-center min-h-11 px-3 rounded-xl text-sm font-medium transition ${
+                      className={`flex items-center min-h-11 px-3 rounded-control text-sm font-medium transition ${
                         isActive
-                          ? "text-white bg-[#A34823] font-semibold"
-                          : "text-[#272624] hover:bg-[#BBB7B0]"
+                          ? "text-heading bg-surface font-semibold ring-1 ring-border"
+                          : "text-body hover:bg-surface-secondary"
                       }`}
                     >
                       {item.label}
@@ -428,8 +426,8 @@ export function Header() {
               })}
             </ul>
 
-            <div className="mt-3 pt-3 border-t border-[#99958E]">
-              <h2 className="px-3 pb-1 text-[11px] font-mono uppercase tracking-wider text-[#383431]">More</h2>
+            <div className="mt-3 pt-3 border-t border-border">
+              <h2 className="px-3 pb-1 text-[11px] font-mono uppercase tracking-wider text-body">More</h2>
               <ul className="space-y-1">
                 {secondaryItems.map(item => {
                   const isActive = isNavActive(pathname, item.href);
@@ -438,10 +436,10 @@ export function Header() {
                       <Link
                         href={item.href}
                         aria-current={isActive ? "page" : undefined}
-                        className={`flex items-center min-h-11 px-3 rounded-xl text-sm font-medium transition ${
+                        className={`flex items-center min-h-11 px-3 rounded-control text-sm font-medium transition ${
                           isActive
-                            ? "text-white bg-[#A34823] font-semibold"
-                            : "text-[#272624] hover:bg-[#BBB7B0]"
+                            ? "text-heading bg-surface font-semibold ring-1 ring-border"
+                            : "text-body hover:bg-surface-secondary"
                         }`}
                       >
                         {item.label}
@@ -454,26 +452,26 @@ export function Header() {
                     href="https://github.com/topics/interview-preparation"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex items-center gap-1 min-h-11 px-3 rounded-xl text-sm font-medium text-[#272624] hover:bg-[#BBB7B0] transition"
+                    className="flex items-center gap-1 min-h-11 px-3 rounded-control text-sm font-medium text-heading hover:bg-surface-secondary transition"
                   >
                     <span>Resources</span>
-                    <ArrowUpRight className="w-3 h-3 text-[#383431]" aria-hidden="true" />
+                    <ArrowUpRight className="w-3 h-3 text-body" aria-hidden="true" />
                   </a>
                 </li>
               </ul>
             </div>
 
             {!user && (
-              <div className="mt-3 pt-4 border-t border-[#99958E] grid grid-cols-2 gap-2">
+              <div className="mt-3 pt-4 border-t border-border grid grid-cols-2 gap-2">
                 <Link
                   href="/login"
-                  className="flex items-center justify-center min-h-11 rounded-xl text-sm font-medium text-[#272624] bg-[#CFCCC6] border border-[#99958E]"
+                  className="flex items-center justify-center min-h-11 rounded-control text-sm font-medium text-heading bg-surface border border-border"
                 >
                   Sign In
                 </Link>
                 <Link
                   href="/signup"
-                  className="flex items-center justify-center min-h-11 rounded-xl text-sm font-semibold text-white bg-[#A34823] hover:bg-[#8A3B1C]"
+                  className="flex items-center justify-center min-h-11 rounded-control text-sm font-semibold text-accent-text bg-accent hover:bg-accent-hover"
                 >
                   Get Started
                 </Link>
