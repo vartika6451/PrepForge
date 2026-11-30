@@ -48,14 +48,14 @@ export function ConfidenceAssessment({
     : null;
 
   return (
-    <div className="p-5 sm:p-6 rounded-2xl border border-[#99958E] bg-[#CFCCC6] space-y-4 shadow-xs">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[#99958E]">
+    <div className="p-5 sm:p-6 rounded-2xl border border-border bg-surface space-y-4 shadow-xs">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-border">
         <div>
-          <h3 className="text-sm font-semibold text-[#272624] flex items-center gap-2">
-            <ShieldCheck className="w-4 h-4 text-[#A34823]" />
+          <h3 className="text-sm font-semibold text-heading flex items-center gap-2">
+            <ShieldCheck className="w-4 h-4 text-accent-hover" />
             <span>Confidence Assessment &amp; Revision Scheduling</span>
           </h3>
-          <p className="text-xs text-[#383431]">
+          <p className="text-xs text-body">
             How confident do you feel after working through this problem?
           </p>
         </div>
@@ -64,12 +64,12 @@ export function ConfidenceAssessment({
         <button
           onClick={onOpenMistakeJournal}
           type="button"
-          className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-medium text-[#272624] bg-[#BBB7B0]/60 hover:bg-[#BBB7B0] border border-[#99958E] transition self-start sm:self-center cursor-pointer"
+          className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-medium text-heading bg-surface-secondary/60 hover:bg-surface-secondary border border-border transition self-start sm:self-center cursor-pointer"
         >
-          <BookOpen className="w-3.5 h-3.5 text-[#A34823]" />
+          <BookOpen className="w-3.5 h-3.5 text-accent-hover" />
           <span>Mistake Journal</span>
           {mistakeCount > 0 && (
-            <span className="w-4 h-4 rounded-full bg-[#A34823] text-white text-[10px] flex items-center justify-center font-mono font-semibold">
+            <span className="w-4 h-4 rounded-full bg-accent text-white text-[10px] flex items-center justify-center font-mono font-semibold">
               {mistakeCount}
             </span>
           )}
@@ -77,8 +77,8 @@ export function ConfidenceAssessment({
       </div>
 
       {justSaved && (
-        <div className="p-3 rounded-xl bg-[#BBB7B0] border border-[#A34823] text-[#272624] text-xs flex items-center gap-2 animate-in fade-in duration-150">
-          <CheckCircle2 className="w-4 h-4 text-[#A34823] shrink-0" />
+        <div className="p-3 rounded-xl bg-surface-secondary border border-accent text-heading text-xs flex items-center gap-2 animate-in fade-in duration-150">
+          <CheckCircle2 className="w-4 h-4 text-accent-hover shrink-0" />
           <span>
             Progress saved! Spaced revision scheduled for{" "}
             <strong>{formattedDueDate}</strong>.
@@ -94,25 +94,25 @@ export function ConfidenceAssessment({
           onClick={() => handleSelect("independent")}
           className={`p-3.5 sm:p-4 rounded-xl border text-left transition flex flex-col justify-between gap-3 cursor-pointer ${
             selectedConfidence === "independent"
-              ? "bg-[#BBB7B0] border-2 border-[#A34823] shadow-xs"
-              : "bg-[#BBB7B0]/40 border-[#99958E] text-[#272624] hover:bg-[#BBB7B0]/70"
+              ? "bg-surface-secondary border-2 border-accent shadow-xs"
+              : "bg-surface-secondary/40 border-border text-heading hover:bg-surface-secondary/70"
           }`}
         >
           <div className="space-y-1">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-[#272624] flex items-center gap-1.5">
-                <Sparkles className="w-3.5 h-3.5 text-[#A34823]" />
+              <span className="text-xs font-semibold text-heading flex items-center gap-1.5">
+                <Sparkles className="w-3.5 h-3.5 text-accent-hover" />
                 Solved Independently
               </span>
               {selectedConfidence === "independent" && (
-                <CheckCircle2 className="w-4 h-4 text-[#A34823]" />
+                <CheckCircle2 className="w-4 h-4 text-accent-hover" />
               )}
             </div>
-            <p className="text-[11px] text-[#383431] leading-relaxed">
+            <p className="text-[11px] text-body leading-relaxed">
               Arrived at the solution without hints or peaking at the answer.
             </p>
           </div>
-          <div className="text-[10px] font-mono text-white bg-[#A34823] px-2 py-0.5 rounded w-fit font-medium">
+          <div className="text-[10px] font-mono text-white bg-accent px-2 py-0.5 rounded w-fit font-medium">
             Revise in ~7 days
           </div>
         </button>
@@ -123,25 +123,25 @@ export function ConfidenceAssessment({
           onClick={() => handleSelect("hint")}
           className={`p-3.5 sm:p-4 rounded-xl border text-left transition flex flex-col justify-between gap-3 cursor-pointer ${
             selectedConfidence === "hint"
-              ? "bg-[#BBB7B0] border-2 border-[#A34823] shadow-xs"
-              : "bg-[#BBB7B0]/40 border-[#99958E] text-[#272624] hover:bg-[#BBB7B0]/70"
+              ? "bg-surface-secondary border-2 border-accent shadow-xs"
+              : "bg-surface-secondary/40 border-border text-heading hover:bg-surface-secondary/70"
           }`}
         >
           <div className="space-y-1">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-[#272624] flex items-center gap-1.5">
-                <HelpCircle className="w-3.5 h-3.5 text-[#A34823]" />
+              <span className="text-xs font-semibold text-heading flex items-center gap-1.5">
+                <HelpCircle className="w-3.5 h-3.5 text-accent-hover" />
                 Needed a Hint
               </span>
               {selectedConfidence === "hint" && (
-                <CheckCircle2 className="w-4 h-4 text-[#A34823]" />
+                <CheckCircle2 className="w-4 h-4 text-accent-hover" />
               )}
             </div>
-            <p className="text-[11px] text-[#383431] leading-relaxed">
+            <p className="text-[11px] text-body leading-relaxed">
               Required a nudge from hints to connect the concepts or spot the bug.
             </p>
           </div>
-          <div className="text-[10px] font-mono text-[#272624] bg-[#C9A28E] px-2 py-0.5 rounded w-fit font-medium">
+          <div className="text-[10px] font-mono text-heading bg-accent-muted px-2 py-0.5 rounded w-fit font-medium">
             Revise in ~3 days
           </div>
         </button>
@@ -152,25 +152,25 @@ export function ConfidenceAssessment({
           onClick={() => handleSelect("need_practice")}
           className={`p-3.5 sm:p-4 rounded-xl border text-left transition flex flex-col justify-between gap-3 cursor-pointer ${
             selectedConfidence === "need_practice"
-              ? "bg-[#BBB7B0] border-2 border-[#A34823] shadow-xs"
-              : "bg-[#BBB7B0]/40 border-[#99958E] text-[#272624] hover:bg-[#BBB7B0]/70"
+              ? "bg-surface-secondary border-2 border-accent shadow-xs"
+              : "bg-surface-secondary/40 border-border text-heading hover:bg-surface-secondary/70"
           }`}
         >
           <div className="space-y-1">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-[#272624] flex items-center gap-1.5">
-                <RotateCcw className="w-3.5 h-3.5 text-[#A34823]" />
+              <span className="text-xs font-semibold text-heading flex items-center gap-1.5">
+                <RotateCcw className="w-3.5 h-3.5 text-accent-hover" />
                 Need More Practice
               </span>
               {selectedConfidence === "need_practice" && (
-                <CheckCircle2 className="w-4 h-4 text-[#A34823]" />
+                <CheckCircle2 className="w-4 h-4 text-accent-hover" />
               )}
             </div>
-            <p className="text-[11px] text-[#383431] leading-relaxed">
+            <p className="text-[11px] text-body leading-relaxed">
               Found this challenging or learned significantly from the reference answer.
             </p>
           </div>
-          <div className="text-[10px] font-mono text-[#272624] bg-[#BBB7B0] px-2 py-0.5 rounded w-fit font-medium border border-[#99958E]">
+          <div className="text-[10px] font-mono text-heading bg-surface-secondary px-2 py-0.5 rounded w-fit font-medium border border-border">
             Revise tomorrow (1 day)
           </div>
         </button>
@@ -178,19 +178,19 @@ export function ConfidenceAssessment({
 
       {/* Revision meta summary */}
       {revision && (
-        <div className="flex flex-wrap items-center justify-between gap-3 p-3 rounded-xl bg-[#BBB7B0]/50 border border-[#99958E] text-xs text-[#272624]">
+        <div className="flex flex-wrap items-center justify-between gap-3 p-3 rounded-xl bg-surface-secondary/50 border border-border text-xs text-heading">
           <div className="flex items-center gap-2">
-            <Calendar className="w-3.5 h-3.5 text-[#A34823]" />
+            <Calendar className="w-3.5 h-3.5 text-accent-hover" />
             <span>Next revision due:</span>
             <strong className="font-mono">{formattedDueDate}</strong>
-            <span className="text-[11px] font-mono text-[#383431]">
+            <span className="text-[11px] font-mono text-body">
               ({revision.intervalDays} day interval)
             </span>
           </div>
 
-          <div className="text-[11px] font-mono text-[#383431]">
+          <div className="text-[11px] font-mono text-body">
             Consecutive streaks:{" "}
-            <span className="text-[#A34823] font-semibold">
+            <span className="text-accent-hover font-semibold">
               {revision.consecutiveSuccesses}
             </span>
           </div>

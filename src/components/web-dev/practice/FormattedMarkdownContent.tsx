@@ -45,7 +45,7 @@ function renderInlineText(rawText: string): React.ReactNode {
       return (
         <code
           key={idx}
-          className="font-mono text-[11px] sm:text-xs px-1.5 py-0.5 rounded bg-[#2D2C2A] text-[#EDEAE4] border border-[#99958E]/40 font-medium"
+          className="font-mono text-[11px] sm:text-xs px-1.5 py-0.5 rounded bg-code text-code-text border border-border/40 font-medium"
         >
           {part.slice(1, -1)}
         </code>
@@ -54,7 +54,7 @@ function renderInlineText(rawText: string): React.ReactNode {
 
     if (part.startsWith("**") && part.endsWith("**") && part.length >= 4) {
       return (
-        <strong key={idx} className="font-semibold text-[#272624]">
+        <strong key={idx} className="font-semibold text-heading">
           {part.slice(2, -2)}
         </strong>
       );
@@ -62,7 +62,7 @@ function renderInlineText(rawText: string): React.ReactNode {
 
     if (part.startsWith("*") && part.endsWith("*") && part.length >= 2) {
       return (
-        <em key={idx} className="italic text-[#383431]">
+        <em key={idx} className="italic text-body">
           {part.slice(1, -1)}
         </em>
       );
@@ -77,7 +77,7 @@ function renderInlineText(rawText: string): React.ReactNode {
             href={match[2]}
             target="_blank"
             rel="noopener noreferrer"
-            className="text-[#A34823] hover:underline font-medium inline-flex items-center gap-0.5"
+            className="text-accent-hover hover:underline font-medium inline-flex items-center gap-0.5"
           >
             {match[1]}
           </a>
@@ -299,7 +299,7 @@ export function FormattedMarkdownContent({
         if (block.type === "heading") {
           return (
             <div key={idx} className="pt-2 first:pt-0">
-              <h4 className="text-xs sm:text-sm font-bold text-[#A34823] uppercase tracking-wider flex items-center gap-1.5 pb-1 border-b border-[#99958E]/40 mb-2">
+              <h4 className="text-xs sm:text-sm font-bold text-accent-hover uppercase tracking-wider flex items-center gap-1.5 pb-1 border-b border-border/40 mb-2">
                 <span>{block.text}</span>
               </h4>
             </div>
@@ -310,9 +310,9 @@ export function FormattedMarkdownContent({
           return (
             <div
               key={idx}
-              className="my-2.5 p-3 rounded-xl bg-[#BBB7B0]/60 border border-[#99958E] flex items-center gap-2.5 text-xs sm:text-sm font-mono text-[#272624]"
+              className="my-2.5 p-3 rounded-xl bg-surface-secondary/60 border border-border flex items-center gap-2.5 text-xs sm:text-sm font-mono text-heading"
             >
-              <Calculator className="w-4 h-4 text-[#A34823] shrink-0" />
+              <Calculator className="w-4 h-4 text-accent-hover shrink-0" />
               <span className="font-semibold">{block.formula}</span>
             </div>
           );
@@ -328,8 +328,8 @@ export function FormattedMarkdownContent({
 
                 return (
                   <li key={itemIdx} className="space-y-1">
-                    <div className="flex items-start gap-2.5 text-xs sm:text-sm text-[#272624] leading-relaxed">
-                      <span className="font-mono text-xs font-bold text-[#A34823] pt-0.5 select-none w-5 shrink-0">
+                    <div className="flex items-start gap-2.5 text-xs sm:text-sm text-heading leading-relaxed">
+                      <span className="font-mono text-xs font-bold text-accent-hover pt-0.5 select-none w-5 shrink-0">
                         {item.num}.
                       </span>
                       <div className="flex-1 min-w-0">
@@ -338,12 +338,12 @@ export function FormattedMarkdownContent({
                     </div>
 
                     {restLines.length > 0 && (
-                      <ul className="pl-7 space-y-1 text-xs text-[#383431] leading-relaxed">
+                      <ul className="pl-7 space-y-1 text-xs text-body leading-relaxed">
                         {restLines.map((sub, sIdx) => {
                           const cleanSub = sub.replace(/^[-*]\s+/, "");
                           return (
                             <li key={sIdx} className="flex items-start gap-2">
-                              <span className="w-1.5 h-1.5 rounded-full bg-[#A34823] shrink-0 mt-1.5" />
+                              <span className="w-1.5 h-1.5 rounded-full bg-accent shrink-0 mt-1.5" />
                               <div className="flex-1">
                                 {renderInlineText(cleanSub)}
                               </div>
@@ -365,11 +365,11 @@ export function FormattedMarkdownContent({
               {block.items.map((item, itemIdx) => (
                 <li
                   key={itemIdx}
-                  className={`flex items-start gap-2.5 text-xs sm:text-sm text-[#272624] leading-relaxed ${
-                    item.isNested ? "pl-5 text-xs text-[#383431]" : ""
+                  className={`flex items-start gap-2.5 text-xs sm:text-sm text-heading leading-relaxed ${
+                    item.isNested ? "pl-5 text-xs text-body" : ""
                   }`}
                 >
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#A34823] shrink-0 mt-2" />
+                  <span className="w-1.5 h-1.5 rounded-full bg-accent shrink-0 mt-2" />
                   <div className="flex-1 min-w-0">
                     {renderInlineText(item.text)}
                   </div>
@@ -383,7 +383,7 @@ export function FormattedMarkdownContent({
           return (
             <p
               key={idx}
-              className="text-xs sm:text-sm text-[#272624] leading-relaxed font-normal"
+              className="text-xs sm:text-sm text-heading leading-relaxed font-normal"
             >
               {renderInlineText(block.text)}
             </p>

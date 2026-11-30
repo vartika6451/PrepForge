@@ -10,8 +10,8 @@ export const metadata: Metadata = {
 
 export default function InterviewPage() {
   return (
-    <div className="min-h-screen bg-[#AAA7A3] text-[#272624]">
-      <React.Suspense fallback={<div className="min-h-screen bg-[#AAA7A3]" />}>
+    <div className="min-h-screen bg-canvas text-heading">
+      <React.Suspense fallback={<div className="min-h-screen bg-canvas" />}>
         <InterviewRoundView />
       </React.Suspense>
     </div>

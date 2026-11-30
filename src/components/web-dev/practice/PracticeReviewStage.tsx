@@ -107,15 +107,15 @@ export function PracticeReviewStage({
   return (
     <div className="space-y-8 animate-in fade-in duration-200">
       {/* 1. Refined Understated Sub-Tab Navigation */}
-      <div className="border-b border-[#99958E]/80 flex items-center justify-between gap-4">
+      <div className="border-b border-border/80 flex items-center justify-between gap-4">
         <div className="flex items-center gap-6">
           <button
             type="button"
             onClick={() => setActiveTab("solution")}
             className={`pb-3 text-sm font-semibold transition-colors cursor-pointer border-b-2 -mb-px ${
               activeTab === "solution"
-                ? "border-[#A34823] text-[#272624]"
-                : "border-transparent text-[#383431] hover:text-[#272624]"
+                ? "border-accent text-heading"
+                : "border-transparent text-body hover:text-heading"
             }`}
           >
             Reference Solution
@@ -126,8 +126,8 @@ export function PracticeReviewStage({
             onClick={() => setActiveTab("evaluation")}
             className={`pb-3 text-sm font-semibold transition-colors cursor-pointer border-b-2 -mb-px flex items-center gap-1.5 ${
               activeTab === "evaluation"
-                ? "border-[#A34823] text-[#272624]"
-                : "border-transparent text-[#383431] hover:text-[#272624]"
+                ? "border-accent text-heading"
+                : "border-transparent text-body hover:text-heading"
             }`}
           >
             <span>Self-Evaluation</span>
@@ -135,8 +135,8 @@ export function PracticeReviewStage({
               <span
                 className={`text-[10px] font-mono px-1.5 py-0.5 rounded-full ${
                   activeTab === "evaluation"
-                    ? "bg-[#BBB7B0] text-[#272624]"
-                    : "bg-[#BBB7B0]/60 text-[#383431]"
+                    ? "bg-surface-secondary text-heading"
+                    : "bg-surface-secondary/60 text-body"
                 }`}
               >
                 {checkedRubrics.length}/{rubric.length}
@@ -149,8 +149,8 @@ export function PracticeReviewStage({
             onClick={() => setActiveTab("followup")}
             className={`pb-3 text-sm font-semibold transition-colors cursor-pointer border-b-2 -mb-px ${
               activeTab === "followup"
-                ? "border-[#A34823] text-[#272624]"
-                : "border-transparent text-[#383431] hover:text-[#272624]"
+                ? "border-accent text-heading"
+                : "border-transparent text-body hover:text-heading"
             }`}
           >
             Follow-Up Question
@@ -165,27 +165,27 @@ export function PracticeReviewStage({
       {activeTab === "solution" && (
         <div className="space-y-6">
           {!isSolutionVisible ? (
-            <div className="p-8 sm:p-10 rounded-2xl border border-dashed border-[#99958E] bg-[#CFCCC6] text-center space-y-4 shadow-xs">
-              <div className="w-12 h-12 rounded-xl bg-[#BBB7B0] text-[#A34823] mx-auto flex items-center justify-center">
+            <div className="p-8 sm:p-10 rounded-2xl border border-dashed border-border bg-surface text-center space-y-4 shadow-xs">
+              <div className="w-12 h-12 rounded-xl bg-surface-secondary text-accent-hover mx-auto flex items-center justify-center">
                 <Eye className="w-6 h-6" />
               </div>
               <div className="max-w-md mx-auto space-y-1.5">
-                <h3 className="text-base font-semibold text-[#272624]">
+                <h3 className="text-base font-semibold text-heading">
                   Ready to review the reference solution?
                 </h3>
-                <p className="text-xs text-[#383431] leading-relaxed">
+                <p className="text-xs text-body leading-relaxed">
                   Compare your approach against the vetted explanation, code implementation, and key trade-offs.
                 </p>
               </div>
 
               {confirmReveal && !hasDraft && (
-                <div className="max-w-md mx-auto p-3.5 rounded-xl bg-[#BBB7B0]/60 border border-[#99958E] text-[#272624] text-xs text-left flex items-start gap-2.5">
-                  <AlertCircle className="w-4 h-4 text-[#A34823] shrink-0 mt-0.5" />
+                <div className="max-w-md mx-auto p-3.5 rounded-xl bg-surface-secondary/60 border border-border text-heading text-xs text-left flex items-start gap-2.5">
+                  <AlertCircle className="w-4 h-4 text-accent-hover shrink-0 mt-0.5" />
                   <div className="space-y-1">
-                    <p className="font-semibold text-[#272624]">
+                    <p className="font-semibold text-heading">
                       No draft was recorded in the Attempt stage.
                     </p>
-                    <p className="text-[#383431]">
+                    <p className="text-body">
                       Drafting your approach first tests recall. You can reveal now or return to attempt the question first.
                     </p>
                   </div>
@@ -197,7 +197,7 @@ export function PracticeReviewStage({
                   <button
                     onClick={() => setConfirmReveal(false)}
                     type="button"
-                    className="px-4 py-2 rounded-lg text-xs font-medium text-[#272624] border border-[#99958E] bg-[#CFCCC6] hover:bg-[#BBB7B0] transition cursor-pointer"
+                    className="px-4 py-2 rounded-lg text-xs font-medium text-heading border border-border bg-surface hover:bg-surface-secondary transition cursor-pointer"
                   >
                     Keep Thinking
                   </button>
@@ -205,7 +205,7 @@ export function PracticeReviewStage({
                 <button
                   onClick={handleRevealClick}
                   type="button"
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-[#A34823] hover:bg-[#8F3D1C] text-white shadow-xs transition cursor-pointer"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-accent hover:bg-accent-hover text-white shadow-xs transition cursor-pointer"
                 >
                   <Eye className="w-4 h-4" />
                   <span>
@@ -219,25 +219,25 @@ export function PracticeReviewStage({
               {/* 1. Upper Block: Your Attempt Draft */}
               {hasDraft && (
                 <div className="space-y-2">
-                  <div className="flex items-center justify-between text-xs font-mono text-[#383431] pb-1 border-b border-[#99958E]/40">
+                  <div className="flex items-center justify-between text-xs font-mono text-body pb-1 border-b border-border/40">
                     <div className="flex items-center gap-2">
-                      <span className="w-2 h-2 rounded-full bg-[#A34823]" />
-                      <span className="font-semibold text-sm text-[#272624]">Your Attempt</span>
+                      <span className="w-2 h-2 rounded-full bg-accent" />
+                      <span className="font-semibold text-sm text-heading">Your Attempt</span>
                     </div>
                     <button
                       onClick={onBackToAttempt}
                       type="button"
-                      className="text-xs text-[#A34823] hover:underline cursor-pointer flex items-center gap-1 font-medium"
+                      className="text-xs text-accent-hover hover:underline cursor-pointer flex items-center gap-1 font-medium"
                     >
                       <span>Edit Draft</span>
                       <span>→</span>
                     </button>
                   </div>
 
-                  <div className="p-4 sm:p-5 rounded-xl bg-[#CFCCC6] border border-[#99958E] text-xs sm:text-sm text-[#272624] shadow-xs">
+                  <div className="p-4 sm:p-5 rounded-xl bg-surface border border-border text-xs sm:text-sm text-heading shadow-xs">
                     {attempt.rootCauseDraft && (
-                      <div className="mb-4 pb-3 border-b border-[#99958E]/40">
-                        <strong className="block text-[11px] font-mono text-[#A34823] uppercase tracking-wider mb-1.5">
+                      <div className="mb-4 pb-3 border-b border-border/40">
+                        <strong className="block text-[11px] font-mono text-accent-hover uppercase tracking-wider mb-1.5">
                           Root Cause Diagnosis:
                         </strong>
                         <FormattedMarkdownContent
@@ -248,7 +248,7 @@ export function PracticeReviewStage({
                     )}
                     {attempt.fixDraft && (
                       <div>
-                        <strong className="block text-[11px] font-mono text-[#A34823] uppercase tracking-wider mb-1.5">
+                        <strong className="block text-[11px] font-mono text-accent-hover uppercase tracking-wider mb-1.5">
                           Proposed Fix:
                         </strong>
                         <FormattedMarkdownContent
@@ -269,8 +269,8 @@ export function PracticeReviewStage({
 
               {/* 2. Bottom Block: Vetted Reference Solution */}
               <div className="space-y-2">
-                <div className="flex items-center justify-between text-xs font-mono text-[#383431] pb-1 border-b border-[#99958E]/40">
-                  <div className="flex items-center gap-1.5 font-semibold text-sm text-[#A34823]">
+                <div className="flex items-center justify-between text-xs font-mono text-body pb-1 border-b border-border/40">
+                  <div className="flex items-center gap-1.5 font-semibold text-sm text-accent-hover">
                     <Sparkles className="w-4 h-4" />
                     <span>Vetted Reference Solution</span>
                   </div>
@@ -278,12 +278,12 @@ export function PracticeReviewStage({
                   <button
                     onClick={handleCopySolution}
                     type="button"
-                    className="inline-flex items-center gap-1 text-xs font-mono text-[#383431] hover:text-[#272624] transition cursor-pointer"
+                    className="inline-flex items-center gap-1 text-xs font-mono text-body hover:text-heading transition cursor-pointer"
                   >
                     {copiedSolution ? (
                       <>
-                        <Check className="w-3 h-3 text-[#A34823]" />
-                        <span className="text-[#A34823]">Copied</span>
+                        <Check className="w-3 h-3 text-accent-hover" />
+                        <span className="text-accent-hover">Copied</span>
                       </>
                     ) : (
                       <>
@@ -294,7 +294,7 @@ export function PracticeReviewStage({
                   </button>
                 </div>
 
-                <div className="p-4 sm:p-5 rounded-xl bg-[#CFCCC6] border border-[#99958E] text-xs sm:text-sm text-[#272624] shadow-xs">
+                <div className="p-4 sm:p-5 rounded-xl bg-surface border border-border text-xs sm:text-sm text-heading shadow-xs">
                   <FormattedMarkdownContent
                     content={question.referenceAnswer}
                     defaultLanguage={question.programmingLanguage || "typescript"}
@@ -304,16 +304,16 @@ export function PracticeReviewStage({
 
               {/* Collapsible Candidate Pitfalls Drawer */}
               {commonMistakes.length > 0 && (
-                <div className="border border-[#99958E] bg-[#CFCCC6] rounded-xl overflow-hidden shadow-xs">
+                <div className="border border-border bg-surface rounded-xl overflow-hidden shadow-xs">
                   <button
                     onClick={() => setShowMistakes(!showMistakes)}
                     type="button"
-                    className="w-full px-4 py-3 flex items-center justify-between text-xs font-mono text-[#272624] hover:bg-[#BBB7B0]/40 transition cursor-pointer"
+                    className="w-full px-4 py-3 flex items-center justify-between text-xs font-mono text-heading hover:bg-surface-secondary/40 transition cursor-pointer"
                   >
-                    <span className="font-semibold text-[#272624]">
+                    <span className="font-semibold text-heading">
                       Candidate Pitfalls &amp; Mistakes ({commonMistakes.length})
                     </span>
-                    <div className="flex items-center gap-1 text-[#383431]">
+                    <div className="flex items-center gap-1 text-body">
                       <span>{showMistakes ? "Hide" : "Review"}</span>
                       {showMistakes ? (
                         <ChevronUp className="w-3.5 h-3.5" />
@@ -324,10 +324,10 @@ export function PracticeReviewStage({
                   </button>
 
                   {showMistakes && (
-                    <ul className="px-4 pb-4 pt-1 border-t border-[#99958E]/50 space-y-2 text-xs sm:text-sm text-[#272624] leading-relaxed">
+                    <ul className="px-4 pb-4 pt-1 border-t border-border/50 space-y-2 text-xs sm:text-sm text-heading leading-relaxed">
                       {commonMistakes.map((mistake, idx) => (
                         <li key={idx} className="flex items-start gap-2.5">
-                          <span className="w-1.5 h-1.5 rounded-full bg-[#A34823] shrink-0 mt-2" />
+                          <span className="w-1.5 h-1.5 rounded-full bg-accent shrink-0 mt-2" />
                           <span>{mistake}</span>
                         </li>
                       ))}
@@ -345,29 +345,29 @@ export function PracticeReviewStage({
         <div className="space-y-6">
           {/* Quick Draft Callout */}
           {hasDraft && (
-            <div className="p-4 rounded-xl bg-[#CFCCC6] border border-[#99958E] space-y-2">
-              <div className="flex items-center justify-between text-xs font-mono text-[#383431]">
-                <span className="font-semibold text-[#A34823] uppercase tracking-wider text-[11px]">
+            <div className="p-4 rounded-xl bg-surface border border-border space-y-2">
+              <div className="flex items-center justify-between text-xs font-mono text-body">
+                <span className="font-semibold text-accent-hover uppercase tracking-wider text-[11px]">
                   Your Draft for Reference
                 </span>
                 <button
                   onClick={onBackToAttempt}
                   type="button"
-                  className="text-xs text-[#A34823] hover:underline cursor-pointer"
+                  className="text-xs text-accent-hover hover:underline cursor-pointer"
                 >
                   Edit draft in Attempt stage →
                 </button>
               </div>
-              <div className="p-3.5 rounded-lg bg-[#BBB7B0]/60 text-xs sm:text-sm text-[#272624] leading-relaxed max-h-[220px] overflow-y-auto">
+              <div className="p-3.5 rounded-lg bg-surface-secondary/60 text-xs sm:text-sm text-heading leading-relaxed max-h-[220px] overflow-y-auto">
                 {attempt.rootCauseDraft && (
                   <div className="mb-2">
-                    <span className="font-semibold text-[#A34823] text-xs block mb-0.5">Root Cause:</span>
+                    <span className="font-semibold text-accent-hover text-xs block mb-0.5">Root Cause:</span>
                     <FormattedMarkdownContent content={attempt.rootCauseDraft} defaultLanguage={question.programmingLanguage || "typescript"} />
                   </div>
                 )}
                 {attempt.fixDraft && (
                   <div>
-                    <span className="font-semibold text-[#A34823] text-xs block mb-0.5">Proposed Fix:</span>
+                    <span className="font-semibold text-accent-hover text-xs block mb-0.5">Proposed Fix:</span>
                     <FormattedMarkdownContent content={attempt.fixDraft} defaultLanguage={question.programmingLanguage || "typescript"} />
                   </div>
                 )}
@@ -383,14 +383,14 @@ export function PracticeReviewStage({
             <div className="space-y-3">
               <div className="flex items-center justify-between">
                 <div>
-                  <h3 className="text-sm font-semibold text-[#272624]">
+                  <h3 className="text-sm font-semibold text-heading">
                     Self-Evaluation Rubric
                   </h3>
-                  <p className="text-xs text-[#383431] mt-0.5">
+                  <p className="text-xs text-body mt-0.5">
                     Check off key invariants and concepts your solution correctly addressed.
                   </p>
                 </div>
-                <span className="text-xs font-mono text-[#272624] bg-[#BBB7B0] px-2.5 py-1 rounded-md border border-[#99958E]">
+                <span className="text-xs font-mono text-heading bg-surface-secondary px-2.5 py-1 rounded-md border border-border">
                   {checkedRubrics.length} of {rubric.length} satisfied
                 </span>
               </div>
@@ -405,32 +405,32 @@ export function PracticeReviewStage({
                       onClick={() => onToggleRubric(idx)}
                       className={`w-full text-left p-3.5 rounded-xl border transition flex items-start gap-3 cursor-pointer ${
                         isChecked
-                          ? "bg-[#BBB7B0] border-[#A34823] text-[#272624]"
-                          : "bg-[#CFCCC6] border-[#99958E] text-[#272624] hover:bg-[#BBB7B0]/50"
+                          ? "bg-surface-secondary border-accent text-heading"
+                          : "bg-surface border-border text-heading hover:bg-surface-secondary/50"
                       }`}
                     >
                       <div
                         className={`w-4 h-4 rounded border flex items-center justify-center shrink-0 mt-0.5 transition ${
                           isChecked
-                            ? "bg-[#A34823] border-[#A34823] text-white"
-                            : "border-[#99958E] bg-[#CFCCC6]"
+                            ? "bg-accent border-accent text-white"
+                            : "border-border bg-surface"
                         }`}
                       >
                         {isChecked && <Check className="w-3 h-3 stroke-[3]" />}
                       </div>
                       <div className="flex-1 min-w-0 space-y-0.5">
                         <div className="flex items-center justify-between gap-2">
-                          <span className="text-xs sm:text-sm font-semibold leading-snug text-[#272624]">
+                          <span className="text-xs sm:text-sm font-semibold leading-snug text-heading">
                             {item.criteria}
                           </span>
                           {item.weight && (
-                            <span className="text-[10px] font-mono uppercase tracking-wider px-1.5 py-0.5 rounded bg-[#BBB7B0] text-[#272624] shrink-0 font-medium">
+                            <span className="text-[10px] font-mono uppercase tracking-wider px-1.5 py-0.5 rounded bg-surface-secondary text-heading shrink-0 font-medium">
                               {item.weight}
                             </span>
                           )}
                         </div>
                         {item.description && (
-                          <p className="text-xs text-[#383431] leading-relaxed">
+                          <p className="text-xs text-body leading-relaxed">
                             {item.description}
                           </p>
                         )}
@@ -441,7 +441,7 @@ export function PracticeReviewStage({
               </div>
             </div>
           ) : (
-            <p className="text-xs text-[#383431] italic">No rubric criteria available for this question.</p>
+            <p className="text-xs text-body italic">No rubric criteria available for this question.</p>
           )}
         </div>
       )}
@@ -452,11 +452,11 @@ export function PracticeReviewStage({
           {question.followUpQuestion ? (
             <div className="space-y-4">
               <div className="space-y-2">
-                <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-[#A34823] font-semibold">
-                  <HelpCircle className="w-4 h-4 text-[#A34823]" />
+                <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-accent-hover font-semibold">
+                  <HelpCircle className="w-4 h-4 text-accent-hover" />
                   <span>Interviewer Follow-Up Question</span>
                 </div>
-                <div className="p-4 rounded-xl border border-[#99958E] bg-[#CFCCC6] text-xs sm:text-sm text-[#272624] leading-relaxed shadow-xs">
+                <div className="p-4 rounded-xl border border-border bg-surface text-xs sm:text-sm text-heading leading-relaxed shadow-xs">
                   {question.followUpQuestion}
                 </div>
               </div>
@@ -466,7 +466,7 @@ export function PracticeReviewStage({
                   <button
                     onClick={onRevealFollowUp}
                     type="button"
-                    className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold bg-[#A34823] hover:bg-[#8F3D1C] text-white transition cursor-pointer"
+                    className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold bg-accent hover:bg-accent-hover text-white transition cursor-pointer"
                   >
                     <Eye className="w-3.5 h-3.5" />
                     <span>Reveal Follow-Up Answer</span>
@@ -474,10 +474,10 @@ export function PracticeReviewStage({
                 </div>
               ) : (
                 <div className="space-y-2 animate-in fade-in duration-150">
-                  <span className="text-xs font-mono text-[#A34823] font-semibold uppercase tracking-wider block">
+                  <span className="text-xs font-mono text-accent-hover font-semibold uppercase tracking-wider block">
                     Follow-Up Solution
                   </span>
-                  <div className="p-4 rounded-xl bg-[#CFCCC6] border border-[#99958E] text-xs sm:text-sm text-[#272624] leading-relaxed shadow-xs">
+                  <div className="p-4 rounded-xl bg-surface border border-border text-xs sm:text-sm text-heading leading-relaxed shadow-xs">
                     <FormattedMarkdownContent
                       content={question.followUpAnswer || "No follow-up answer provided."}
                       defaultLanguage={question.programmingLanguage || "typescript"}
@@ -487,7 +487,7 @@ export function PracticeReviewStage({
               )}
             </div>
           ) : (
-            <div className="p-6 rounded-xl border border-[#99958E] bg-[#CFCCC6] text-xs text-[#383431] italic">
+            <div className="p-6 rounded-xl border border-border bg-surface text-xs text-body italic">
               No follow-up question specified for this prompt. You are ready to record your self-assessment below.
             </div>
           )}
@@ -495,14 +495,14 @@ export function PracticeReviewStage({
       )}
 
       {/* 3. Final Confidence Assessment & Revision Scheduling */}
-      <section className="pt-6 border-t border-[#99958E] space-y-4">
+      <section className="pt-6 border-t border-border space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
-            <h3 className="text-xs font-mono uppercase tracking-wider text-[#A34823] font-semibold flex items-center gap-1.5">
+            <h3 className="text-xs font-mono uppercase tracking-wider text-accent-hover font-semibold flex items-center gap-1.5">
               <ShieldCheck className="w-4 h-4" />
               <span>Assessment &amp; Spaced Scheduling</span>
             </h3>
-            <p className="text-xs text-[#383431] mt-0.5">
+            <p className="text-xs text-body mt-0.5">
               How did you perform on this question?
             </p>
           </div>
@@ -510,12 +510,12 @@ export function PracticeReviewStage({
           <button
             onClick={onOpenMistakeJournal}
             type="button"
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-[#272624] bg-[#CFCCC6] hover:bg-[#BBB7B0] border border-[#99958E] transition self-start sm:self-center cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-heading bg-surface hover:bg-surface-secondary border border-border transition self-start sm:self-center cursor-pointer"
           >
-            <BookOpen className="w-3.5 h-3.5 text-[#A34823]" />
+            <BookOpen className="w-3.5 h-3.5 text-accent-hover" />
             <span>Mistake Journal</span>
             {mistakeCount > 0 && (
-              <span className="w-4 h-4 rounded-full bg-[#A34823] text-white text-[10px] flex items-center justify-center font-mono font-semibold">
+              <span className="w-4 h-4 rounded-full bg-accent text-white text-[10px] flex items-center justify-center font-mono font-semibold">
                 {mistakeCount}
               </span>
             )}
@@ -529,24 +529,24 @@ export function PracticeReviewStage({
             onClick={() => onSubmitConfidence("independent")}
             className={`p-3.5 rounded-xl border text-left transition flex flex-col justify-between gap-2.5 cursor-pointer ${
               attempt.confidence === "independent"
-                ? "bg-[#BBB7B0] border-2 border-[#A34823] shadow-xs"
-                : "bg-[#CFCCC6] border-[#99958E] text-[#272624] hover:bg-[#BBB7B0]/50"
+                ? "bg-surface-secondary border-2 border-accent shadow-xs"
+                : "bg-surface border-border text-heading hover:bg-surface-secondary/50"
             }`}
           >
             <div className="space-y-1">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold text-[#272624]">
+                <span className="text-xs font-semibold text-heading">
                   Solved Independently
                 </span>
                 {attempt.confidence === "independent" && (
-                  <Check className="w-4 h-4 text-[#A34823]" />
+                  <Check className="w-4 h-4 text-accent-hover" />
                 )}
               </div>
-              <p className="text-[11px] text-[#383431] leading-relaxed">
+              <p className="text-[11px] text-body leading-relaxed">
                 Solved correctly without hints or peaking.
               </p>
             </div>
-            <span className="text-[10px] font-mono text-white bg-[#A34823] px-2 py-0.5 rounded w-fit font-medium">
+            <span className="text-[10px] font-mono text-white bg-accent px-2 py-0.5 rounded w-fit font-medium">
               Revise in ~7 days
             </span>
           </button>
@@ -556,24 +556,24 @@ export function PracticeReviewStage({
             onClick={() => onSubmitConfidence("hint")}
             className={`p-3.5 rounded-xl border text-left transition flex flex-col justify-between gap-2.5 cursor-pointer ${
               attempt.confidence === "hint"
-                ? "bg-[#BBB7B0] border-2 border-[#A34823] shadow-xs"
-                : "bg-[#CFCCC6] border-[#99958E] text-[#272624] hover:bg-[#BBB7B0]/50"
+                ? "bg-surface-secondary border-2 border-accent shadow-xs"
+                : "bg-surface border-border text-heading hover:bg-surface-secondary/50"
             }`}
           >
             <div className="space-y-1">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold text-[#272624]">
+                <span className="text-xs font-semibold text-heading">
                   Needed a Hint
                 </span>
                 {attempt.confidence === "hint" && (
-                  <Check className="w-4 h-4 text-[#A34823]" />
+                  <Check className="w-4 h-4 text-accent-hover" />
                 )}
               </div>
-              <p className="text-[11px] text-[#383431] leading-relaxed">
+              <p className="text-[11px] text-body leading-relaxed">
                 Required a nudge from hints to complete.
               </p>
             </div>
-            <span className="text-[10px] font-mono text-[#272624] bg-[#C9A28E] px-2 py-0.5 rounded w-fit font-medium">
+            <span className="text-[10px] font-mono text-heading bg-accent-muted px-2 py-0.5 rounded w-fit font-medium">
               Revise in ~3 days
             </span>
           </button>
@@ -583,47 +583,47 @@ export function PracticeReviewStage({
             onClick={() => onSubmitConfidence("need_practice")}
             className={`p-3.5 rounded-xl border text-left transition flex flex-col justify-between gap-2.5 cursor-pointer ${
               attempt.confidence === "need_practice"
-                ? "bg-[#BBB7B0] border-2 border-[#A34823] shadow-xs"
-                : "bg-[#CFCCC6] border-[#99958E] text-[#272624] hover:bg-[#BBB7B0]/50"
+                ? "bg-surface-secondary border-2 border-accent shadow-xs"
+                : "bg-surface border-border text-heading hover:bg-surface-secondary/50"
             }`}
           >
             <div className="space-y-1">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold text-[#272624]">
+                <span className="text-xs font-semibold text-heading">
                   Need More Practice
                 </span>
                 {attempt.confidence === "need_practice" && (
-                  <Check className="w-4 h-4 text-[#A34823]" />
+                  <Check className="w-4 h-4 text-accent-hover" />
                 )}
               </div>
-              <p className="text-[11px] text-[#383431] leading-relaxed">
+              <p className="text-[11px] text-body leading-relaxed">
                 Found challenging; learned from reference.
               </p>
             </div>
-            <span className="text-[10px] font-mono text-[#272624] bg-[#BBB7B0] px-2 py-0.5 rounded w-fit font-medium">
+            <span className="text-[10px] font-mono text-heading bg-surface-secondary px-2 py-0.5 rounded w-fit font-medium">
               Revise tomorrow (1 day)
             </span>
           </button>
         </div>
 
         {revision && (
-          <div className="flex flex-wrap items-center justify-between gap-2 p-3 rounded-lg bg-[#BBB7B0]/50 border border-[#99958E] text-xs text-[#272624]">
+          <div className="flex flex-wrap items-center justify-between gap-2 p-3 rounded-lg bg-surface-secondary/50 border border-border text-xs text-heading">
             <span>
               Next revision scheduled for <strong>{formattedDueDate}</strong> ({revision.intervalDays} day interval).
             </span>
-            <span className="text-[11px] font-mono text-[#383431]">
-              Streak: <strong className="text-[#A34823]">{revision.consecutiveSuccesses}</strong>
+            <span className="text-[11px] font-mono text-body">
+              Streak: <strong className="text-accent-hover">{revision.consecutiveSuccesses}</strong>
             </span>
           </div>
         )}
       </section>
 
       {/* 4. Bottom Completion & Navigation Actions */}
-      <div className="pt-4 border-t border-[#99958E] flex flex-col sm:flex-row items-center justify-between gap-3">
+      <div className="pt-4 border-t border-border flex flex-col sm:flex-row items-center justify-between gap-3">
         <button
           onClick={onBackToAttempt}
           type="button"
-          className="inline-flex items-center gap-1.5 text-xs text-[#383431] hover:text-[#272624] transition cursor-pointer font-medium self-start sm:self-center"
+          className="inline-flex items-center gap-1.5 text-xs text-body hover:text-heading transition cursor-pointer font-medium self-start sm:self-center"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
           <span>Back to Attempt</span>
@@ -632,7 +632,7 @@ export function PracticeReviewStage({
         <div className="flex items-center gap-2 w-full sm:w-auto justify-end">
           <Link
             href="/developer"
-            className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-medium border border-[#99958E] bg-[#CFCCC6] hover:bg-[#BBB7B0] text-[#272624] transition"
+            className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-medium border border-border bg-surface hover:bg-surface-secondary text-heading transition"
           >
             <span>Return to Hub</span>
           </Link>
@@ -640,9 +640,9 @@ export function PracticeReviewStage({
           {revisionDueCount > 0 && (
             <Link
               href="/developer/revision"
-              className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-medium border border-[#99958E] bg-[#CFCCC6] hover:bg-[#BBB7B0] text-[#272624] transition"
+              className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-medium border border-border bg-surface hover:bg-surface-secondary text-heading transition"
             >
-              <RotateCcw className="w-3.5 h-3.5 text-[#A34823]" />
+              <RotateCcw className="w-3.5 h-3.5 text-accent-hover" />
               <span>Queue ({revisionDueCount})</span>
             </Link>
           )}
@@ -650,7 +650,7 @@ export function PracticeReviewStage({
           {nextQuestionSlug && (
             <Link
               href={`/developer/practice/${nextQuestionSlug}`}
-              className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-[#A34823] hover:bg-[#8F3D1C] text-white shadow-xs transition"
+              className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-accent hover:bg-accent-hover text-white shadow-xs transition"
             >
               <span>Next Question</span>
               <ArrowRight className="w-4 h-4" />

@@ -104,7 +104,7 @@ function getLanguageMeta(lang: string) {
     case "json":
       return { badge: "JSON", color: "bg-[#292929] text-[#E0E0E0]", name: "data.json", lang: "json" };
     default:
-      return { badge: (lang || "CODE").toUpperCase().slice(0, 4), color: "bg-[#383431] text-[#EDEAE4]", name: "code.txt", lang: "typescript" };
+      return { badge: (lang || "CODE").toUpperCase().slice(0, 4), color: "bg-body text-code-text", name: "code.txt", lang: "typescript" };
   }
 }
 
@@ -359,7 +359,7 @@ export function VSCodeCodeBlock({
         }}
       >
         {/* Active Tab */}
-        <div className="flex items-center gap-2 px-3 py-1 -mb-1.5 rounded-t border-t-2 border-[#007ACC] bg-[#1E1E1E] text-[#EDEAE4]">
+        <div className="flex items-center gap-2 px-3 py-1 -mb-1.5 rounded-t border-t-2 border-[#007ACC] bg-[#1E1E1E] text-code-text">
           <span
             className={`px-1 py-0.2 rounded text-[10px] font-bold tracking-wider ${meta.color}`}
           >
@@ -378,7 +378,7 @@ export function VSCodeCodeBlock({
             onClick={handleCopy}
             type="button"
             aria-label="Copy code to clipboard"
-            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded text-xs font-mono text-[#CCCCCC] hover:text-white hover:bg-[#383431] transition cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded text-xs font-mono text-[#CCCCCC] hover:text-white hover:bg-body transition cursor-pointer"
           >
             {copied ? (
               <>

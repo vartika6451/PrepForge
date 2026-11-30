@@ -88,7 +88,7 @@ export function BuildWorkspace({
         {/* Editor Top Bar (VS Code style) */}
         <div className="flex items-center justify-between px-3.5 py-1.5 border-b border-[#333333] bg-[#252526] text-xs font-mono text-[#CCCCCC]">
           {/* File Tab */}
-          <div className="flex items-center gap-2 bg-[#1E1E1E] text-[#EDEAE4] px-3 py-1 rounded-t border-t-2 border-[#007ACC] -mb-1.5 z-10">
+          <div className="flex items-center gap-2 bg-[#1E1E1E] text-code-text px-3 py-1 rounded-t border-t-2 border-[#007ACC] -mb-1.5 z-10">
             <FileCode className="w-3.5 h-3.5 text-[#3178C6]" />
             <span className="font-medium text-xs text-[#CCCCCC]">{getFilename()}</span>
           </div>
@@ -154,12 +154,12 @@ export function BuildWorkspace({
             rows={16}
             spellCheck={false}
             aria-label="Code implementation editor"
-            className="flex-1 p-4 bg-transparent text-xs sm:text-sm font-mono text-[#EDEAE4] placeholder:text-[#6E7681] leading-relaxed focus:outline-none resize-y"
+            className="flex-1 p-4 bg-transparent text-xs sm:text-sm font-mono text-code-text placeholder:text-[#6E7681] leading-relaxed focus:outline-none resize-y"
           />
         </div>
       </div>
 
-      <div className="flex items-center justify-between text-[11px] font-mono text-[#383431]">
+      <div className="flex items-center justify-between text-[11px] font-mono text-body">
         <span>Press Tab to indent 2 spaces.</span>
         <span>Autosaves to local storage</span>
       </div>

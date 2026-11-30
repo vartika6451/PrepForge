@@ -46,8 +46,8 @@ async function PracticeQuestionContent({ params }: { params: Promise<{ slug: str
 
 export default function PracticeQuestionPage(props: PageProps) {
   return (
-    <div className="min-h-screen bg-[#AAA7A3] text-[#272624]">
-      <React.Suspense fallback={<div className="min-h-screen bg-[#AAA7A3]" />}>
+    <div className="min-h-screen bg-canvas text-heading">
+      <React.Suspense fallback={<div className="min-h-screen bg-canvas" />}>
         <PracticeQuestionContent params={props.params} />
       </React.Suspense>
     </div>

@@ -32,20 +32,20 @@ export function PracticeWorkspaceHeader({
   return (
     <header className="space-y-4">
       {/* 1. Quiet Utility Bar */}
-      <div className="flex items-center justify-between gap-3 text-xs font-mono text-[#383431] border-b border-[#99958E]/50 pb-3">
+      <div className="flex items-center justify-between gap-3 text-xs font-mono text-body border-b border-border/50 pb-3">
         {/* Left: Minimal Breadcrumb */}
         <div className="flex items-center gap-1.5 min-w-0">
           <Link
             href="/developer"
-            className="inline-flex items-center gap-1.5 text-[#383431] hover:text-[#272624] transition font-medium"
+            className="inline-flex items-center gap-1.5 text-body hover:text-heading transition font-medium"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
             <span>Web Dev</span>
           </Link>
-          <span className="text-[#99958E]">/</span>
+          <span className="text-border">/</span>
           <Link
             href={`/developer?topic=${question.topic}`}
-            className="text-[#383431] hover:text-[#272624] transition truncate"
+            className="text-body hover:text-heading transition truncate"
           >
             {topicName}
           </Link>
@@ -54,21 +54,21 @@ export function PracticeWorkspaceHeader({
         {/* Right: Subtle Status & Action Controls */}
         <div className="flex items-center gap-2 shrink-0">
           {status === "completed" && (
-            <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[#A34823] pr-1">
+            <span className="inline-flex items-center gap-1 text-[11px] font-medium text-accent-hover pr-1">
               <CheckCircle2 className="w-3.5 h-3.5" />
               <span>Completed</span>
             </span>
           )}
 
           {status === "in_progress" && (
-            <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[#383431] pr-1">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#A34823]" />
+            <span className="inline-flex items-center gap-1 text-[11px] font-medium text-body pr-1">
+              <span className="w-1.5 h-1.5 rounded-full bg-accent" />
               <span>Draft Saved</span>
             </span>
           )}
 
           {status === "needs_revision" && (
-            <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[#A34823] pr-1">
+            <span className="inline-flex items-center gap-1 text-[11px] font-medium text-accent-hover pr-1">
               <RotateCcw className="w-3 h-3" />
               <span>Revision Due</span>
             </span>
@@ -81,13 +81,13 @@ export function PracticeWorkspaceHeader({
             aria-pressed={bookmarked}
             className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium transition cursor-pointer ${
               bookmarked
-                ? "bg-[#BBB7B0] text-[#A34823]"
-                : "text-[#383431] hover:text-[#272624] hover:bg-[#BBB7B0]/60"
+                ? "bg-surface-secondary text-accent-hover"
+                : "text-body hover:text-heading hover:bg-surface-secondary/60"
             }`}
           >
             <Bookmark
               className={`w-3.5 h-3.5 ${
-                bookmarked ? "fill-[#A34823] text-[#A34823]" : ""
+                bookmarked ? "fill-accent text-accent-hover" : ""
               }`}
             />
             <span className="hidden sm:inline">
@@ -100,7 +100,7 @@ export function PracticeWorkspaceHeader({
               onClick={onResetAttempt}
               type="button"
               title="Reset current attempt"
-              className="inline-flex items-center gap-1 px-2 py-1 rounded-md text-xs font-mono text-[#383431] hover:text-[#272624] hover:bg-[#BBB7B0]/60 transition cursor-pointer"
+              className="inline-flex items-center gap-1 px-2 py-1 rounded-md text-xs font-mono text-body hover:text-heading hover:bg-surface-secondary/60 transition cursor-pointer"
             >
               <RotateCcw className="w-3 h-3" />
               <span className="hidden sm:inline">Reset</span>
@@ -111,24 +111,24 @@ export function PracticeWorkspaceHeader({
 
       {/* 2. Editorial Question Header */}
       <div className="space-y-2 pt-1">
-        <h1 className="text-2xl sm:text-3xl font-bold text-[#272624] tracking-tight leading-snug">
+        <h1 className="text-2xl sm:text-3xl font-bold text-heading tracking-tight leading-snug">
           {question.title}
         </h1>
 
-        <p className="text-sm sm:text-base text-[#383431] leading-relaxed max-w-3xl">
+        <p className="text-sm sm:text-base text-body leading-relaxed max-w-3xl">
           {question.summary}
         </p>
 
         {/* Clean, Understated Metadata Row */}
-        <div className="flex flex-wrap items-center gap-2 pt-1 text-xs text-[#383431]">
-          <span className="font-semibold text-[#272624]">{topicName}</span>
-          <span className="text-[#99958E]">·</span>
+        <div className="flex flex-wrap items-center gap-2 pt-1 text-xs text-body">
+          <span className="font-semibold text-heading">{topicName}</span>
+          <span className="text-border">·</span>
           <span>{formatModeLabel(question.mode)}</span>
-          <span className="text-[#99958E]">·</span>
+          <span className="text-border">·</span>
           <span>{formatDifficultyLabel(question.difficulty)}</span>
-          <span className="text-[#99958E]">·</span>
+          <span className="text-border">·</span>
           <span className="inline-flex items-center gap-1 font-mono text-[11px]">
-            <Clock className="w-3 h-3 text-[#99958E]" />
+            <Clock className="w-3 h-3 text-border" />
             ~{question.estimatedMinutes} mins
           </span>
         </div>
