@@ -40,12 +40,14 @@ export async function GET(req: NextRequest) {
 
     if (view === "legacy") {
       const result = await query(
-        `SELECT b.id as bookmark_id, b.note as bookmark_note, b.created_at as bookmarked_at,
+        `SELECT b.id as bookmark_id, n.body as bookmark_note, b.created_at as bookmarked_at,
                 q.id, q.type, q.category, q.pattern_or_topic, q.title,
                 q.difficulty, q.platform, q.external_url,
                 COALESCE(uqp.status, 'not_started') as user_status
          FROM user_bookmarks b
          JOIN questions q ON q.id = b.item_id
+         LEFT JOIN user_notes n
+           ON n.user_id = b.user_id AND n.item_type = b.item_type AND n.item_id = b.item_id
          LEFT JOIN user_question_progress uqp ON uqp.question_id = q.id AND uqp.user_id = $1
          WHERE b.user_id = $1 AND b.item_type IN ('dsa_question', 'interview_question')
          ORDER BY b.created_at DESC`,

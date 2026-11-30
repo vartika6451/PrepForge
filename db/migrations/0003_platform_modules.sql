@@ -99,7 +99,7 @@ CREATE TABLE IF NOT EXISTS user_notes (
 CREATE INDEX IF NOT EXISTS idx_user_notes_user ON user_notes (user_id, updated_at DESC);
 
 -- 8. Roadmap progress: one row per completed topic.
---    roadmap_id / topic_id are catalogue slugs from src/data/roadmaps.ts.
+--    roadmap_id / topic_id are catalogue slugs from src/data/dev-roadmaps.ts.
 CREATE TABLE IF NOT EXISTS user_roadmap_progress (
     user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     roadmap_id VARCHAR(100) NOT NULL,

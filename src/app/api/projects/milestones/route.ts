@@ -27,11 +27,14 @@ export async function PUT(req: NextRequest) {
 
     const result = await withTransaction(async client => {
       // Lock the progress row (creating it if absent) so concurrent toggles compute the status consistently.
-      await client.query(
-        `INSERT INTO user_project_progress (user_id, project_id, status)
-         VALUES ($1, $2, 'saved') ON CONFLICT (user_id, project_id) DO NOTHING`,
-        [user.id, projectId]
-      );
+      // Unchecking never starts tracking: it creates no row for an untracked project.
+      if (completed) {
+        await client.query(
+          `INSERT INTO user_project_progress (user_id, project_id, status)
+           VALUES ($1, $2, 'saved') ON CONFLICT (user_id, project_id) DO NOTHING`,
+          [user.id, projectId]
+        );
+      }
       const current = await client.query<{ status: ProjectStatus }>(
         "SELECT status FROM user_project_progress WHERE user_id = $1 AND project_id = $2 FOR UPDATE",
         [user.id, projectId]

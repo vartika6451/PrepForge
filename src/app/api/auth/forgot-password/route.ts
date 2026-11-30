@@ -60,7 +60,10 @@ export async function POST(req: NextRequest) {
       // Delivery failures are logged inside sendEmail and never change the response.
       // The reset link is printed only in development, never in production logs.
       const mail = buildPasswordResetEmail({ name: updated.rows[0]?.name, resetUrl });
-      await sendEmail({ to: email, ...mail }, process.env.NODE_ENV === "development" ? resetUrl : undefined);
+      // Not awaited: waiting for the provider would make known accounts respond slower than unknown ones.
+      void sendEmail({ to: email, ...mail }, process.env.NODE_ENV === "development" ? resetUrl : undefined).catch(
+        () => undefined
+      );
     }
 
     return NextResponse.json(GENERIC_RESPONSE);

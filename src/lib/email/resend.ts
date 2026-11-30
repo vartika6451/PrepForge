@@ -16,7 +16,8 @@ export function createResendMailer(config: EmailConfig): Mailer {
           subject: message.subject,
           text: message.text,
           html: message.html
-        })
+        }),
+        signal: AbortSignal.timeout(5000)
       });
       if (!res.ok) {
         // Status only: response bodies and the message are not logged.

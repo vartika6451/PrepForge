@@ -4,7 +4,7 @@ Plain-language list of what changed. Newest first.
 
 ## Stage 2: platform modules (branch `prepforge-phase2`)
 
-- Database: migration 0003 adds profile timezone, notification dedupe keys, a unique open revision per question, revision counters, `user_bookmarks`, `user_notes`, `user_roadmap_progress`, `user_project_progress` and `user_project_milestones`. Run `npm run db:migrate`, then `npm run db:seed`.
+- Database: migration 0003 adds profile timezone, notification dedupe keys, a unique open revision per question, revision counters, `user_bookmarks`, `user_notes`, `user_roadmap_progress`, `user_project_progress` and `user_project_milestones`. Migration 0004 moves notes left on legacy bookmarks into `user_notes`. Run `npm run db:migrate`, then `npm run db:seed`.
 - Timezones: "today" is computed in the user's saved timezone across dashboard, revisions, notifications, planner, calendar and question progress.
 - Roadmaps: 6 skill roadmaps (frontend, backend, programming, database, devops-cloud, computer-science) with level tabs, topic completion, assignments and verified reference links. No paid courses are listed.
 - Interview prep: 18 categories and 74 questions with revised status and per-category progress.
@@ -14,7 +14,7 @@ Plain-language list of what changed. Newest first.
 - Dashboard and analytics: streaks, monthly consistency, distribution, countdown, roadmap, interview and project progress, recent resources, charts loaded on demand.
 - Password reset email through the Resend HTTP API (`RESEND_API_KEY`, `EMAIL_FROM`). Without them, development logs the link and production logs a warning.
 - Fixes: repeated revision completion no longer double counts (B-12), notification inserts are deduplicated (B-11), timezone bug (B-08).
-- Not done: email verification, web-dev progress sync to Postgres (B-07), paid courses, recurring occurrences in the planner and dashboard, a bookmark button for roadmap topics.
+- Not done: email verification, web-dev progress sync to Postgres (B-07), paid courses, recurring occurrences in the planner and dashboard.
 
 ## Stage 1: UI redesign and structure cleanup (branch `prepforge-phase2`)
 

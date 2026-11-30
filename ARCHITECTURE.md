@@ -112,6 +112,8 @@ Catalogue content (roadmaps, projects, milestones) stays in `src/data/*.ts` and 
 | user_project_milestones | (user_id, project_id, milestone_id) | One row per completed milestone; `completed_at` |
 | user_question_progress (extended) | (user_id, question_id) | New `revised_count`, `last_revised_at`. Interview-question revision reuses this table plus `revision_schedules` |
 
+Migration `0004_legacy_bookmark_notes.sql` copies any `user_bookmarks.note` into `user_notes` (the only note store the API reads) and clears the old column.
+
 Other 0003 changes: `profiles.timezone` (IANA name, default `UTC`); `tasks.category` also allows `interview`, `project`, `mock_interview`, `learning`; `notifications.dedupe_key` with a partial unique index on (user_id, dedupe_key) so alerts are inserted with `ON CONFLICT DO NOTHING` (B-11). All new user tables have RLS enabled with no policies.
 
 ### Skill roadmaps and progress API

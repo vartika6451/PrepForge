@@ -11,7 +11,7 @@ export async function GET() {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    const [userRow, profile, preferences, tasks, completions, progress, bookmarks, revisions, roadmapProgress, projectProgress, projectMilestones] =
+    const [userRow, profile, preferences, tasks, completions, progress, bookmarks, revisions, roadmapProgress, projectProgress, projectMilestones, notes] =
       await Promise.all([
         query("SELECT id, name, email, created_at FROM users WHERE id = $1", [user.id]),
         query("SELECT * FROM profiles WHERE user_id = $1", [user.id]),
@@ -23,7 +23,8 @@ export async function GET() {
         query("SELECT * FROM revision_schedules WHERE user_id = $1", [user.id]),
         query("SELECT * FROM user_roadmap_progress WHERE user_id = $1", [user.id]),
         query("SELECT * FROM user_project_progress WHERE user_id = $1", [user.id]),
-        query("SELECT * FROM user_project_milestones WHERE user_id = $1", [user.id])
+        query("SELECT * FROM user_project_milestones WHERE user_id = $1", [user.id]),
+        query("SELECT * FROM user_notes WHERE user_id = $1", [user.id])
       ]);
 
     const exportData = {
@@ -42,7 +43,8 @@ export async function GET() {
       revisions: revisions.rows,
       roadmapProgress: roadmapProgress.rows,
       projectProgress: projectProgress.rows,
-      projectMilestones: projectMilestones.rows
+      projectMilestones: projectMilestones.rows,
+      notes: notes.rows
     };
 
     return new NextResponse(JSON.stringify(exportData, null, 2), {

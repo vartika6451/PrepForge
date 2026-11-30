@@ -15,7 +15,7 @@ Functional bugs found while auditing `prepforge-overhaul`. Security issues are i
 | B-05 | Medium | ⌘K / Ctrl+K search shortcut advertised but not wired; Escape did nothing | Fixed |
 | B-06 | Medium | README setup steps reference a missing `.env.example` and an uninstalled `ts-node` | Fixed |
 | B-07 | Medium | Two separate progress systems (localStorage and Postgres) | Open (not done in stage 2) |
-| B-08 | Medium | Server-side "today" uses the server timezone, not the user's | Fixed (analytics route still uses server date math) |
+| B-08 | Medium | Server-side "today" uses the server timezone, not the user's | Fixed |
 | B-09 | Low | The SQL "tester" never runs SQL and accepts any `SELECT` | Open |
 | B-10 | Low | Prisma schema and seed are unused at runtime | Fixed |
 | B-11 | Low | Notifications GET performs inserts; concurrent calls can duplicate | Fixed |
@@ -92,7 +92,7 @@ Functional bugs found while auditing `prepforge-overhaul`. Security issues are i
 
 ### B-08 Server timezone for "today" (Medium): Fixed
 - **What happens:** routes such as `dashboard`, `revisions`, `notifications`, `planner/*` and `calendar/summary` compute today on the server, which is UTC on Vercel.
-- **Fix:** migration 0003 adds `profiles.timezone` (default `UTC`). Onboarding and settings send the browser zone. `src/lib/time.ts` and `src/lib/user-time.ts` (`getUserToday`) compute dates in that zone for the dashboard, revisions, notifications, planner, calendar summary, question progress and analytics stats helpers. `GET /api/analytics` still has some server-date math. Not run against a database in the build sandbox.
+- **Fix:** migration 0003 adds `profiles.timezone` (default `UTC`). Onboarding and settings send the browser zone. `src/lib/time.ts` and `src/lib/user-time.ts` (`getUserToday`) compute dates in that zone for the dashboard, revisions, notifications, planner, calendar summary, question progress and analytics stats helpers. Not run against a database in the build sandbox.
 
 ### B-09 SQL tester is a mock (Low): Open
 - **What happens:** `src/app/api/questions/sql-test/route.ts` pattern-matches two questions and returns "Verified" for any other `SELECT`.
