@@ -17,6 +17,7 @@ import {
   Roadmap,
   SearchResultItem
 } from "@/types";
+import { countUniqueQuestions } from "./counts";
 
 // Patterns
 export function getPatterns(): Pattern[] {
@@ -71,6 +72,11 @@ export function getQuestionsForPattern(patternSlug: string): DSAQuestion[] {
 
 export function getQuestionCountForPattern(patternSlug: string): number {
   return DSA_QUESTIONS.filter(q => q.patternSlugs.includes(patternSlug)).length;
+}
+
+/** Total distinct practice problems across the whole catalogue. */
+export function getUniqueQuestionCount(): number {
+  return countUniqueQuestions(DSA_QUESTIONS);
 }
 
 // Technologies

@@ -12,9 +12,13 @@ import {
   getInterviewQuestions,
   getPatterns,
   getProjects,
-  getQuestions,
-  getRoadmaps
+  getQuestionsForPattern,
+  getRoadmaps,
+  getUniqueQuestionCount
 } from "@/lib/data";
+import { getDevRoadmaps } from "@/data/dev-roadmaps";
+import { Badge } from "@/components/ui/Badge";
+import { DifficultyBadge } from "@/components/ui/DifficultyBadge";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Container } from "@/components/ui/Container";
@@ -29,16 +33,20 @@ interface FeatureCard {
 }
 
 export default function HomePage() {
-  const patternCount = getPatterns().length;
-  const problemCount = getQuestions().length;
-  const roadmapCount = getRoadmaps().length;
+  const patterns = getPatterns();
+  const patternCount = patterns.length;
+  const problemCount = getUniqueQuestionCount();
+  // Career roadmaps plus skill roadmaps.
+  const roadmapCount = getRoadmaps().length + getDevRoadmaps().length;
+  const showcase = patterns.find(p => p.slug === "sliding-window") ?? patterns[0];
+  const showcaseQuestions = showcase ? getQuestionsForPattern(showcase.slug).slice(0, 3) : [];
   const interviewCount = getInterviewQuestions().length;
   const projectCount = getProjects().length;
 
   const stats: ReadonlyArray<{ value: number; label: string }> = [
     { value: patternCount, label: "DSA patterns" },
     { value: problemCount, label: "Practice problems" },
-    { value: roadmapCount, label: "Roadmaps" },
+    { value: roadmapCount, label: "Career and skill roadmaps" },
     { value: interviewCount, label: "Interview questions" },
     { value: projectCount, label: "Project ideas" }
   ];
@@ -84,11 +92,8 @@ export default function HomePage() {
   return (
     <div className="pb-20">
       <section className="border-b border-border bg-surface-secondary/50">
-        <Container className="py-16 sm:py-20 lg:py-24">
+        <Container className="grid items-center gap-10 py-16 sm:py-20 lg:grid-cols-2 lg:gap-12 lg:py-24">
           <div className="max-w-3xl space-y-6">
-            <p className="tabular-nums text-sm font-semibold uppercase tracking-widest text-accent-hover">
-              PREPFORGE
-            </p>
             <h1 className="text-4xl font-bold text-heading sm:text-display">
               BUILD SKILLS. CRACK INTERVIEWS.
             </h1>
@@ -109,6 +114,50 @@ export default function HomePage() {
               LEARN · PRACTICE · BUILD
             </p>
           </div>
+
+          {showcase && (
+            <Card padding="lg" className="w-full max-w-xl space-y-5 lg:ml-auto" aria-label="Featured pattern preview">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <Badge tone="accent">Featured pattern</Badge>
+                <span className="whitespace-nowrap text-xs text-body">{showcase.difficultyLevel}</span>
+              </div>
+              <div className="space-y-1.5">
+                <h2 className="text-xl font-bold text-heading">{showcase.name}</h2>
+                <p className="text-sm text-body">{showcase.description}</p>
+              </div>
+              <div className="space-y-2">
+                <h3 className="text-xs font-semibold uppercase tracking-wider text-heading">How to recognise it</h3>
+                <ul className="space-y-1.5 text-sm text-body">
+                  {showcase.recognitionHints.slice(0, 3).map(hint => (
+                    <li key={hint} className="flex gap-2">
+                      <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-accent" aria-hidden="true" />
+                      <span>{hint}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+              {showcaseQuestions.length > 0 && (
+                <div className="space-y-2">
+                  <h3 className="text-xs font-semibold uppercase tracking-wider text-heading">Practice problems</h3>
+                  <ul className="divide-y divide-border rounded-control border border-border">
+                    {showcaseQuestions.map(q => (
+                      <li key={q.id} className="flex items-center justify-between gap-3 px-3 py-2">
+                        <span className="min-w-0 truncate text-sm text-heading">{q.title}</span>
+                        <DifficultyBadge difficulty={q.difficulty} className="shrink-0" />
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+              <Link
+                href={`/dsa-patterns/${showcase.slug}`}
+                className="inline-flex items-center gap-1.5 text-sm font-semibold text-accent-hover hover:text-heading"
+              >
+                <span>Open this pattern</span>
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </Link>
+            </Card>
+          )}
         </Container>
       </section>
 
@@ -126,10 +175,13 @@ export default function HomePage() {
           title="Everything you need to prepare"
           description="Five focused areas. Pick one and start."
         >
-          <ul className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
-            {features.map(feature => (
-              <li key={feature.href}>
-                <Card interactive padding="lg" className="flex h-full flex-col gap-4">
+          <ul className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-5">
+            {features.map((feature, index) => (
+              <li
+                key={feature.href}
+                className={index === features.length - 1 ? "sm:col-span-2 xl:col-span-1" : undefined}
+              >
+                <Card interactive padding="md" className="flex h-full flex-col gap-4">
                   <span className="flex h-10 w-10 items-center justify-center rounded-control border border-accent/40 bg-accent/10 text-accent-hover">
                     {feature.icon}
                   </span>

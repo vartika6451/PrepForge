@@ -1,6 +1,6 @@
 import React from "react";
 import type { Metadata } from "next";
-import { getPatterns, getQuestionsForPattern } from "@/lib/data";
+import { getPatterns, getQuestionsForPattern, getUniqueQuestionCount } from "@/lib/data";
 import { Container } from "@/components/ui/Container";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { Badge } from "@/components/ui/Badge";
@@ -29,7 +29,7 @@ export default function DSAPatternsPage() {
     questionCounts[pat.slug] = ids.length;
   }
 
-  const totalQuestions = Object.values(questionCounts).reduce((sum, n) => sum + n, 0);
+  const totalQuestions = getUniqueQuestionCount();
   const categoryCount = new Set(patterns.map(p => p.category)).size;
 
   return (
