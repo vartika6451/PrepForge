@@ -499,7 +499,7 @@ export default function DashboardPage() {
                 <div className="w-8 h-8 rounded-lg bg-surface-secondary text-accent-hover flex items-center justify-center mb-2.5 group-hover:scale-105 transition">
                   <Code2 className="w-4 h-4" />
                 </div>
-                <div className="text-xs font-bold text-heading">18 DSA Patterns</div>
+                <div className="text-xs font-bold text-heading">22 DSA Patterns</div>
                 <div className="text-[11px] text-body mt-1">Master algorithmic templates</div>
               </Link>
 

@@ -5,9 +5,9 @@ import { getPatterns, getQuestionCountForPattern } from "@/lib/data";
 import { PatternDirectory } from "@/components/dsa/PatternDirectory";
 
 export const metadata: Metadata = {
-  title: "18 DSA Patterns Directory",
+  title: "22 DSA Patterns Directory",
   description:
-    "Master the 18 essential Data Structures and Algorithms problem-solving patterns. Learn recognition cues, common mistakes, and practice curated LeetCode problems.",
+    "Master the 22 essential Data Structures and Algorithms problem-solving patterns. Learn recognition cues, common mistakes, and practice curated LeetCode problems.",
 };
 
 export default function DSAPatternsPage() {

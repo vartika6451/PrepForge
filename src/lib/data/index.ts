@@ -58,8 +58,13 @@ export function getQuestions(filter?: {
 }
 
 export function getQuestionsForPattern(patternSlug: string): DSAQuestion[] {
+  // Easy -> Hard, then curated order, then id so the list is stable.
+  const rank = { Easy: 0, Medium: 1, Hard: 2 } as const;
   return DSA_QUESTIONS.filter(q => q.patternSlugs.includes(patternSlug)).sort(
-    (a, b) => a.recommendedOrder - b.recommendedOrder
+    (a, b) =>
+      rank[a.difficulty] - rank[b.difficulty] ||
+      a.recommendedOrder - b.recommendedOrder ||
+      a.id.localeCompare(b.id, undefined, { numeric: true })
   );
 }
 

@@ -10,6 +10,10 @@ export interface Pattern {
   description: string;
   category: "Core Patterns" | "Advanced Techniques" | "Data Structure Patterns";
   recognitionHints: string[];
+  /** Situations where this pattern is the right tool. */
+  whenToUse: string[];
+  /** Key ideas to understand before solving problems in this pattern. */
+  importantConcepts: string[];
   commonApproaches: string[];
   commonMistakes: string[];
   difficultyLevel: SkillLevel;

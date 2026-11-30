@@ -67,7 +67,7 @@ const STUDY_DAYS = [
 ];
 
 const FOCUS_AREAS = [
-  { id: "DSA", label: "DSA Patterns", desc: "18 algorithmic patterns with LeetCode deep-dives" },
+  { id: "DSA", label: "DSA Patterns", desc: "22 algorithmic patterns with LeetCode deep-dives" },
   { id: "Development", label: "Full-Stack Development", desc: "React, Next.js, Node.js, REST & Databases" },
   { id: "Core CS Subjects", label: "Core CS Fundamentals", desc: "OS, DBMS, Computer Networks & OOP" },
   { id: "SQL", label: "SQL Queries & Schema Design", desc: "Complex joins, window functions, and analytics" },

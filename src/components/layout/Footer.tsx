@@ -41,7 +41,7 @@ export function Footer() {
               DSA Patterns
             </h4>
             <ul className="space-y-2.5 text-xs">
-              {["two-pointers", "sliding-window", "binary-search", "trees-and-bst", "graphs-and-traversal", "dynamic-programming"].map((slug) => (
+              {["two-pointers", "sliding-window", "binary-search", "trees", "graphs", "dynamic-programming"].map((slug) => (
                 <li key={slug}>
                   <Link
                     href={`/dsa-patterns/${slug}`}

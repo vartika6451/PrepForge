@@ -73,7 +73,7 @@ export default function HomePage() {
           <div className="pt-4 flex flex-wrap items-center justify-center gap-6 text-xs text-[#383431] font-mono">
             <span className="flex items-center gap-1.5">
               <CheckCircle2 className="w-4 h-4 text-accent-hover" />
-              18 Core DSA Patterns
+              22 Core DSA Patterns
             </span>
             <span className="flex items-center gap-1.5">
               <CheckCircle2 className="w-4 h-4 text-accent-hover" />
@@ -133,7 +133,7 @@ export default function HomePage() {
             href="/dsa-patterns"
             className="inline-flex items-center gap-1.5 text-xs font-semibold text-accent-hover hover:underline py-1"
           >
-            <span>View All 18 Patterns</span>
+            <span>View All 22 Patterns</span>
             <ArrowRight className="w-4 h-4" />
           </Link>
         </div>

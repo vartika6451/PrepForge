@@ -22,7 +22,7 @@ export const ROADMAPS: Roadmap[] = [
           "Git branch management, trunk-based development, and rebase strategies"
         ],
         targetTechnologies: ["javascript", "typescript", "git"],
-        targetPatterns: ["arrays-and-hashing", "two-pointers"],
+        targetPatterns: ["hashing", "two-pointers"],
         targetProjects: ["custom-kanban-board-engine", "type-safe-rest-client-generator"]
       },
       {
@@ -37,7 +37,7 @@ export const ROADMAPS: Roadmap[] = [
           "Data fetching strategies, client-side caching, and bundle optimization"
         ],
         targetTechnologies: ["react", "nextjs"],
-        targetPatterns: ["sliding-window", "stacks-and-queues"],
+        targetPatterns: ["sliding-window", "stacks"],
         targetProjects: ["design-system-component-library", "headless-documentation-engine"]
       },
       {
@@ -52,7 +52,7 @@ export const ROADMAPS: Roadmap[] = [
           "Prisma ORM integration, connection pooling, and database migrations"
         ],
         targetTechnologies: ["nodejs", "express", "postgresql"],
-        targetPatterns: ["fast-and-slow-pointers", "binary-search", "intervals"],
+        targetPatterns: ["two-pointers", "binary-search", "arrays-and-strings"],
         targetProjects: ["scalable-rest-api-with-jwt-rbac", "multi-tenant-ecommerce-inventory-db"]
       },
       {
@@ -67,7 +67,7 @@ export const ROADMAPS: Roadmap[] = [
           "CI/CD pipelines with GitHub Actions, Docker containers, and Vercel edge deployment"
         ],
         targetTechnologies: ["system-design"],
-        targetPatterns: ["trees-and-bst", "graphs-and-traversal", "dynamic-programming"],
+        targetPatterns: ["trees", "graphs", "dynamic-programming"],
         targetProjects: ["collaborative-markdown-workspace", "distributed-job-queue-dashboard"]
       }
     ]
@@ -93,7 +93,7 @@ export const ROADMAPS: Roadmap[] = [
           "JavaScript engine optimizations (Hidden classes, inline caches)"
         ],
         targetTechnologies: ["javascript", "typescript"],
-        targetPatterns: ["arrays-and-hashing", "two-pointers"],
+        targetPatterns: ["hashing", "two-pointers"],
         targetProjects: ["browser-audio-visualizer-dsp"]
       },
       {
@@ -108,7 +108,7 @@ export const ROADMAPS: Roadmap[] = [
           "Automated visual regression testing with Storybook and Playwright"
         ],
         targetTechnologies: ["react", "typescript"],
-        targetPatterns: ["sliding-window", "stacks-and-queues"],
+        targetPatterns: ["sliding-window", "stacks"],
         targetProjects: ["design-system-component-library", "interactive-form-builder-engine"]
       },
       {
@@ -123,7 +123,7 @@ export const ROADMAPS: Roadmap[] = [
           "Static generation (SSG), ISR, and Edge Runtime middleware"
         ],
         targetTechnologies: ["nextjs", "react"],
-        targetPatterns: ["trees-and-bst"],
+        targetPatterns: ["trees"],
         targetProjects: ["headless-documentation-engine", "developer-portfolio-cms-platform"]
       }
     ]
@@ -149,7 +149,7 @@ export const ROADMAPS: Roadmap[] = [
           "Buffer allocations, garbage collection tuning, and memory leak profiling"
         ],
         targetTechnologies: ["nodejs", "typescript"],
-        targetPatterns: ["stacks-and-queues", "fast-and-slow-pointers"],
+        targetPatterns: ["stacks", "two-pointers"],
         targetProjects: ["realtime-log-aggregator-cli"]
       },
       {
@@ -164,7 +164,7 @@ export const ROADMAPS: Roadmap[] = [
           "ACID transactions, locking semantics, and Row-Level Security (RLS)"
         ],
         targetTechnologies: ["express", "postgresql"],
-        targetPatterns: ["intervals", "binary-search"],
+        targetPatterns: ["arrays-and-strings", "binary-search"],
         targetProjects: ["scalable-rest-api-with-jwt-rbac", "multi-tenant-ecommerce-inventory-db"]
       },
       {
@@ -179,7 +179,7 @@ export const ROADMAPS: Roadmap[] = [
           "Database horizontal partitioning, sharding, and read replica topologies"
         ],
         targetTechnologies: ["system-design"],
-        targetPatterns: ["heaps-and-priority-queues", "topological-sorting"],
+        targetPatterns: ["heaps-and-priority-queues", "graphs"],
         targetProjects: ["distributed-job-queue-dashboard", "url-shortener-analytics-service"]
       }
     ]
@@ -190,7 +190,7 @@ export const ROADMAPS: Roadmap[] = [
     title: "DSA & Algorithmic Interview Mastery",
     targetRole: "Coding Interview Preparation (FAANG & Tier-1 Tech)",
     summary:
-      "A systematic pattern-based curriculum covering all 18 major problem-solving paradigms from linear data structures to dynamic programming, backtracking, and graph algorithms.",
+      "A systematic pattern-based curriculum covering all 22 major problem-solving paradigms from linear data structures to dynamic programming, backtracking, and graph algorithms.",
     estimatedDuration: "14 Weeks",
     stages: [
       {
@@ -204,7 +204,7 @@ export const ROADMAPS: Roadmap[] = [
           "Sliding Window: fixed vs dynamic windows, longest substrings, minimum window",
           "Fast and Slow Pointers: Floyd's cycle detection, midpoint evaluation"
         ],
-        targetPatterns: ["arrays-and-hashing", "two-pointers", "sliding-window", "fast-and-slow-pointers"],
+        targetPatterns: ["hashing", "two-pointers", "sliding-window"],
         targetProjects: ["custom-kanban-board-engine"]
       },
       {
@@ -218,7 +218,7 @@ export const ROADMAPS: Roadmap[] = [
           "Stacks and Queues: monotonic stacks, next greater elements, histogram rectangles",
           "Intervals: sorting start times, overlapping intervals, sweep line algorithms"
         ],
-        targetPatterns: ["binary-search", "linked-lists", "stacks-and-queues", "intervals"]
+        targetPatterns: ["binary-search", "linked-lists", "stacks", "arrays-and-strings"]
       },
       {
         stage: 3,
@@ -231,7 +231,7 @@ export const ROADMAPS: Roadmap[] = [
           "Heaps and Priority Queues: min/max heap invariants, streaming median",
           "Topological Sorting & Union-Find: DAG task ordering, cycle detection"
         ],
-        targetPatterns: ["trees-and-bst", "graphs-and-traversal", "heaps-and-priority-queues", "union-find", "topological-sorting"]
+        targetPatterns: ["trees", "graphs", "heaps-and-priority-queues", "disjoint-set-union"]
       },
       {
         stage: 4,

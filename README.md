@@ -1,7 +1,7 @@
 # PrepForge — Developer Learning & Interview Preparation Platform
 
 > **Tagline:** Learn. Practice. Build.  
-> **Mission:** A centralized developer preparation platform that curates high-quality learning resources, 18 DSA problem-solving patterns, full-stack technology masterclasses, in-depth technical interview questions, portfolio-worthy project blueprints, and structured career roadmaps.
+> **Mission:** A centralized developer preparation platform that curates high-quality learning resources, 22 DSA problem-solving patterns, full-stack technology masterclasses, in-depth technical interview questions, portfolio-worthy project blueprints, and structured career roadmaps.
 
 ---
 
@@ -9,7 +9,7 @@
 
 PrepForge is engineered as a developer tool designed to bridge the gap between algorithmic problem-solving and real-world software engineering:
 
-1. **18 DSA Patterns Directory**: Master problem-solving patterns (Two Pointers, Sliding Window, Monotonic Stacks, DP, etc.) with recognition clues, algorithmic approaches, pitfalls, and curated genuine problem links to LeetCode and other platforms.
+1. **22 DSA Patterns Directory**: Master problem-solving patterns (Two Pointers, Sliding Window, Monotonic Stacks, DP, etc.) with recognition clues, algorithmic approaches, pitfalls, and curated genuine problem links to LeetCode and other platforms.
 2. **Developer Hub (9 Technologies)**: Deep dive into JavaScript, TypeScript, React, Next.js, Node.js, Express, PostgreSQL, Git, and System Design with staged roadmaps, free official docs, verified paid courses, interview questions, and real projects.
 3. **Interview Preparation**: Searchable question directory with original explanations, execution sequence walkthroughs, output predictions, and practical code examples.
 4. **Project Lab (16 Blueprints)**: Real software projects with phased implementation milestones, tech stack decisions, skills learned, and official documentation reference links.
@@ -57,7 +57,7 @@ PrepForge/
 │   │   ├── projects/        # ProjectDirectory client filter
 │   │   └── ui/              # DifficultyBadge, PlatformBadge, CodeBlock, InteractiveConsole
 │   ├── data/                # Strongly typed seed datasets
-│   │   ├── patterns.ts      # 18 algorithmic patterns with recognition clues & pitfalls
+│   │   ├── patterns.ts      # 22 algorithmic patterns with recognition clues & pitfalls
 │   │   ├── questions.ts     # Verified LeetCode problem links with editorial notes
 │   │   ├── technologies.ts  # 9 full-stack technology entities
 │   │   ├── resources.ts     # Curated free docs and verified paid course listings
