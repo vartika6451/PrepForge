@@ -2,6 +2,20 @@
 
 Plain-language list of what changed. Newest first.
 
+## Stage 2: platform modules (branch `prepforge-phase2`)
+
+- Database: migration 0003 adds profile timezone, notification dedupe keys, a unique open revision per question, revision counters, `user_bookmarks`, `user_notes`, `user_roadmap_progress`, `user_project_progress` and `user_project_milestones`. Run `npm run db:migrate`, then `npm run db:seed`.
+- Timezones: "today" is computed in the user's saved timezone across dashboard, revisions, notifications, planner, calendar and question progress.
+- Roadmaps: 6 skill roadmaps (frontend, backend, programming, database, devops-cloud, computer-science) with level tabs, topic completion, assignments and verified reference links. No paid courses are listed.
+- Interview prep: 18 categories and 74 questions with revised status and per-category progress.
+- Project Lab: 24 projects in 7 categories with save, start, complete, milestones and notes.
+- Calendar: month and week views, task editing, recurring tasks (shown in the calendar), missed-task tracking.
+- Bookmarks and notes: bookmarks for questions, resources, projects and roadmap topics (API), private notes, and a searchable `/bookmarks` page.
+- Dashboard and analytics: streaks, monthly consistency, distribution, countdown, roadmap, interview and project progress, recent resources, charts loaded on demand.
+- Password reset email through the Resend HTTP API (`RESEND_API_KEY`, `EMAIL_FROM`). Without them, development logs the link and production logs a warning.
+- Fixes: repeated revision completion no longer double counts (B-12), notification inserts are deduplicated (B-11), timezone bug (B-08).
+- Not done: email verification, web-dev progress sync to Postgres (B-07), paid courses, recurring occurrences in the planner and dashboard, a bookmark button for roadmap topics.
+
 ## Stage 1: UI redesign and structure cleanup (branch `prepforge-phase2`)
 
 - New design system: shared Button, Card, Input, Select, Textarea, Field, Badge, Tabs, Section, PageHeader and more, built on the colour tokens in `globals.css`.
@@ -13,7 +27,7 @@ Plain-language list of what changed. Newest first.
 - Faster pages: search no longer ships all content data to every page. It asks the server as you type. The web-dev progress and revision screens no longer receive the full question set. The hub (`/developer`) and interview round (`/developer/interview`) still receive full question objects.
 - Search shows loading, empty and error messages.
 
-Not done yet (stage 2): new database tables, roadmap tracking, more interview prep content, project lab tracking, calendar features (weekly view, recurring tasks), bookmarks for all content types, dashboard analytics, an email provider for password reset, and code splitting of the large signed-in pages.
+Stage 2 delivered most of the items that were open here; see the Stage 2 section above. Code splitting of the large signed-in pages is still open.
 
 ## PR #1: Merge, security and DSA rebuild
 

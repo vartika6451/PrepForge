@@ -56,11 +56,13 @@ They are **not removed yet**. Changing `package.json` requires regenerating `pac
 |---|---|---|
 | DSA patterns | 22 | All 22 brief categories, each with explanation, recognition clues, when to use it and important concepts. Legacy slugs `arrays-and-hashing`, `stacks-and-queues`, `trees-and-bst`, `graphs-and-traversal`, `union-find`, `fast-and-slow-pointers`, `intervals` and `topological-sorting` redirect (308) to `hashing`, `stacks`, `trees`, `graphs`, `disjoint-set-union`, `two-pointers`, `arrays-and-strings` and `graphs`. `fast-and-slow-pointers`, `intervals` and `topological-sorting` are not in the brief list, so they were merged rather than kept as extra patterns. Their questions are tagged with the new homes |
 | DSA questions | 134 | All LeetCode, unique ids, slugs and URLs. 3 to 9 per pattern; a question can belong to several patterns. Every slug and difficulty was verified against doocs/leetcode (see `IMPROVEMENT_ROADMAP.md`). The `Platform` type allows HackerRank and Codeforces, but there is no verified data for them |
-| Interview questions | 13 | javascript 5, nodejs 3, react 2, nextjs 1, postgresql 1, system-design 1 |
+| Interview categories | 18 | JavaScript, Node.js, React, Next.js, SQL, System Design, Java, TypeScript, Express, Python, FastAPI, DBMS, Operating Systems, Computer Networks, OOP, REST APIs, Authentication, HR Questions (`src/data/interview-categories.ts`) |
+| Interview questions | 74 | Per category: JavaScript 5, SQL 5, the other 16 categories 4 each. 13 original plus 61 added in stage 2 (`iq-*` ids, own wording, no URLs) |
 | Web-dev practice questions | 36 | 6 topics |
 | Core CS / SQL questions | 11 | |
-| Projects | 16 | |
-| Roadmaps | 4 | full-stack, frontend, backend, DSA |
+| Projects | 24 | 16 original plus 8 added in stage 2. By lab category: Full-stack 5, Frontend 4, Developer tools 4, Backend 3, Database 3, SaaS 3, Cloud 2. Each has tech stack, expected outcome, deployment checklist and milestones |
+| Roadmaps | 4 + 6 | 4 legacy career tracks (full-stack, frontend, backend, DSA) plus 6 skill roadmaps in `src/data/dev-roadmaps.ts`: frontend (8 topics), backend (7), programming (6), database (7), devops-cloud (6), computer-science (6). Level tabs, assignments, interview questions and project links per topic. No paid courses are listed because none could be verified |
+| Database tables | 18 | users, profiles, user_preferences, preparation_plans, tasks, task_completions, study_sessions, questions, user_question_progress, bookmarks (legacy, no longer written), revision_schedules, daily_activity, notifications, user_bookmarks, user_notes, user_roadmap_progress, user_project_progress, user_project_milestones. Migrations 0001 to 0003 |
 | Resources | 16 free, 5 paid | 47 URLs, all `https://`, no placeholders. Liveness not checked (no network) |
 
 ## 5. Findings by area
@@ -68,7 +70,7 @@ They are **not removed yet**. Changing `package.json` requires regenerating `pac
 Severity uses Critical, High, Medium, Low. "Fixed" means changed on this branch.
 
 ### Security
-See `SECURITY_AUDIT.md`. There were 1 Critical, 2 High and 10 Medium issues. All Critical and High issues are fixed. Open items are S-21 to S-25.
+See `SECURITY_AUDIT.md`. There were 1 Critical, 2 High and 10 Medium issues. All Critical and High issues are fixed. Open items are S-21 (verification part), S-22 to S-25.
 
 ### Correctness
 See `BUGS_AND_FIXES.md`. The two Critical problems are B-01 (the split branches) and B-02 (the schema never applied and the catalogue never seeded). Both are fixed.

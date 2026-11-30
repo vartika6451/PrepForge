@@ -141,6 +141,7 @@ The full list with descriptions is in `.env.example`.
 | `DATABASE_URL` | Server | Yes |
 | `AUTH_SECRET` (≥ 32 chars) | Server | Yes. Session signing fails without it |
 | `NEXT_PUBLIC_APP_URL` | Public | Yes, for reset links, robots.txt and the sitemap |
+| `RESEND_API_KEY`, `EMAIL_FROM` | Server | No. Both are needed to send email |
 | `DATABASE_CA_CERT`, `DATABASE_POOL_MAX` | Server | No |
 
 ## Deployment (Vercel + managed Postgres)
@@ -148,7 +149,11 @@ The full list with descriptions is in `.env.example`.
 1. Create the database, for example on Supabase or Neon. Run `npm run db:migrate` and then `npm run db:seed` against it.
 2. Set the environment variables above in Vercel for Production and Preview. Use a different `AUTH_SECRET` for each.
 3. Deploy. CI (`.github/workflows/ci.yml`) runs unit tests, typecheck, lint, build and `npm audit` on every PR.
-4. Before launch, see the deployment checklist in `IMPROVEMENT_ROADMAP.md`. Email delivery (S-21) is required for password reset to work.
+4. Before launch, see the deployment checklist in `IMPROVEMENT_ROADMAP.md`. Set `RESEND_API_KEY` and `EMAIL_FROM` or password reset emails are not sent. Run `npm run db:migrate` and `npm run db:seed` on every release that adds migrations or questions.
+
+## Email
+
+`src/lib/email`: `types.ts` (`Mailer`, `EmailMessage`), `config.ts` (pure `selectMailerMode`: `resend` when `RESEND_API_KEY` and `EMAIL_FROM` are set, `console` in development otherwise, `disabled` elsewhere), `templates.ts` (pure, HTML-escaped password reset template), `resend.ts` (Resend HTTP API via `fetch`), `index.ts` (`sendEmail`, which never throws). `POST /api/auth/forgot-password` creates the hashed reset token as before and then calls `sendEmail`. The reset link is printed only in development and never in production logs. The response is the same generic message in every case. Email verification is not implemented: `users.email_verified` exists but is never set, and no verification token storage or `/api/auth/verify-email` route exists.
 
 ## Known debt
 
