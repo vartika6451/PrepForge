@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { Clock, History, Sparkles } from "lucide-react";
-import { EmptyState } from "@/components/ui/EmptyState";
 import { Button } from "@/components/ui/Button";
 import type { DashboardData } from "./types";
 import { ProgressBar } from "./ProgressBar";
@@ -17,12 +16,10 @@ export function ContinueLearning({ data }: { data: DashboardData["continueLearni
         <span>Continue learning</span>
       </h2>
       {empty ? (
-        <EmptyState
-          className="p-6"
-          title="Nothing to continue yet"
-          description="Complete a roadmap topic or start a project and it will show up here."
-          action={<Button href="/roadmaps" size="sm">Browse roadmaps</Button>}
-        />
+        <div role="status" className="flex flex-wrap items-center justify-between gap-3">
+          <p className="text-sm text-body">Complete a roadmap topic or start a project and it will show up here.</p>
+          <Button href="/roadmaps" size="sm" variant="secondary">Browse roadmaps</Button>
+        </div>
       ) : (
         <ul className="space-y-3">
           {nextTopic && (

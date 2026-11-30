@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { Calendar, CheckCircle2, ChevronRight, Circle, Clock, ExternalLink } from "lucide-react";
 import { Button } from "@/components/ui/Button";
-import { EmptyState } from "@/components/ui/EmptyState";
 import type { DashboardData } from "./types";
 
 interface TodayTasksProps {
@@ -29,18 +28,16 @@ export function TodayTasks({ today, updatingId, onToggle, onAdd }: TodayTasksPro
       </div>
 
       {today.tasks.length === 0 ? (
-        <EmptyState
-          className="p-8"
-          icon={<CheckCircle2 className="w-6 h-6" />}
-          title="No tasks scheduled for today"
-          description="Take a rest day or generate a study plan for the week."
-          action={
-            <div className="flex items-center justify-center gap-2">
-              <Button size="sm" onClick={onAdd}>Add a task</Button>
-              <Button href="/planner" size="sm" variant="secondary">Open planner</Button>
-            </div>
-          }
-        />
+        <div role="status" className="flex flex-wrap items-center justify-between gap-3">
+          <p className="flex items-center gap-2 text-sm text-body">
+            <CheckCircle2 className="h-4 w-4 text-accent-hover" aria-hidden="true" />
+            No tasks scheduled for today. Add one or open the planner.
+          </p>
+          <div className="flex items-center gap-2">
+            <Button size="sm" onClick={onAdd}>Add a task</Button>
+            <Button href="/planner" size="sm" variant="secondary">Open planner</Button>
+          </div>
+        </div>
       ) : (
         <ul className="space-y-2.5">
           {today.tasks.map(task => (

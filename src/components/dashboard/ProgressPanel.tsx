@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { BookOpen, Code2, FolderKanban, Map as MapIcon } from "lucide-react";
-import { EmptyState } from "@/components/ui/EmptyState";
 import type { DashboardData } from "./types";
 import { ProgressBar } from "./ProgressBar";
 
@@ -97,11 +96,13 @@ export function ProgressPanel({ stats, roadmaps, interview, projects }: Progress
           percent={projects.total > 0 ? Math.round((projects.completed / projects.total) * 100) : 0}
         />
         {projects.active.length === 0 ? (
-          <EmptyState
-            className="p-4"
-            title="No project in progress"
-            description="Start a project from the Project Lab to track milestones here."
-          />
+          <p className="pl-6 text-xs text-body">
+            No project in progress.{" "}
+            <Link href="/projects" className="font-medium text-accent-hover hover:underline">
+              Start one in the Project Lab
+            </Link>
+            .
+          </p>
         ) : (
           <ul className="space-y-2 pl-6">
             {projects.active.map(p => (

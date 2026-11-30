@@ -42,8 +42,8 @@ export function SummaryCards({ stats, dailyGoal }: SummaryCardsProps) {
         {dailyGoal.goalMinutes > 0 ? (
           <>
             <div className="text-2xl font-black text-heading tabular-nums mt-1">
-              {formatMinutes(dailyGoal.studyMinutesToday)}
-              <span className="text-xs font-normal text-body font-sans"> of {formatMinutes(dailyGoal.goalMinutes)}</span>
+              {formatMinutes(dailyGoal.studyMinutesToday)}{" "}
+              <span className="text-xs font-normal text-body font-sans">of {formatMinutes(dailyGoal.goalMinutes)}</span>
             </div>
             <div className="mt-2">
               <ProgressBar percent={goalPercent} label="Study time goal for today" />
@@ -66,10 +66,8 @@ export function SummaryCards({ stats, dailyGoal }: SummaryCardsProps) {
           <div className="text-2xl font-black text-heading tabular-nums mt-0.5">
             {stats.dsa.solved} <span className="text-xs font-normal text-body font-sans">of {stats.dsa.total}</span>
           </div>
-          <div className="flex items-center gap-1.5 text-[10px] tabular-nums mt-0.5">
-            <span className="text-status-success">E: {stats.dsa.easy}</span>
-            <span className="text-status-warning">M: {stats.dsa.medium}</span>
-            <span className="text-status-danger">H: {stats.dsa.hard}</span>
+          <div className="mt-0.5 text-[11px] tabular-nums text-body">
+            Easy {stats.dsa.easy} · Medium {stats.dsa.medium} · Hard {stats.dsa.hard}
           </div>
         </div>
       </div>
