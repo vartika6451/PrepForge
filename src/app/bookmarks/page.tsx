@@ -34,6 +34,7 @@ export default function BookmarksPage() {
   const [bookmarks, setBookmarks] = useState<BookmarkItem[]>([]);
   const [loaded, setLoaded] = useState(false);
   const [loadError, setLoadError] = useState<string | null>(null);
+  const [removeError, setRemoveError] = useState<string | null>(null);
 
   // Reloader for event handlers (remove, retry).
   const fetchBookmarks = useCallback(async () => {
@@ -75,11 +76,17 @@ export default function BookmarksPage() {
   }, [user, authLoading, router]);
 
   async function handleRemoveBookmark(qId: string) {
+    setRemoveError(null);
     try {
       const res = await fetch(`/api/questions/${qId}/bookmark`, { method: "POST" });
-      if (res.ok) fetchBookmarks();
+      if (res.ok) {
+        void fetchBookmarks();
+      } else {
+        setRemoveError("Unable to remove the bookmark. Please try again.");
+      }
     } catch (err) {
       console.error(err);
+      setRemoveError("Unable to remove the bookmark. Please try again.");
     }
   }
 
@@ -119,6 +126,14 @@ export default function BookmarksPage() {
         />
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {removeError && (
+            <p
+              role="alert"
+              className="md:col-span-2 p-3 rounded-xl border border-status-danger text-status-danger text-xs"
+            >
+              {removeError}
+            </p>
+          )}
           {bookmarks.length === 0 ? (
             <StateMessage
               className="md:col-span-2"
