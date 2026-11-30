@@ -170,7 +170,7 @@ export function SearchModal({ isOpen, onClose }: SearchModalProps) {
         </div>
 
         {/* Results Container */}
-        <div className="max-h-[60vh] overflow-y-auto p-2 divide-y divide-[#99958E]/40">
+        <div className="max-h-[60vh] overflow-y-auto p-2 divide-y divide-border-subtle">
           {!trimmedQuery ? (
             <div className="py-12 text-center text-body">
               <Search className="w-8 h-8 mx-auto mb-2 opacity-40 text-heading" />

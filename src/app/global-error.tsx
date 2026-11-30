@@ -19,7 +19,7 @@ export default function GlobalError({
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          background: "#AAA7A3",
+          background: "#E3E0DA",
           color: "#272624",
           fontFamily: "system-ui, sans-serif",
         }}
@@ -30,13 +30,13 @@ export default function GlobalError({
             maxWidth: 420,
             padding: 32,
             textAlign: "center",
-            background: "#CFCCC6",
-            border: "1px solid #99958E",
+            background: "#F3F1EC",
+            border: "1px solid #CFCAC2",
             borderRadius: 16,
           }}
         >
           <h1 style={{ fontSize: 20, margin: "0 0 8px" }}>Something went wrong</h1>
-          <p style={{ fontSize: 14, color: "#383431", margin: "0 0 16px" }}>
+          <p style={{ fontSize: 14, color: "#3F3B37", margin: "0 0 16px" }}>
             An unexpected error occurred. You can try again or return to the home page.
           </p>
           <button
