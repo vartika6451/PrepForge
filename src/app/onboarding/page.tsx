@@ -15,6 +15,8 @@ import {
   GraduationCap,
   Briefcase
 } from "lucide-react";
+import { Container } from "@/components/ui/Container";
+import { PageHeader } from "@/components/ui/PageHeader";
 import { useAuth } from "@/context/AuthContext";
 import { toLocalDateString } from "@/lib/dates";
 
@@ -204,8 +206,15 @@ export default function OnboardingPage() {
   }
 
   return (
-    <div className="min-h-[calc(100vh-4rem)] flex items-center justify-center px-4 py-8 sm:py-12">
-      <div className="w-full max-w-2xl">
+    <Container size="prose" className="py-8 sm:py-12">
+      <div className="mx-auto w-full max-w-2xl">
+        <PageHeader
+          eyebrow="Welcome to PrepForge"
+          title="Set up your study plan"
+          description="Answer a few questions so we can build a personalized preparation schedule."
+          className="mb-8"
+        />
+
         {/* Wizard Header & Stepper */}
         <div className="mb-8">
           <div className="flex items-center justify-between text-xs font-mono text-body mb-2">
@@ -594,6 +603,6 @@ export default function OnboardingPage() {
           </div>
         </div>
       </div>
-    </div>
+    </Container>
   );
 }
