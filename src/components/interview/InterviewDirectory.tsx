@@ -45,6 +45,8 @@ const VIEW_OPTIONS: { id: InterviewViewFilter; label: string }[] = [
   { id: "bookmarked", label: "Bookmarked only" }
 ];
 
+const PAGE_SIZE = 12;
+
 function formatRevised(iso: string | null): string {
   if (!iso) return "";
   const date = new Date(iso);
@@ -60,6 +62,10 @@ export function InterviewDirectory({ questions, categories }: InterviewDirectory
   const [difficulty, setDifficulty] = useState("all");
   const [view, setView] = useState<InterviewViewFilter>("all");
   const [expanded, setExpanded] = useState<Set<string>>(new Set());
+
+  // The reveal count is tied to the filter key, so changing any filter returns to the first page.
+  const filterKey = `${search}|${category}|${difficulty}|${view}`;
+  const [reveal, setReveal] = useState({ key: "", count: PAGE_SIZE });
 
   const isGuest = state.status === "guest";
 
@@ -78,6 +84,10 @@ export function InterviewDirectory({ questions, categories }: InterviewDirectory
       ),
     [questions, search, category, difficulty, view, state.items]
   );
+
+  const visibleCount = reveal.key === filterKey ? reveal.count : PAGE_SIZE;
+  const visible = filtered.slice(0, visibleCount);
+  const remaining = filtered.length - visible.length;
 
   const revisedTotal = questions.filter(q => isRevised(state.items[q.id])).length;
 
@@ -247,7 +257,7 @@ export function InterviewDirectory({ questions, categories }: InterviewDirectory
         />
       ) : (
         <ul className="space-y-4">
-          {filtered.map(q => {
+          {visible.map(q => {
             const item = state.items[q.id];
             const isOpen = expanded.has(q.id);
             const isMastered = item?.status === "mastered" || item?.status === "solved";
@@ -371,6 +381,18 @@ export function InterviewDirectory({ questions, categories }: InterviewDirectory
             );
           })}
         </ul>
+      )}
+
+      {filtered.length > 0 && remaining > 0 && (
+        <div className="flex justify-center">
+          <Button
+            type="button"
+            variant="secondary"
+            onClick={() => setReveal({ key: filterKey, count: visibleCount + PAGE_SIZE })}
+          >
+            Show more ({remaining} remaining)
+          </Button>
+        </div>
       )}
     </div>
   );
