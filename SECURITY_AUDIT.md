@@ -142,6 +142,7 @@ Legend: **Fixed** = code changed in this branch. **Open** = documented, not yet 
   - `status` is an enum.
   - Notes and code are length-limited.
   - `confidenceLevel` is 1-5 and `revisionDays` is 1-90.
+  - Notes-only saves no longer overwrite `confidence_level`, and a second open revision for the same question is not inserted. The schema and auth checks are unchanged.
 - **`tasks` GET:** rejects malformed dates with 400 instead of a database error.
 - **Create-task schema:** `dueDate` must be a real date, and the description is limited.
 

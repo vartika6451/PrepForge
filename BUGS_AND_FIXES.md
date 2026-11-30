@@ -108,6 +108,10 @@ Functional bugs found while auditing `prepforge-overhaul`. Security issues are i
 - **What happens:** `api/notifications/route.ts` inserts reminder notifications inside a GET, using a check-then-insert sequence.
 - **Proposed fix:** add a unique key per user, type and day, then `ON CONFLICT DO NOTHING`, or generate notifications in a scheduled job.
 
+### B-17 Progress route reset confidence and stacked revisions (Low): Fixed
+- **What happens:** every progress post wrote `confidence_level = 3` even when the client sent none, so a notes-only save reset it. `scheduleRevision` used `ON CONFLICT DO NOTHING` on a table with no unique constraint, so each solve toggle added another open revision.
+- **Fix:** confidence is only written when sent (default 3 on first insert). A revision is inserted only if the user has no open one for that question. The DSA list also stops sending `scheduleRevision` when one is already open. The request shape is unchanged. Not run against a database in the build sandbox.
+
 ### B-12 Repeated revision completion (Low): Open
 - **What happens:** `api/revisions/[id]/complete` doesn't check `is_completed`, so repeated posts insert extra future schedules.
 

@@ -45,6 +45,14 @@ The app is a single Next.js application with no separate backend service.
 
 The header menu comes from `src/lib/navigation.ts` (plain data plus `isNavActive`). Signed-in primary items: Dashboard, DSA Patterns, Roadmaps, Interview Prep, Project Lab, Calendar, Bookmarks, Profile. Planner, Analytics, Revisions, Core CS & SQL and Developer Hub sit under a More disclosure menu (desktop) and a labelled group in the mobile drawer. Active links carry `aria-current="page"`; Escape and outside click close the menu. `/bookmarks` is a thin client page over `GET /api/bookmarks` and the question bookmark toggle. `/profile` redirects to `/settings`, and Profile is also active on `/settings`. Both are protected routes.
 
+## DSA Patterns module
+
+- `src/data/patterns.ts`: 22 patterns plus `LEGACY_PATTERN_SLUGS` and `resolvePatternSlug()` (pure, no alias imports, covered by `tests/unit/dsa-data.test.ts`). `src/data/questions.ts`: curated LeetCode questions; `patternSlugs` may list several patterns and ids are stable.
+- `/dsa-patterns` is a minimal grid: name, short explanation, question count and, for signed-in users only, a completion bar built from `GET /api/questions?type=dsa`. Signed-out users see no progress.
+- `/dsa-patterns/[slug]` shows the explanation, recognition clues, when to use it, important concepts, approaches, pitfalls and the question list (search, difficulty, status and revision filters, completion toggle, bookmark, notes, revision scheduling). A legacy slug issues `permanentRedirect` to its new home; unknown slugs return 404.
+- Notes use `personalNotes` on `POST /api/questions/[id]/progress`; the client re-sends the current status so a notes-only save keeps it. Revision uses `scheduleRevision` and `revisionDays`, and the revision date comes from `has_revision_scheduled` and `next_revision_date` on `GET /api/questions`. No new tables or migrations.
+- `npm run db:seed` upserts DSA rows by id. `category` is the primary (first listed) pattern name, `pattern_or_topic` lists all pattern names, `tags` holds pattern slugs.
+
 ## Authorization model
 
 1. `getCurrentUser()` verifies the cookie JWT. It then loads the user and rejects the token if the user is gone or `token_version` changed.

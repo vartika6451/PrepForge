@@ -54,8 +54,8 @@ They are **not removed yet**. Changing `package.json` requires regenerating `pac
 
 | Content | Count | Notes |
 |---|---|---|
-| DSA patterns | 18 | The brief asks for 22. Missing as separate patterns: Prefix Sum, Matrices, Recursion, Queues, Monotonic Stack, Hashing, Binary Search Trees, Disjoint Set Union. Union-Find exists |
-| DSA questions | 69 | All LeetCode, all unique, well-formed URLs. The `Platform` type allows HackerRank and Codeforces, but there is no data for them |
+| DSA patterns | 22 | All 22 brief categories, each with explanation, recognition clues, when to use it and important concepts. Legacy slugs `arrays-and-hashing`, `stacks-and-queues`, `trees-and-bst`, `graphs-and-traversal`, `union-find`, `fast-and-slow-pointers`, `intervals` and `topological-sorting` redirect (308) to `hashing`, `stacks`, `trees`, `graphs`, `disjoint-set-union`, `two-pointers`, `arrays-and-strings` and `graphs`. `fast-and-slow-pointers`, `intervals` and `topological-sorting` are not in the brief list, so they were merged rather than kept as extra patterns. Their questions are tagged with the new homes |
+| DSA questions | 134 | All LeetCode, unique ids, slugs and URLs. 3 to 9 per pattern; a question can belong to several patterns. Every slug and difficulty was verified against doocs/leetcode (see `IMPROVEMENT_ROADMAP.md`). The `Platform` type allows HackerRank and Codeforces, but there is no verified data for them |
 | Interview questions | 13 | javascript 5, nodejs 3, react 2, nextjs 1, postgresql 1, system-design 1 |
 | Web-dev practice questions | 36 | 6 topics |
 | Core CS / SQL questions | 11 | |

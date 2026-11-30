@@ -68,13 +68,17 @@ Each module separates public catalogue tables from per-user progress tables, wit
 
 | Module | Builds on | Main work |
 |---|---|---|
-| DSA Patterns | 18 patterns, 69 questions | Add the missing patterns. Add verified HackerRank, Codeforces, GFG and CodeChef links. Notes, revision status, filters |
+| DSA Patterns | 22 patterns, 134 questions (done, see below) | Done: 22 brief categories, notes, revision scheduling and status, per-pattern progress, filters. Open: verified HackerRank, Codeforces, GFG and CodeChef links (see gap below) |
 | Roadmaps | 4 roadmaps | The roadmaps listed in the brief, with ordered topics, verified free and paid resources (labelled), and topic completion tracking |
 | Interview Prep | 13 questions | The 18 categories from the brief, with expandable answers, revised status and per-topic progress |
 | Project Lab | 16 projects | Save and start a project, milestone completion, notes |
 | Calendar | Existing task CRUD | Weekly view, edit dialog, recurring tasks (`repeat_days` is stored but unused), missed-task view |
 | Bookmarks & Notes | `bookmarks` (questions only) | A polymorphic or per-type bookmark for resources, projects and topics. A searchable `/bookmarks` page |
 | Dashboard | `/api/dashboard` | Real-data widgets only, with empty states for new users |
+
+**DSA Patterns status.** All 134 questions are LeetCode. q-1..q-69 are the original set (ids unchanged). q-70..q-134 were added in this phase. Every LeetCode slug and difficulty was checked against the [doocs/leetcode](https://github.com/doocs/leetcode) repository through the GitHub API: for each problem number, `solution/<range>/<number>.<Title>/README_EN.md` has a header link `https://leetcode.com/problems/<slug>` and a `difficulty:` front-matter field, and both match `src/data/questions.ts`. leetcode.com itself returned 403 from the build sandbox, so the pages were not opened directly. Notes are original short strategy hints; no problem statements are copied.
+
+**Unverified-platform gap.** No HackerRank, Codeforces, GeeksforGeeks or CodeChef links were added, and the `Platform` type is unchanged. Those sites were not reachable from the build sandbox and no GitHub-hosted index with exact URLs and difficulties was checked, so adding them would have meant guessing URLs. To close the gap, collect exact URLs by hand, add them to `src/data/questions.ts`, extend `Platform` and the platform filter, and extend the link checker below.
 
 **Content rule:** every external link added must be checked by hand. Add a CI link checker that runs on `src/data`.
 
