@@ -156,7 +156,14 @@ export function Header() {
                 );
               })}
 
-              <div className="relative" ref={moreRef}>
+              <div
+                className="relative"
+                ref={moreRef}
+                onBlur={(e) => {
+                  const next = e.relatedTarget as Node | null;
+                  if (next && !e.currentTarget.contains(next)) setMoreOpen(false);
+                }}
+              >
                 <button
                   ref={moreTriggerRef}
                   type="button"
